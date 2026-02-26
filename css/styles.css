@@ -1,0 +1,289 @@
+/* ============================================================
+   GLOBAL
+============================================================ */
+* { box-sizing: border-box; font-family: Arial, sans-serif; }
+body { margin: 0; background: #fff; color: #222; }
+a { text-decoration: none; color: inherit; }
+
+/* ============================================================
+   HEADER (SHARED NAVIGATION)
+============================================================ */
+.app-header {
+  height: 68px;
+  border-bottom: 1px solid #ddd;
+  display: flex;
+  align-items: center;
+  padding: 0 40px;
+}
+
+.brand { font-weight: 700; }
+
+.top-nav {
+  display: flex;
+  gap: 28px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.top-nav a {
+  font-size: 13px;
+  padding: 6px 0;
+  border-bottom: 2px solid transparent;
+}
+
+.top-nav a.active {
+  font-weight: 700;
+  border-bottom: 2px solid #2e7d32;
+}
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #2e7d32;
+  color: white;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ============================================================
+   LOGIN 
+============================================================ */
+.login-wrapper { min-height: 100vh; display: flex; }
+.login-left, .login-right { padding: 24px 40px; }
+
+.login-left {
+  width: 40%;
+  background: #f3f3f3;
+}
+
+.logo-box {
+  width: 220px;
+  background: #4a4a4a;
+  color: white;
+  padding: 12px;
+  text-align: center;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+
+.image-placeholder {
+  height: 420px;
+  border: 2px dashed #cfcfcf;
+  display: grid;
+  place-items: center;
+  color: #777;
+}
+
+.login-right { width: 60%; }
+
+.auth-tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+
+.tab {
+  padding: 8px 18px;
+  border: 1px solid #000;
+  background: #fff;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.tab.active {
+  background: #2e7d32;
+  color: #fff;
+  border-color: #2e7d32;
+}
+
+.login-form { max-width: 560px; }
+
+.login-form h2 { font-size: 36px; margin: 0 0 8px 0; }
+.subtitle { color: #666; margin: 0 0 18px 0; }
+
+label { display: block; margin-top: 14px; font-weight: 600; font-size: 13px; }
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+textarea {
+  width: 100%;
+  padding: 9px;
+  border: 1px solid #cfcfcf;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.remember-row { display: flex; align-items: center; gap: 8px; margin: 12px 0; }
+
+.primary-btn {
+  background: #2e7d32;
+  color: #fff;
+  border: none;
+  padding: 10px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.primary-btn:hover { background: #1b5e20; }
+.full-width { width: 100%; }
+
+/* ============================================================
+   HOME
+============================================================ */
+.page { padding: 24px 40px; }
+
+.page h1 { margin: 0; font-size: 34px; }
+.page .subtitle { font-size: 14px; }
+
+.trip-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.trip-card {
+  border: 1px solid #ddd;
+  background: #fff;
+}
+
+.trip-image {
+  height: 140px;
+  background: #eee;
+  display: grid;
+  place-items: center;
+  color: #666;
+  font-size: 12px;
+}
+
+.trip-body { padding: 12px; }
+
+.pill {
+  display: inline-block;
+  border: 1px solid #bbb;
+  border-radius: 10px;
+  padding: 2px 8px;
+  font-size: 11px;
+  margin-bottom: 8px;
+}
+
+.pill.open { border-color: #2e7d32; color: #2e7d32; }
+.pill.full { border-color: #b23b3b; color: #b23b3b; }
+
+.trip-body h2 { margin: 6px 0; font-size: 18px; }
+.trip-meta, .trip-spots { margin: 6px 0; color: #666; font-size: 13px; }
+
+.footer-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+}
+
+button {
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+  background: #f7f7f7;
+  font-size: 12px;
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+button.primary { background: #2e7d32; color: #fff; border-color: #2e7d32; }
+button[disabled] { opacity: 0.6; cursor: not-allowed; }
+
+/* ============================================================
+   TRIP DETAIL 
+============================================================ */
+.trip-hero {
+  height: 180px;
+  background: #eee;
+  border-bottom: 1px solid #ddd;
+  display: grid;
+  place-items: center;
+  color: #666;
+}
+
+.trip-content { padding: 24px 40px; }
+.trip-content h1 { margin: 0; font-size: 46px; }
+.trip-content p { margin: 12px 0; }
+
+.stat-box {
+  border: 1px solid #ddd;
+  padding: 10px;
+  margin-bottom: 10px;
+  background: #fafafa;
+}
+
+.about-box {
+  border: 1px solid #ddd;
+  padding: 12px;
+  margin-top: 10px;
+  background: #fff;
+}
+
+.form-panel {
+  border: 1px solid #ddd;
+  padding: 12px;
+  margin-top: 20px;
+  background: #f7f7f7;
+}
+
+.form-panel label { margin-top: 10px; }
+.form-panel button { margin-top: 12px; width: 100%; }
+
+/* ============================================================
+   PROFILE 
+============================================================ */
+.profile-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+}
+
+.profile-sidebar {
+  border-right: 1px solid #ddd;
+  padding: 18px;
+  background: #fafafa;
+}
+
+.profile-user { margin-bottom: 18px; }
+.profile-user p { margin: 6px 0; font-size: 13px; }
+
+.profile-name { font-weight: 700; }
+.profile-email { color: #666; }
+
+.profile-menu a {
+  display: block;
+  padding: 8px 6px;
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.profile-menu a.active { font-weight: 700; }
+
+.profile-main { padding: 24px; }
+
+.profile-main h2 { margin: 0 0 8px 0; font-size: 36px; }
+.profile-main hr { margin: 10px 0 18px 0; }
+
+.profile-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.profile-form label { margin-top: 0; }
+.profile-form input { width: 100%; }
+
+.save-row { margin-top: 14px; }
+
+/* ============================================================
+   RESPONSIVE
+============================================================ */
+@media (max-width: 900px) {
+  .trip-grid { grid-template-columns: 1fr; }
+  .profile-layout { grid-template-columns: 1fr; }
+  .login-wrapper { flex-direction: column; }
+  .login-left, .login-right { width: 100%; }
+}
