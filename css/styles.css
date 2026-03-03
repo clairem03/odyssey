@@ -205,10 +205,30 @@ button[disabled] { opacity: 0.6; cursor: not-allowed; }
   color: #666;
 }
 
-.trip-content { padding: 24px 40px; }
+.trip-content { flex: 3; padding: 24px 40px; }
 .trip-content h1 { margin: 0; font-size: 46px; }
+.trip-content h2 {margin: 0; font-size: 20px; }
 .trip-content p { margin: 12px 0; }
+.capacity{
+  height: 6px;
+  background: #eee;
+  border-radius: 4px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+.capacity-bar{height: 100%; background: #4CAF50;}
 
+.trip-layout{
+  display: flex;
+  height: 66vh;
+}
+
+.stat-grid{
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 10px;
+}
 .stat-box {
   border: 1px solid #ddd;
   padding: 10px;
@@ -224,14 +244,23 @@ button[disabled] { opacity: 0.6; cursor: not-allowed; }
 }
 
 .form-panel {
+  flex:1;
   border: 1px solid #ddd;
   padding: 12px;
-  margin-top: 20px;
   background: #f7f7f7;
 }
 
-.form-panel label { margin-top: 10px; }
-.form-panel button { margin-top: 12px; width: 100%; }
+.form-panel h2{margin:0; font-size: 20px;}
+.form-panel label { margin-top: 10px; margin-bottom: 5px;}
+.form-panel input { padding: 12; margin-bottom: 10px;}
+.form-panel textarea{margin-bottom:10px;}
+.form-panel button { 
+  margin-top: 12px; 
+  width: 100%; 
+  background-color: #4CAF50; 
+  color:white;
+  font-size: 20px;
+}
 
 /* ============================================================
    PROFILE 

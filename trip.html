@@ -17,10 +17,67 @@
   <div class="avatar">JS</div>
 </header>
 
-<main class="page">
+
   <!-- TODO: Build individual trip detail layout -->
   <!-- Should include image, trip stats, description, and registration form -->
-</main>
+   <div class="trip-hero">
+      <div class="trip-image">Image</div>
+   </div>
+   <div class="trip-layout">
+      <div class="trip-content">
+        <h1>Trip Name </h1>
+        <p>Org name, Team leaders</p>
+
+        <div class="stat-grid">
+          <div class="stat-box">
+            <p>Date: </p>
+            <h2>Mar 15-17</h2>
+          </div>
+
+          <div class="stat-box">
+              <p>Duration: </p>
+              <h2>3 Days</h2>
+          </div>
+          <div class="stat-box">
+            <p>Cost: </p>
+            <h2>45$/person</h2>
+          </div>
+
+          <div class="stat-box">
+            <p>Capacity</p>
+            <h2>8/14 spots</h2>
+            <div class="capacity">
+              <div class="capacity-bar" style="width:57%;"> </div>
+            </div>
+          </div>
+        </div>
+      
+        <h2>About This Trip: </h1>
+        <hr>
+        <div class="about-box">
+          <p>Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.</p>
+        </div>
+
+      </div>
+      <div class="form-panel">
+        <h2>Register for this Trip</h2>
+        <hr>
+        <label for="dietInfo">Dietary Restrictions:</label>
+        <input type="text" id="dietInfo" placeholder="None/allergies/vegatarian/vegan/GF...">
+        <label for="medInfo">Medical Conditions:</label>
+        <textarea type="text" id="medInfo" placeholder="Anything we should know..."></textarea>
+        <label for="EmConName">Emergency Contact Name:</label>
+        <input type="text" id="EmConName" placeholder="Full Name">
+        <label for="EmConNum">Emergency Contact Phone Number:</label>
+        <input type="number" id="EmConNUm" placeholder="(555) 000 000">
+        <label for="agree">
+          <input type="checkbox" id="agreee">
+          I agree to waiver
+        </label>
+        <button>Confirm Registration</button>
+      </div>
+   </div> 
+
 
 </body>
 </html>
