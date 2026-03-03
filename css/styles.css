@@ -133,8 +133,21 @@ textarea {
 ============================================================ */
 .page { padding: 24px 40px; }
 
-.page h1 { margin: 0; font-size: 34px; }
-.page .subtitle { font-size: 14px; }
+/*.page h1 { margin: 0; font-size: 34px; }
+
+.page .subtitle { font-size: 14px; }*/
+.page-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.page-subtitle {
+  margin: 6px 0 18px 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
 
 .trip-grid {
   display: grid;
@@ -146,6 +159,8 @@ textarea {
 .trip-card {
   border: 1px solid #ddd;
   background: #fff;
+  border-radius: 6px;
+  overflow: hidden;
 }
 
 .trip-image {
@@ -162,26 +177,41 @@ textarea {
 .pill {
   display: inline-block;
   border: 1px solid #bbb;
-  border-radius: 10px;
-  padding: 2px 8px;
+  border-radius: 999px;
+  padding: 3px 10px;
   font-size: 11px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
-.pill.open { border-color: #2e7d32; color: #2e7d32; }
-.pill.full { border-color: #b23b3b; color: #b23b3b; }
+.pill-open {
+  color: var(--green);
+  border-color: var(--green);
+  background: #eaf5ea;
+}
 
+.pill-full {
+  color: #b23b3b;
+  border-color: #d08b8b;
+  background: #f7eaea;
+}
+
+.pill-gray {
+  color: #666;
+  border-color: #cfcfcf;
+  background: #f3f3f3;
+}
 .trip-body h2 { margin: 6px 0; font-size: 18px; }
 .trip-meta, .trip-spots { margin: 6px 0; color: #666; font-size: 13px; }
 
-.footer-row {
+.trip-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-top: 10px;
 }
 
-button {
+
+.btn {
   padding: 6px 10px;
   border: 1px solid #ccc;
   background: #f7f7f7;
@@ -190,9 +220,18 @@ button {
   border-radius: 3px;
 }
 
-button.primary { background: #2e7d32; color: #fff; border-color: #2e7d32; }
-button[disabled] { opacity: 0.6; cursor: not-allowed; }
+.btn-primary {
+  background: #2e7d32;
+  color: white;
+  border-color: #2e7d32;
+}
 
+.btn-outline {
+  background: white;
+  color: #9a9a9a;
+  border-color: #cfcfcf;
+  cursor: not-allowed;
+}
 /* ============================================================
    TRIP DETAIL 
 ============================================================ */
