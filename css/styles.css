@@ -132,10 +132,6 @@ textarea {
    HOME
 ============================================================ */
 .page { padding: 24px 40px; }
-
-/*.page h1 { margin: 0; font-size: 34px; }
-
-.page .subtitle { font-size: 14px; }*/
 .page-title {
   margin: 0;
   font-size: 20px;
@@ -184,8 +180,8 @@ textarea {
 }
 
 .pill-open {
-  color: var(--green);
-  border-color: var(--green);
+  color: #2e7d32;
+  border-color: #2e7d32;
   background: #eaf5ea;
 }
 
@@ -200,6 +196,24 @@ textarea {
   border-color: #cfcfcf;
   background: #f3f3f3;
 }
+
+.progress-track {
+  height: 7px;
+  background: #e1e1e1;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 10px 0 12px 0;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #2e7d32;
+}
+
+.progress-full {
+  background: #c45b5b;
+}
+
 .trip-body h2 { margin: 6px 0; font-size: 18px; }
 .trip-meta, .trip-spots { margin: 6px 0; color: #666; font-size: 13px; }
 
@@ -209,7 +223,6 @@ textarea {
   align-items: center;
   margin-top: 10px;
 }
-
 
 .btn {
   padding: 6px 10px;
