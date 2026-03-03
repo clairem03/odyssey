@@ -261,14 +261,6 @@ textarea {
 .trip-content h1 { margin: 0; font-size: 46px; }
 .trip-content h2 {margin: 0; font-size: 20px; }
 .trip-content p { margin: 12px 0; }
-.capacity{
-  height: 6px;
-  background: #eee;
-  border-radius: 4px;
-  margin-top: 12px;
-  overflow: hidden;
-}
-.capacity-bar{height: 100%; background: #4CAF50;}
 
 .trip-layout{
   display: flex;
