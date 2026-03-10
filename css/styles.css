@@ -94,8 +94,13 @@ a { text-decoration: none; color: inherit; }
   color: #fff;
   border-color: #2e7d32;
 }
-
-.login-form { max-width: 560px; }
+#log-container{
+  display: block;
+}
+#reg-container{
+  display: none;
+}
+.login-form { max-width: 560px;}
 
 .login-form h2 { font-size: 36px; margin: 0 0 8px 0; }
 .subtitle { color: #666; margin: 0 0 18px 0; }
