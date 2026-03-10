@@ -52,7 +52,7 @@ register_container.addEventListener("click", async function(e){
         }
     }catch (error) {
         console.error(error);
-        registerMessage.textContent = "Server error";
+        
     }
     
 });
