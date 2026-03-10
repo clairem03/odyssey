@@ -1,0 +1,239 @@
+const express = require("express");
+const { Pool } = require("pg");
+
+const app = express();
+app.use(express.json());
+
+// PostgreSQL connection
+const pool = new Pool({
+  user: "rec_admin",
+  host: "localhost",
+  database: "rec_program_db",
+  password: "strongpassword",
+  port: 5432,
+});
+
+// ------------------- Logging -------------------
+app.use((req, res, next) => {
+  console.log("Request:", req.method, req.url);
+  next();
+});
+
+// ------------------- TEST ROUTE -------------------
+app.get("/test", (req, res) => {
+  console.log("test route hit");
+  res.send("API working");
+});
+
+// ------------------- USERS ROUTES -------------------
+
+// Get all users
+app.get("/users", async (req, res) => {
+  try {
+    const result = await pool.query("SELECT * FROM users");
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to fetch users");
+  }
+});
+
+// Get single user by ID
+app.get("/users/:id", async (req, res) => {
+  const { id } = req.params;
+  try {
+    const result = await pool.query("SELECT * FROM users WHERE user_id = $1", [id]);
+    res.json(result.rows[0] || {});
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to fetch user");
+  }
+});
+
+// Create user
+app.post("/users", async (req, res) => {
+  const { first_name, last_name, email, role } = req.body;
+  try {
+    const result = await pool.query(
+      "INSERT INTO users (first_name, last_name, email, role) VALUES ($1,$2,$3,$4) RETURNING *",
+      [first_name, last_name, email, role || "participant"]
+    );
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to create user");
+  }
+});
+
+// Update user
+app.put("/users/:id", async (req, res) => {
+  const { id } = req.params;
+  const { first_name, last_name, email, role } = req.body;
+  try {
+    const result = await pool.query(
+      "UPDATE users SET first_name=$1, last_name=$2, email=$3, role=$4 WHERE user_id=$5 RETURNING *",
+      [first_name, last_name, email, role, id]
+    );
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to update user");
+  }
+});
+
+// Delete user
+app.delete("/users/:id", async (req, res) => {
+  const { id } = req.params;
+  try {
+    await pool.query("DELETE FROM users WHERE user_id = $1", [id]);
+    res.send({ message: "User deleted" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to delete user");
+  }
+});
+
+// ------------------- PROGRAMS ROUTES -------------------
+
+// Get all programs
+app.get("/programs", async (req, res) => {
+  try {
+    const result = await pool.query("SELECT * FROM programs");
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to fetch programs");
+  }
+});
+
+// Get single program by ID
+app.get("/programs/:id", async (req, res) => {
+  const { id } = req.params;
+  try {
+    const result = await pool.query("SELECT * FROM programs WHERE program_id = $1", [id]);
+    res.json(result.rows[0] || {});
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to fetch program");
+  }
+});
+
+// Create program
+app.post("/programs", async (req, res) => {
+  const { program_name, description, max_participants, start_date, end_date } = req.body;
+  try {
+    const result = await pool.query(
+      `INSERT INTO programs (program_name, description, max_participants, start_date, end_date)
+       VALUES ($1,$2,$3,$4,$5) RETURNING *`,
+      [program_name, description, max_participants, start_date, end_date]
+    );
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to create program");
+  }
+});
+
+// Update program
+app.put("/programs/:id", async (req, res) => {
+  const { id } = req.params;
+  const { program_name, description, max_participants, start_date, end_date } = req.body;
+  try {
+    const result = await pool.query(
+      `UPDATE programs SET program_name=$1, description=$2, max_participants=$3, start_date=$4, end_date=$5
+       WHERE program_id=$6 RETURNING *`,
+      [program_name, description, max_participants, start_date, end_date, id]
+    );
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to update program");
+  }
+});
+
+// Delete program
+app.delete("/programs/:id", async (req, res) => {
+  const { id } = req.params;
+  try {
+    await pool.query("DELETE FROM programs WHERE program_id = $1", [id]);
+    res.send({ message: "Program deleted" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to delete program");
+  }
+});
+
+// ------------------- REGISTRATIONS ROUTES -------------------
+
+// Get all registrations
+app.get("/registrations", async (req, res) => {
+  try {
+    const result = await pool.query("SELECT * FROM registrations");
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to fetch registrations");
+  }
+});
+
+// Get single registration
+app.get("/registrations/:id", async (req, res) => {
+  const { id } = req.params;
+  try {
+    const result = await pool.query("SELECT * FROM registrations WHERE registration_id=$1", [id]);
+    res.json(result.rows[0] || {});
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to fetch registration");
+  }
+});
+
+// Create registration
+app.post("/registrations", async (req, res) => {
+  const { user_id, program_id, status } = req.body;
+  try {
+    const result = await pool.query(
+      `INSERT INTO registrations (user_id, program_id, status)
+       VALUES ($1,$2,$3) RETURNING *`,
+      [user_id, program_id, status || "active"]
+    );
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to create registration");
+  }
+});
+
+// Update registration
+app.put("/registrations/:id", async (req, res) => {
+  const { id } = req.params;
+  const { user_id, program_id, status } = req.body;
+  try {
+    const result = await pool.query(
+      `UPDATE registrations SET user_id=$1, program_id=$2, status=$3
+       WHERE registration_id=$4 RETURNING *`,
+      [user_id, program_id, status, id]
+    );
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to update registration");
+  }
+});
+
+// Delete registration
+app.delete("/registrations/:id", async (req, res) => {
+  const { id } = req.params;
+  try {
+    await pool.query("DELETE FROM registrations WHERE registration_id=$1", [id]);
+    res.send({ message: "Registration deleted" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to delete registration");
+  }
+});
+
+// ------------------- START SERVER -------------------
+app.listen(3000, "0.0.0.0", () => {
+  console.log("Server running on port 3000");
+});
