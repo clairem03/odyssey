@@ -19,33 +19,28 @@ registerTab.onclick = () => {
 };
 
 register_container.addEventListener("click", async function(e){
-    let first_name = document.getElementById("first-name").value;
-    let last_name = document.getElementById("last-name").value;
-    let email = document.getElementById("email").value;
+    let first_n = document.getElementById("first-name").value;
+    let last_n = document.getElementById("last-name").value;
+    let email_v = document.getElementById("email").value;
     let password = document.getElementById("password").value;
-    console.log(first_name);
-    console.log(last_name);
-    console.log(email);
-    console.log(password);
     try {
         const response = await fetch("http://localhost:3000/users", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
-            body: JSON.stringify({
-                first_name,
-                last_name,
-                email,
-                role: "participant"
-            })
+            body: {
+                first_name:first_n,
+                last_name: last_n,
+                email: email_v,
+            }
         });
 
-        const data = await response.json();
+        const text = await response.json();
 
         if (response.ok) {
             
-            console.log(data);
+            console.log(text);
         } else {
             
             console.log(failed);
