@@ -29,11 +29,11 @@ register_container.addEventListener("click", async function(e){
             headers: {
                 "Content-Type": "application/json"
             },
-            body: {
+            body: JSON.stringify({
                 first_name:first_n,
                 last_name: last_n,
                 email: email_v,
-            }
+            })
         });
 
         const text = await response.json();
