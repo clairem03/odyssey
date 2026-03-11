@@ -24,7 +24,7 @@ register_container.addEventListener("click", async function(e){
     let email_v = document.getElementById("email").value;
     let password = document.getElementById("password").value;
     try {
-        const response = await fetch("http://localhost:3000/users", {
+        const response = await fetch("http://sddec26-08.ece.iastate.edu:3000/users", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
