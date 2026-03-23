@@ -54,14 +54,14 @@ register_btn.addEventListener("click", async function(e){
 });
 
 login_container.addEventListener("click", async function(e){
-    let email_l  = document.getElementById("email-l");
+    let email_l  = document.getElementById("email-l").value
     try{
         const response = await fetch("http://sddec26-08.ece.iastate.edu:3001/users");
 
         const users = await response.json();
 
         const user = users.find(u => u.email === email_l);
-      
+        
 
         if (user) {
         console.log("User found:", user);
