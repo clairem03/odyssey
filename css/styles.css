@@ -129,7 +129,7 @@ textarea {
 .full-width { width: 100%; }
 
 /* ============================================================
-   HOME
+   Browse Trips
 ============================================================ */
 .page { padding: 24px 40px; }
 .page-title {
@@ -257,6 +257,41 @@ textarea {
   color: #666;
 }
 
+.trip-content {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 34px;
+  padding: 24px 40px;
+  align-items: start;
+}
+
+.trip-left { max-width: 100%; }
+
+.trip-tags {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.trip-h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.trip-organizer {
+  margin: 6px 0 14px 0;
+  font-size: 12px;
+  color: #777;
+}
+
+.trip-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
 .trip-content { flex: 3; padding: 24px 40px; }
 .trip-content h1 { margin: 0; font-size: 46px; }
 .trip-content h2 {margin: 0; font-size: 20px; }
@@ -280,6 +315,31 @@ textarea {
   background: #fafafa;
 }
 
+.stat-label {
+  font-size: 11px;
+  color: #777;
+  margin-bottom: 6px;
+  font-weight: 400;
+}
+
+.stat-value {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.stat-box .progress-track {
+  margin: 10px 0 0 0;
+  height: 6px;
+}
+
+.trip-h2 {
+  margin: 16px 0 8px 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+
 .about-box {
   border: 1px solid #ddd;
   padding: 12px;
@@ -287,11 +347,48 @@ textarea {
   background: #fff;
 }
 
+.trip-right {
+  background: #f4f4f4;
+  border: 1px solid var(--card-line);
+  border-radius: 6px;
+  padding: 16px 16px 18px 16px;
+  max-width: 520px;
+  width: 100%;
+}
+
+.form-title {
+  margin: 0 0 12px 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  padding-bottom: 10px;
+  border-bottom: 1px solid #dcdcdc;
 .form-panel {
   flex:1;
   border: 1px solid #ddd;
   padding: 12px;
   background: #f7f7f7;
+}
+
+.trip-right label {
+  font-size: 12.5px;
+  font-weight: 400;
+  margin-top: 14px;
+  margin-bottom: 6px;
+  display: block;
+  color: var(--text);
+}
+
+.waiver-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 14px 0;
+}
+
+.waiver-row input[type="checkbox"] {
+  width: auto;
+  margin: 0;
 }
 
 .form-panel h2{margin:0; font-size: 20px;}
