@@ -67,6 +67,7 @@ login_container.addEventListener("click", async function(e){
         console.log("User found:", user);
         const userId = user.user_id;
         console.log("User ID:", userId);
+         window.location.href = `browse_trips.html?user_id=${userId}`;
         } else {
             console.log("Email not found");
         }

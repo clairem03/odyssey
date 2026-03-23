@@ -1,9 +1,5 @@
-fetch("./Test_JSON/trips.json")
-    .then(response => response.json())
-    .then(seeTrip => loadTrips(seeTrip))
-    .catch(err => console.error("Error loading JSON: ", err));
+const params = new URLSearchParams(window.location.search);
+const userId = params.get("user_id");
 
-function loadTrips(seeTrip){
-    var tripsBrowse = document.getElementById("trip-grid");
-    
-}
+console.log("User ID:", userId);
+
