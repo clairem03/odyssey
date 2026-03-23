@@ -60,10 +60,12 @@ login_container.addEventListener("click", async function(e){
 
         const users = await response.json();
 
-        const user = users.find(u => u.email === emailInput);
+        const user = users.find(u => u.email === email_l);
+        const user_id = user.user_id;
 
         if (user) {
         console.log("User found:", user);
+        console.log("Uer id number:", user_id);
         } else {
             console.log("Email not found");
         }
