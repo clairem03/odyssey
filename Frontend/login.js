@@ -25,7 +25,7 @@ register_btn.addEventListener("click", async function(e){
     let email_v = document.getElementById("email").value;
     let password = document.getElementById("password").value;
     try {
-        const response = await fetch("http://sddec26-08.ece.iastate.edu:3000/users", {
+        const response = await fetch("http://sddec26-08.ece.iastate.edu:3001/users", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -54,12 +54,19 @@ register_btn.addEventListener("click", async function(e){
 });
 
 login_container.addEventListener("click", async function(e){
+    let email_l  = document.getElementById("email-l");
     try{
-        const response = await fetch("http://sddec26-08.ece.iastate.edu:3000/users");
+        const response = await fetch("http://sddec26-08.ece.iastate.edu:3001/users");
 
         const users = await response.json();
 
-        console.log(users);
+        const user = users.find(u => u.email === emailInput);
+
+        if (user) {
+        console.log("User found:", user);
+        } else {
+            console.log("Email not found");
+        }
 
     }catch (error) {
         console.error(error);
