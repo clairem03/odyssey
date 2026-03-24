@@ -65,10 +65,9 @@ login_btn.addEventListener("click", async function(e){
         
 
         if (user) {
-        console.log("User found:", user);
-        localStorage.setItem("userId", user.user_id);
-        console.log("User ID:", userId);
-         window.location.href = `browse_trips.html`;
+            console.log("User found:", user);
+            localStorage.setItem("userId", user.user_id);
+            window.location.href = `browse_trips.html`;
         } else {
             console.log("Email not found");
         }
