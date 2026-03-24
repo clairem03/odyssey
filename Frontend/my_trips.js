@@ -38,40 +38,43 @@ async function loadMyRegistrations(){
                     const card = document.createElement('article');
                     card.classList.add("trip-card");
 
-                    const startDate = new Date(prog.start_date);
-                    const endDate = new Date(prog.end_date);
-                    const diffTime = endDate - startDate; // milliseconds
-                    const diffDays = diffTime / (1000 * 60 * 60 * 24);
+                    const start= new Date(prog.start_date);
+                    const end = new Date(prog.end_date);
+                    const startStr = start.toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric"
+                    });
 
-                    const r_count = registrations.filter(reg => reg.program_id === prog.program_id).length;
+                    const endStr = end.toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric"
+                    });
+
+                    
 
                     let status = "Upcoming";
                     let class_pill = "pill-open";
+                    let btn_class = "btn-primary";
                     let button_text = "View Trip"
                     const today = new Date();
-                    if(today>startDate){
+                    if(today>start){
                         status = "Past";
                         class_pill = "pill-full";
+                        btn_class = "btn";
                         button_text = "View Summary"
                     }
-                    const fill_width = (r_count/prog.max_participants)*100;
+                
                     card.innerHTML = `
                         <div class="trip-image">Image</div>
                         <div class="trip-body">
                             <span class="pill ${class_pill}">${status}</span>
 
                             <h2 class="trip-title">${prog.program_name}</h2>
-                            <p class="trip-meta">${diffDays+1} ${prog.description}</p>
-
-                            <p class="trip-spots">Spots: ${r_count} / ${prog.max_participants}</p>
-
-                            <div class="progress-track">
-                                <div class="progress-fill" style="width: ${fill_width}%"></div>
-                            </div>
+                            <p class="trip-meta">${startStr} - ${endStr} · ${prog.description}</p>
 
                             <div class="trip-footer">
-                                <span class="trip-price">$30 / person</span>
-                                <button class="btn btn-primary" >${button_text}</button>
+                                <span class="trip-price">$30 paid</span>
+                                <button class="btn ${btn_class}" >${button_text}</button>
                             </div>
                         </div>
                     `
