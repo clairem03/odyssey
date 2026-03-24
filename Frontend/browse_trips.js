@@ -21,17 +21,16 @@ async function loadPrograms(){
         /*add programs*/
         programs.forEach(program=>{
             const pid = program.program_id;
-            let userReg = true;
+            let userReg = false;
 
             registrations.forEach(reg => {
-                
                 const r_pid = reg.program_id;
                 if ((pid === r_pid)&&(userId===reg.user_id)) {
-                    userReg = false;
+                    userReg = true;
                 }
             });
 
-            if (userReg===true){
+            if (!userReg){
                 const card = document.createElement('article');
                 card.classList.add("trip-card");
 
