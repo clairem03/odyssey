@@ -95,7 +95,7 @@ a { text-decoration: none; color: inherit; }
   border-color: #2e7d32;
 }
 
-.login-form { max-width: 560px; }
+.login-form { max-width: 560px;}
 
 .login-form h2 { font-size: 36px; margin: 0 0 8px 0; }
 .subtitle { color: #666; margin: 0 0 18px 0; }
@@ -127,6 +127,14 @@ textarea {
 
 .primary-btn:hover { background: #1b5e20; }
 .full-width { width: 100%; }
+
+/*Annie add*/
+#log-container{
+  display: block;
+}
+#reg-container{
+  display: none;
+}
 
 /* ============================================================
    Browse Trips
@@ -252,9 +260,9 @@ textarea {
   height: 180px;
   background: #eee;
   border-bottom: 1px solid #ddd;
-  display: grid;
   place-items: center;
   color: #666;
+  overflow: hidden;
 }
 
 .trip-content {
@@ -402,6 +410,55 @@ textarea {
   color:white;
   font-size: 20px;
 }
+
+/*Annie add*/
+.trip-hero img{object-fit: cover; width:100%; height: auto;}
+
+.trip-content { flex: 3; padding: 24px 40px; }
+.trip-content h1 { margin: 0; font-size: 46px; }
+.trip-content h2 {margin: 0; font-size: 20px; }
+.trip-content p { margin: 12px 0; }
+.capacity{
+  height: 6px;
+  background: #eee;
+  border-radius: 4px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+.capacity-bar{height: 100%; background: #4CAF50;}
+
+.trip-layout{
+  display: flex;
+  height: 66vh;
+}
+
+.stat-grid{
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.form-panel {
+  flex:1;
+  border: 1px solid #ddd;
+  padding: 12px;
+  background: #f7f7f7;
+}
+
+.form-panel h2{margin:0; font-size: 20px;}
+.form-panel label { margin-top: 10px; margin-bottom: 5px;}
+.form-panel input { padding: 12; margin-bottom: 10px;}
+.form-panel textarea{margin-bottom:10px;}
+.form-panel button { 
+  margin-top: 12px; 
+  width: 100%; 
+  background-color: #4CAF50; 
+  color:white;
+  font-size: 20px;
+}
+
+
 
 /* ============================================================
    PROFILE 
