@@ -16,6 +16,11 @@ async function loadPrograms(){
         console.log(programs);
         console.log(registrations);
 
+        const subtitle = document.getElementById("browse-trips-sub");
+
+        let available_trips=0;
+        subtitle.innerHTML=`Spring 2026 · ${available_trips} trips available`
+
         const trip_grid = document.getElementById("trip-grid");
 
         /*add programs*/
@@ -79,6 +84,7 @@ async function loadPrograms(){
             });
 
             if (!userReg){
+                available_trips++;
                 trip_grid.appendChild(card);
             }
             
