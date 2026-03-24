@@ -30,7 +30,7 @@ async function loadPrograms(){
                 }
             });
 
-            if (!userReg){
+           
                 const card = document.createElement('article');
                 card.classList.add("trip-card");
 
@@ -64,10 +64,13 @@ async function loadPrograms(){
                         <div class="trip-footer">
                             <span class="trip-price">$30 / person</span>
                             <button class="btn btn-primary">Register</button>
+                        </div>
                     </div>
                 `
+            if (!userReg){
                 trip_grid.appendChild(card);
             }
+            
             
 
 
