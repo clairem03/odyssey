@@ -19,7 +19,7 @@ async function loadPrograms(){
         const subtitle = document.getElementById("browse-trips-sub");
 
         let available_trips=0;
-        subtitle.innerHTML=`Spring 2026 · ${available_trips} trips available`
+        
 
         const trip_grid = document.getElementById("trip-grid");
 
@@ -93,6 +93,8 @@ async function loadPrograms(){
 
 
         });
+
+        subtitle.innerHTML=`Spring 2026 · ${available_trips} trips available`
 
         /*add subtitle
         const subtitle = document.createElement('p');
