@@ -47,10 +47,12 @@ async function loadMyRegistrations(){
 
                     let status = "Upcoming";
                     let class_pill = "pill-open";
+                    let button_text = "View Trip"
                     const today = new Date();
                     if(today>startDate){
                         status = "Past";
                         class_pill = "pill-full";
+                        button_text = "View Summary"
                     }
                     const fill_width = (r_count/prog.max_participants)*100;
                     card.innerHTML = `
@@ -69,14 +71,14 @@ async function loadMyRegistrations(){
 
                             <div class="trip-footer">
                                 <span class="trip-price">$30 / person</span>
-                                <button class="btn btn-primary" >Register</button>
+                                <button class="btn btn-primary" >${button_text}</button>
                             </div>
                         </div>
                     `
                     const button = card.querySelector("button");
 
                     button.addEventListener("click", () => {
-                        window.location.href = `trip_homepage_register.html?id=${pid}`;
+                        window.location.href = `trip_homepage.html?id=${pid}`;
                     });
 
                     my_trips++;
