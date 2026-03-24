@@ -1,5 +1,4 @@
-const params = new URLSearchParams(window.location.search);
-const userId = params.get("user_id");
+const userId = localStorage.getItem("userId");
 
 console.log("User ID:", userId);
 
