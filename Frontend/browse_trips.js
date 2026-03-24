@@ -3,6 +3,9 @@ const userId = params.get("user_id");
 
 console.log("User ID:", userId);
 
+document.addEventListener("DOMContentLoaded", () => {
+    loadPrograms();
+});
 
 async function loadPrograms(){
     try{
