@@ -43,22 +43,22 @@ async function loadMyRegistrations(){
                     const diffTime = endDate - startDate; // milliseconds
                     const diffDays = diffTime / (1000 * 60 * 60 * 24);
 
-                    const r_count = registrations.filter(reg => reg.program_id === program.program_id).length;
+                    const r_count = registrations.filter(reg => reg.prog_id === prog.program_id).length;
 
                     let status = "open";
-                    if(r_count===program.max_participants){
+                    if(r_count===prog.max_participants){
                         status = "closed";
                     }
-                    const fill_width = (r_count/program.max_participants)*100;
+                    const fill_width = (r_count/prog.max_participants)*100;
                     card.innerHTML = `
                         <div class="trip-image">Image</div>
                         <div class="trip-body">
                             <span class="pill pill-open">${status}</span>
 
-                            <h2 class="trip-title">${program.program_name}</h2>
-                            <p class="trip-meta">${diffDays+1} ${program.description}</p>
+                            <h2 class="trip-title">${prog.program_name}</h2>
+                            <p class="trip-meta">${diffDays+1} ${prog.description}</p>
 
-                            <p class="trip-spots">Spots: ${r_count} / ${program.max_participants}</p>
+                            <p class="trip-spots">Spots: ${r_count} / ${prog.max_participants}</p>
 
                             <div class="progress-track">
                                 <div class="progress-fill" style="width: ${fill_width}%"></div>
