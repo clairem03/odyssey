@@ -26,8 +26,8 @@ async function loadMyRegistrations(){
 
         /*add programs*/
         registrations.forEach(registration=>{
-            const r_pid = program.program_id;
-            const r_user = reg.user_id;
+            const r_pid = registration.program_id;
+            const r_user = registration.user_id;
             console.log(r_pid);
         
 
@@ -43,7 +43,7 @@ async function loadMyRegistrations(){
                     const diffTime = endDate - startDate; // milliseconds
                     const diffDays = diffTime / (1000 * 60 * 60 * 24);
 
-                    const r_count = registrations.filter(reg => reg.prog_id === prog.program_id).length;
+                    const r_count = registrations.filter(reg => reg.program_id === prog.program_id).length;
 
                     let status = "open";
                     if(r_count===prog.max_participants){
