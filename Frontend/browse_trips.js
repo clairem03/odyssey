@@ -27,14 +27,13 @@ async function loadPrograms(){
             registrations.forEach(reg => {
                 const r_pid = reg.program_id;
                 const r_user = reg.user_id;
-                console.log(r_pid);
-                console.log(r_user);
+                
                 if (Number(pid) === Number(r_pid) && Number(userId) === Number(r_user)) {
                     userReg = true;
                     console.log(userReg);
                 }
             });
-            console.log(userReg);
+           
            
                 const card = document.createElement('article');
                 card.classList.add("trip-card");
@@ -68,10 +67,17 @@ async function loadPrograms(){
 
                         <div class="trip-footer">
                             <span class="trip-price">$30 / person</span>
-                            <button class="btn btn-primary">Register</button>
+                            <button class="btn btn-primary" >Register</button>
                         </div>
                     </div>
                 `
+
+            const button = card.querySelector("button");
+
+            button.addEventListener("click", () => {
+                window.location.href = `trip_homepage_register.html?id=${pid}`;
+            });
+
             if (!userReg){
                 trip_grid.appendChild(card);
             }
