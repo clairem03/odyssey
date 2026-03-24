@@ -300,22 +300,7 @@ textarea {
   gap: 12px;
   margin-bottom: 18px;
 }
-.trip-content { flex: 3; padding: 24px 40px; }
-.trip-content h1 { margin: 0; font-size: 46px; }
-.trip-content h2 {margin: 0; font-size: 20px; }
-.trip-content p { margin: 12px 0; }
 
-.trip-layout{
-  display: flex;
-  height: 66vh;
-}
-
-.stat-grid{
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin-bottom: 10px;
-}
 .stat-box {
   border: 1px solid #ddd;
   padding: 10px;
@@ -371,11 +356,6 @@ textarea {
   color: var(--text);
   padding-bottom: 10px;
   border-bottom: 1px solid #dcdcdc;
-.form-panel {
-  flex:1;
-  border: 1px solid #ddd;
-  padding: 12px;
-  background: #f7f7f7;
 }
 
 .trip-right label {
@@ -399,17 +379,6 @@ textarea {
   margin: 0;
 }
 
-.form-panel h2{margin:0; font-size: 20px;}
-.form-panel label { margin-top: 10px; margin-bottom: 5px;}
-.form-panel input { padding: 12; margin-bottom: 10px;}
-.form-panel textarea{margin-bottom:10px;}
-.form-panel button { 
-  margin-top: 12px; 
-  width: 100%; 
-  background-color: #4CAF50; 
-  color:white;
-  font-size: 20px;
-}
 
 /*Annie add*/
 .trip-hero img{object-fit: cover; width:100%; height: auto;}
