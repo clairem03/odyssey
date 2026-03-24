@@ -20,7 +20,7 @@ async function loadPrograms(){
         let available_trips=0;
         
 
-        const trip_grid = document.getElementById("trip-grid");
+        const trip_grid = document.getElementById("browse-trip-grid");
 
         /*add programs*/
         programs.forEach(program=>{
@@ -96,11 +96,7 @@ async function loadPrograms(){
         subtitle.innerHTML = `Spring 2026 · ${available_trips} ${available_trips === 1 ? "trip" : "trips"} available`;
         
 
-        /*add subtitle
-        const subtitle = document.createElement('p');
-        subtitle.classList.add("page-subtitle");
-        subtitle.innerHtml = 'Spring 2026 . 8 trips available'
-        container.appendChild(subtitle);*/  
+        
     
     } catch (error) {
         console.error("Error loading programs:", error);
