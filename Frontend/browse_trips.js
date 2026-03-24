@@ -94,7 +94,8 @@ async function loadPrograms(){
 
         });
 
-        subtitle.innerHTML=`Spring 2026 · ${available_trips} trips available`
+        subtitle.innerHTML = `Spring 2026 · ${available_trips} ${available_trips === 1 ? "trip" : "trips"} available`;
+        
 
         /*add subtitle
         const subtitle = document.createElement('p');
