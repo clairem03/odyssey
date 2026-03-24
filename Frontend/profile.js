@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 async function loadProfile(){
-    const response  = await fetch("http://sddec26-08.ece.iastate.edu:3001/users/", userId);
+    const response  = await fetch("http://sddec26-08.ece.iastate.edu:3001/users/", Number(userId));
     const profile = await response.json();
 
     const profile_sidebar = document.getElementById("ur-profile");
