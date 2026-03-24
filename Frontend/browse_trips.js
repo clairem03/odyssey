@@ -29,7 +29,7 @@ async function loadPrograms(){
                 const r_user = reg.user_id;
                 console.log(r_pid);
                 console.log(r_user);
-                if ((pid === r_pid)&&(userId===r_user)) {
+                if (pid === r_pid && userId===r_user) {
                     userReg = true;
                     console.log(userReg);
                 }
