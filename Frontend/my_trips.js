@@ -45,15 +45,18 @@ async function loadMyRegistrations(){
 
                     const r_count = registrations.filter(reg => reg.program_id === prog.program_id).length;
 
-                    let status = "open";
-                    if(r_count===prog.max_participants){
-                        status = "closed";
+                    let status = "Upcoming";
+                    let class_pill = "pill-open";
+                    const today = new Date();
+                    if(today>startDate){
+                        status = "Past";
+                        class_pill = "pill-full";
                     }
                     const fill_width = (r_count/prog.max_participants)*100;
                     card.innerHTML = `
                         <div class="trip-image">Image</div>
                         <div class="trip-body">
-                            <span class="pill pill-open">${status}</span>
+                            <span class="pill ${class_pill}">${status}</span>
 
                             <h2 class="trip-title">${prog.program_name}</h2>
                             <p class="trip-meta">${diffDays+1} ${prog.description}</p>
