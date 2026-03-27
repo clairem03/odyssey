@@ -4,9 +4,10 @@ const { Pool } = require("pg");
 const app = express();
 app.use(express.json());
 
+/*Annie added: I added this so that server would serve frontend files  */
 const path = require("path");
-
 app.use(express.static(path.join(__dirname, "../Frontend")));
+//-----------------------------------------------------------------------
 
 // PostgreSQL connection
 const pool = new Pool({
@@ -238,6 +239,6 @@ app.delete("/registrations/:id", async (req, res) => {
 });
 
 // ------------------- START SERVER -------------------
-app.listen(3001, "0.0.0.0", () => {
+app.listen(3000, "0.0.0.0", () => {
   console.log("Server running on port 3001");
 });
