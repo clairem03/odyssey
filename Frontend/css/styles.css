@@ -380,6 +380,22 @@ textarea {
   margin: 0;
 }
 
+.btn-danger {
+  background: white;
+  color: #b23b3b;
+  border: 1px solid #d08b8b;
+  padding: 6px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  border-radius: 3px;
+  width: 100%;
+}
+
+.btn-danger:hover {
+  background: #f7eaea;
+}
+
+
 /* ============================================================
    PROFILE 
 ============================================================ */
@@ -433,4 +449,81 @@ textarea {
   .profile-layout { grid-template-columns: 1fr; }
   .login-wrapper { flex-direction: column; }
   .login-left, .login-right { width: 100%; }
+}
+
+/* ============================================================
+   CREATE TRIP / ORGANIZATION
+============================================================ */
+.create-trip-panel {
+  max-width: 900px;
+}
+
+.create-trip-panel h2 {
+  margin: 0 0 10px 0;
+  font-size: 22px;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.org-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.action-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.org-trip-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 0;
+  border-top: 1px solid #e3e3e3;
+}
+
+.org-trip-row:first-of-type {
+  border-top: none;
+}
+
+.org-trip-row p {
+  margin: 6px 0 0 0;
+  color: #666;
+  font-size: 13px;
+}
+
+@media (max-width: 900px) {
+  .two-col,
+  .org-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .action-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .org-trip-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
+
+/* ============================================================
+   HOME
+============================================================ */
+.home-section-title {
+  font-size: 14px;
+  font-weight: 700;
+  margin: 24px 0 12px 0;
+  color: #222;
 }
