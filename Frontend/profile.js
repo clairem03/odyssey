@@ -1,4 +1,8 @@
+//profile javascript
+//TODO: needs code to change user information
+
 const userId = localStorage.getItem("userId");
+//^^id of user that is logged in, global variable
 
 console.log("User ID:", userId);
 
@@ -9,13 +13,15 @@ document.addEventListener("DOMContentLoaded", () => {
 async function loadProfile(){
     const response  = await fetch("http://sddec26-08.ece.iastate.edu:3000/users/"+String(userId));
     const profile = await response.json();
-
+    
+    /*to display user information on the sidebar to the left */
     const profile_sidebar = document.getElementById("ur-profile");
 
     profile_sidebar.innerHTML = `
         <p class="profile-name">${profile.first_name} ${profile.last_name}</p>
         <p class="profile-email">${profile.email}</p>
     `
+    /*To display what user information is already saved*/
     const profile_change = document.getElementById("change-profile");
 
     profile_change.innerHTML=`

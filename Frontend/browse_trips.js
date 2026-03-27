@@ -1,4 +1,7 @@
+//javascript for browse trips page
+
 const userId = localStorage.getItem("userId");
+//^^id of user that is logged in, global variable
 
 console.log("User ID:", userId);
 
@@ -16,13 +19,14 @@ async function loadPrograms(){
         console.log(registrations);
 
         const subtitle = document.getElementById("browse-trips-sub");
-
         let available_trips=0;
-        
+         //^^to get page's subtitle that tells how many trips are available
 
         const trip_grid = document.getElementById("browse-trip-grid");
 
-        /*add programs*/
+        //add programs
+        /*looping through every program if a registration's program_id matches the current program id and if current user 
+        matches that registraion's user_id, means that user is already registered for the program and does not render it */
         programs.forEach(program=>{
             const pid = program.program_id;
             console.log(pid);
@@ -33,7 +37,7 @@ async function loadPrograms(){
                 const r_user = reg.user_id;
                 
                 if (Number(pid) === Number(r_pid) && Number(userId) === Number(r_user)) {
-                    userReg = true;
+                    userReg = true; //to indicate if user is registered
                     console.log(userReg);
                 }
             });
@@ -42,21 +46,26 @@ async function loadPrograms(){
                 const card = document.createElement('article');
                 card.classList.add("trip-card");
 
+                //calculates trips duration
                 const startDate = new Date(program.start_date);
                 const endDate = new Date(program.end_date);
                 const diffTime = endDate - startDate; // milliseconds
                 const diffDays = diffTime / (1000 * 60 * 60 * 24);
 
+                //to see how many people are are registered for program
                 const r_count = registrations.filter(reg => reg.program_id === program.program_id).length;
-
+                
+                //to see if the maximum amount of people have already registered
                 let status = "open";
                 let class_pill = "pill-open";
-                if(r_count===program.max_participants ){
+                if(r_count===program.max_participants ){  
                     status = "closed";
                     class_pill = "pill-full";
                 }
 
+                //percentage of how many people are already registered
                 const fill_width = (r_count/program.max_participants)*100;
+
                 card.innerHTML = `
                     <div class="trip-image">Image</div>
                     <div class="trip-body">
@@ -83,12 +92,13 @@ async function loadPrograms(){
             button.addEventListener("click", () => {
                 window.location.href = `trip_homepage_register.html?id=${pid}`;
             });
+            //^^code to bring user to the trip's homepage to register 
 
             if (!userReg){
                 available_trips++;
                 trip_grid.appendChild(card);
             }
-            
+            //^^does not added card to trip grid if user is already register for trip
             
 
 
@@ -96,7 +106,7 @@ async function loadPrograms(){
         });
 
         subtitle.innerHTML = `Spring 2026 · ${available_trips} ${available_trips === 1 ? "trip" : "trips"} available`;
-        
+        // adds how many available trips there are 
 
         
     

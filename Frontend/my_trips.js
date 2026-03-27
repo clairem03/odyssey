@@ -1,4 +1,7 @@
+//javascript for my trips page
+
 const userId = localStorage.getItem("userId");
+//^^id of user that is logged in, global variable
 
 console.log("User ID:", userId);
 
@@ -18,19 +21,19 @@ async function loadMyRegistrations(){
         console.log(programs);
 
         const subtitle = document.getElementById("my-trips-sub");
-
         let my_trips=0;
-        
+        //^^to get page's subtitle that tells how many trips are scheduled
 
         const trip_grid = document.getElementById("my-trip-grid");
 
-        /*add programs*/
+        //add programs (trips)
+        /*looping through registrations to find ones the current user's id matches 
+        and a programs id matches*/
         registrations.forEach(registration=>{
             const r_pid = registration.program_id;
             const r_user = registration.user_id;
             console.log(r_pid);
-        
-
+            
             programs.forEach(prog => {
                const pid = prog.program_id;
                 
@@ -63,7 +66,8 @@ async function loadMyRegistrations(){
                         btn_class = "btn";
                         button_text = "View Summary"
                     }
-                
+                    //^if today's date is past the start date changes trip card accordingly
+
                     card.innerHTML = `
                         <div class="trip-image">Image</div>
                         <div class="trip-body">
@@ -83,15 +87,16 @@ async function loadMyRegistrations(){
                     button.addEventListener("click", () => {
                         window.location.href = `trip_homepage.html?id=${pid}`;
                     });
+                    //^^code to bring user to the trip's homepage
 
-                    my_trips++;
+                    my_trips++; //to keep track how many trips 
                     trip_grid.appendChild(card);
                     
                 }
             });
             
             subtitle.innerHTML = `${my_trips} ${my_trips === 1 ? "trip" : "trips"} scheduled`;
-
+            //changes subtitle to the number of trips user has 
 
 
         });

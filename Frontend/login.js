@@ -1,11 +1,21 @@
+//js for login/signup page
+//TODO: needs something to indicate to user they have successfully signed up
+//Note: it only uses email to login not password right now
+
+//buttons for toggling between login and register forms
 const loginTab = document.getElementById("login-tab");
 const registerTab = document.getElementById("register-tab");
+
+//login and signup <forms>
 const register_container = document.getElementById("reg-container");
 const login_container = document.getElementById("log-container");
+
+//buttons to login and regiser
 const register_btn = document.getElementById("register-btn");
 const login_btn = document.getElementById("login-btn");
 
 
+//to toggle between login and signup
 loginTab.onclick = () => {
     loginTab.classList.add("active");
     registerTab.classList.remove("active");
@@ -20,6 +30,7 @@ registerTab.onclick = () => {
     login_container.style.display = "none";
 };
 
+//register
 register_btn.addEventListener("click", async function(e){
     let first_n = document.getElementById("first-name").value;
     let last_n = document.getElementById("last-name").value;
@@ -54,6 +65,7 @@ register_btn.addEventListener("click", async function(e){
     
 });
 
+//login
 login_btn.addEventListener("click", async function(e){
     let email_l  = document.getElementById("email-l").value
     try{
@@ -67,6 +79,7 @@ login_btn.addEventListener("click", async function(e){
         if (user) {
             console.log("User found:", user);
             localStorage.setItem("userId", user.user_id);
+            //sets a global variable that holds user_id
             window.location.href = `browse_trips.html`;
         } else {
             console.log("Email not found");
