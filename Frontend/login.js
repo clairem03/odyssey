@@ -16,14 +16,14 @@ const login_btn = document.getElementById("login-btn");
 
 
 //to toggle between login and signup
-loginTab.onclick = () => {
+loginTab.onclick=() => {
     loginTab.classList.add("active");
     registerTab.classList.remove("active");
     register_container.style.display = "none";
     login_container.style.display = "block";
 };
 
-registerTab.onclick = () => {
+registerTab.onclick=() => {
     registerTab.classList.add("active");
     loginTab.classList.remove("active");
     register_container.style.display = "block";
