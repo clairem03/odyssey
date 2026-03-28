@@ -4,6 +4,11 @@ const { Pool } = require("pg");
 const app = express();
 app.use(express.json());
 
+/*Annie added: I added this so that server would serve frontend files  */
+const path = require("path");
+app.use(express.static(path.join(__dirname, "../Frontend")));
+//-----------------------------------------------------------------------
+
 // PostgreSQL connection
 const pool = new Pool({
   user: "rec_admin",
@@ -24,20 +29,18 @@ app.get("/test", (req, res) => {
   console.log("test route hit");
   res.send("API working");
 });
-
-// ------------------ Login ROUTE --------------------
-
-// Login Request
-// TODO - add authentication, hashing of passwords, etc
-app.get("/users/login", async (req, res) => {
-        const { email, password } = req.body;
-        try {
-                const result = await pool.query("SELECT * FROM users WHERE email=$1, password=$2", [email, password]);
-                res.json(result.rows[0]);
-        } catch (err) {
-                console.error(err);
-                res.status(500).send("Failed to fetch user");
-        }
+// ------------------- DB Test  --------------------
+app.get("/dbtest", async (req, res) => {
+  try {
+    const result = await pool.query("SELECT NOW()");
+    res.json({
+      status: "Database connected",
+      time: result.rows[0]
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Database connection failed");
+  }
 });
 // ------------------- USERS ROUTES -------------------
 
@@ -178,7 +181,6 @@ app.delete("/programs/:id", async (req, res) => {
 });
 
 // ------------------- REGISTRATIONS ROUTES -------------------
-
 // Get all registrations
 app.get("/registrations", async (req, res) => {
   try {
@@ -189,7 +191,35 @@ app.get("/registrations", async (req, res) => {
     res.status(500).send("Failed to fetch registrations");
   }
 });
+// Get full registrations with joined user/program info
+app.get("/registrations/full", async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT
+        registrations.registration_id,
+        registrations.user_id,
+        registrations.program_id,
+        registrations.registration_date,
+        registrations.status,
+        users.first_name,
+        users.last_name,
+        users.email,
+        programs.program_name,
+        programs.description
+      FROM registrations
+      JOIN users
+        ON users.user_id = registrations.user_id
+      JOIN programs
+        ON programs.program_id = registrations.program_id
+      ORDER BY registrations.registration_id
+    `);
 
+    res.json(result.rows);
+  } catch (err) {
+    console.error("Failed to fetch full registrations:", err);
+    res.status(500).send("Failed to fetch full registrations");
+  }
+});
 // Get single registration
 app.get("/registrations/:id", async (req, res) => {
   const { id } = req.params;

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Recreation Program — Browse Trips</title>
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!--Annie add-->
+  <script src="browse_trips.js"></script>
+  <!--HTML to show what trips are available to user-->
+  <!--.....................................-->
+
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand">Name + Logo</div>
+  <nav class="top-nav">
+    <a href="home_traveler.html">Home</a>
+    <a href="browse_trips.html" class="active">Browse Trips</a>
+    <a href="my_trips.html">My Trips</a>
+    <a href="profile.html">Profile</a>
+  </nav>
+  <div class="avatar">JS</div>
+</header>
+
+<main class="page">
+  <h1 class="page-title">Upcoming Trips</h1>
+  
+  <p class="page-subtitle" id="browse-trips-sub">Spring 2026 ·  trips available</p>
+
+  <section class="trip-grid" id="browse-trip-grid">
+     <!--Trip Card 1-->
+    <article class="trip-card">
+      <div class="trip-image">Image</div>
+
+      <div class="trip-body">
+        <span class="pill pill-open">Open</span>
+
+          <h2 class="trip-title">Cascade Peak Hike</h2>
+          <p class="trip-meta">3-day intermediate · 12 miles</p>
+
+          <p class="trip-spots">Spots: 8 / 14</p>
+
+          <div class="progress-track">
+            <div class="progress-fill" style="width: 57%"></div>
+          </div>
+
+          <div class="trip-footer">
+            <span class="trip-price">$45 / person</span>
+            <a href="trip.html" class="btn btn">View Trip</a>
+            <button class="btn btn-primary">Register</button>
+      </div>
+    </div>
+    </article>
+
+    <!--Trip Card 2-->
+    <article class="trip-card">
+      <div class="trip-image">Image</div>
+      <div class="trip-body">
+        <span class="pill pill-open">Open</span>
+
+          <h2 class="trip-title">River Kayak Weekend</h2>
+          <p class="trip-meta">2-day beginner · flatwater</p>
+
+          <p class="trip-spots">Spots: 10 / 12</p>
+
+          <div class="progress-track">
+            <div class="progress-fill" style="width: 83%"></div>
+          </div>
+
+          <div class="trip-footer">
+            <span class="trip-price">$30 / person</span>
+            <a href="trip.html" class="btn btn">View Trip</a>
+            <button class="btn btn-primary">Register</button>
+      </div>
+    </div>
+    </article>
+
+    <!--Trip Card 3-->
+    <article class="trip-card">
+      <div class="trip-image">Image</div>
+      <div class="trip-body">
+        <span class="pill pill-full">Full</span>
+
+          <h2 class="trip-title">Desert Basecamp</h2>
+          <p class="trip-meta">3-day camping · beginner</p>
+
+          <p class="trip-spots">Spots: 16 / 16</p>
+
+          <div class="progress-track">
+            <div class="progress-fill progress-full" style="width: 100%"></div>
+          </div>
+
+          <div class="trip-footer">
+            <span class="trip-price">$60 / person</span>
+            <a href="trip.html" class="btn btn">View Trip</a>
+            <button class="btn btn-outline" disabled>Waitlist</button>
+      </div>
+    </div>
+    </article>
+
+  </section>
+  
+
+</main>
+
+</body>
+</html>
