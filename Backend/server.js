@@ -25,6 +25,20 @@ app.get("/test", (req, res) => {
   res.send("API working");
 });
 
+// ------------------ Login ROUTE --------------------
+
+// Login Request
+// TODO - add authentication, hashing of passwords, etc
+app.get("/users/login", async (req, res) => {
+        const { email, password } = req.body;
+        try {
+                const result = await pool.query("SELECT * FROM users WHERE email=$1, password=$2", [email, password]);
+                res.json(result.rows[0]);
+        } catch (err) {
+                console.error(err);
+                res.status(500).send("Failed to fetch user");
+        }
+});
 // ------------------- USERS ROUTES -------------------
 
 // Get all users
@@ -234,6 +248,6 @@ app.delete("/registrations/:id", async (req, res) => {
 });
 
 // ------------------- START SERVER -------------------
-app.listen(3000, "0.0.0.0", () => {
+app.listen(3002, "0.0.0.0", () => {
   console.log("Server running on port 3000");
 });
