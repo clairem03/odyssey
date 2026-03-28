@@ -4,6 +4,11 @@ const { Pool } = require("pg");
 const app = express();
 app.use(express.json());
 
+/*Annie added: I added this so that server would serve frontend files  */
+const path = require("path");
+app.use(express.static(path.join(__dirname, "../Frontend")));
+//-----------------------------------------------------------------------
+
 // PostgreSQL connection
 const pool = new Pool({
   user: "rec_admin",

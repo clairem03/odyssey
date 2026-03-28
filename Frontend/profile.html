@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recreation Program — Profile</title>
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <!--Annie add-->
+  <script src="profile.js"></script>
+  <!--HTML user profile-->
+  <!--TODO-->
+  <!--......................................-->
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand">Name + Logo</div>
+  <nav class="top-nav">
+    <a href="home_traveler.html">Home</a>
+    <a href="browse_trips.html">Browse Trips</a>
+    <a href="my_trips.html">My Trips</a>
+    <a href="profile.html" class="active">Profile</a>
+  </nav>
+  <div class="avatar">JS</div>
+</header>
+
+<main class="profile-layout">
+
+  <aside class="profile-sidebar">
+    <div class="profile-user" id="ur-profile">
+      <p class="profile-name">Jane Smith</p>
+      <p class="profile-email">jsmith@university.edu</p>
+    </div>
+
+    <nav class="profile-menu">
+      <a href="#" class="active">Personal Info</a>
+      <a href="#">My Trips</a>
+      <a href="#">Default Preferences</a>
+      <a href="#">Account &amp; Security</a>
+    </nav>
+  </aside>
+
+  <section class="profile-main">
+
+    <h2>Personal Information</h2>
+    <hr>
+
+    <div class="profile-form" id="change-profile">
+      <!--HTML rendered with js-->
+    </div>
+
+    <h2 style="margin-top:22px;">Default Trip Preferences</h2>
+    <hr>
+
+    <div class="profile-form">
+      <div>
+        <label>Dietary Restrictions</label>
+        <input type="text" value="Vegetarian" />
+      </div>
+      <div>
+        <label>Medical Considerations</label>
+        <input type="text" value="Penicillin allergy" />
+      </div>
+      <div>
+        <label>Emergency Contact Name</label>
+        <input type="text" value="Robert Smith" />
+      </div>
+      <div>
+        <label>Emergency Contact Phone</label>
+        <input type="text" value="(555) 987-6543" />
+      </div>
+    </div>
+
+    <div class="save-row">
+      <button class="primary-btn">Save Changes</button>
+    </div>
+
+  </section>
+
+</main>
+
+</body>
+</html>

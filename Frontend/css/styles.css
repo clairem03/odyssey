@@ -1,0 +1,529 @@
+/* ============================================================
+   GLOBAL
+============================================================ */
+* { box-sizing: border-box; font-family: Arial, sans-serif; }
+body { margin: 0; background: #fff; color: #222; }
+a { text-decoration: none; color: inherit; }
+
+/* ============================================================
+   HEADER (SHARED NAVIGATION)
+============================================================ */
+.app-header {
+  height: 68px;
+  border-bottom: 1px solid #ddd;
+  display: flex;
+  align-items: center;
+  padding: 0 40px;
+}
+
+.brand { font-weight: 700; }
+
+.top-nav {
+  display: flex;
+  gap: 28px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.top-nav a {
+  font-size: 13px;
+  padding: 6px 0;
+  border-bottom: 2px solid transparent;
+}
+
+.top-nav a.active {
+  font-weight: 700;
+  border-bottom: 2px solid #2e7d32;
+}
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #2e7d32;
+  color: white;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ============================================================
+   LOGIN 
+============================================================ */
+.login-wrapper { min-height: 100vh; display: flex; }
+.login-left, .login-right { padding: 24px 40px; }
+
+.login-left {
+  width: 40%;
+  background: #f3f3f3;
+}
+
+.logo-box {
+  width: 220px;
+  background: #4a4a4a;
+  color: white;
+  padding: 12px;
+  text-align: center;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+
+.image-placeholder {
+  height: 420px;
+  border: 2px dashed #cfcfcf;
+  display: grid;
+  place-items: center;
+  color: #777;
+}
+
+.login-right { width: 60%; }
+
+.auth-tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+
+.tab {
+  padding: 8px 18px;
+  border: 1px solid #000;
+  background: #fff;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.tab.active {
+  background: #2e7d32;
+  color: #fff;
+  border-color: #2e7d32;
+}
+
+.login-form { max-width: 560px;}
+
+.login-form h2 { font-size: 36px; margin: 0 0 8px 0; }
+.subtitle { color: #666; margin: 0 0 18px 0; }
+
+label { display: block; margin-top: 14px; font-weight: 600; font-size: 13px; }
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+textarea {
+  width: 100%;
+  padding: 9px;
+  border: 1px solid #cfcfcf;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.remember-row { display: flex; align-items: center; gap: 8px; margin: 12px 0; }
+
+.primary-btn {
+  background: #2e7d32;
+  color: #fff;
+  border: none;
+  padding: 10px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.primary-btn:hover { background: #1b5e20; }
+.full-width { width: 100%; }
+
+/*Annie add: to toggle between login and signup*/
+#log-container{
+  display: block;
+}
+#reg-container{
+  display: none;
+}
+/*-----------------------------*/
+
+/* ============================================================
+   Browse Trips
+============================================================ */
+.page { padding: 24px 40px; }
+.page-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.page-subtitle {
+  margin: 6px 0 18px 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.trip-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.trip-card {
+  border: 1px solid #ddd;
+  background: #fff;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.trip-image {
+  height: 140px;
+  background: #eee;
+  display: grid;
+  place-items: center;
+  color: #666;
+  font-size: 12px;
+}
+
+.trip-body { padding: 12px; }
+
+.pill {
+  display: inline-block;
+  border: 1px solid #bbb;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11px;
+  margin-bottom: 10px;
+}
+
+.pill-open {
+  color: #2e7d32;
+  border-color: #2e7d32;
+  background: #eaf5ea;
+}
+
+.pill-full {
+  color: #b23b3b;
+  border-color: #d08b8b;
+  background: #f7eaea;
+}
+
+.pill-gray {
+  color: #666;
+  border-color: #cfcfcf;
+  background: #f3f3f3;
+}
+
+.progress-track {
+  height: 7px;
+  background: #e1e1e1;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 10px 0 12px 0;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #2e7d32;
+}
+
+.progress-full {
+  background: #c45b5b;
+}
+
+.trip-body h2 { margin: 6px 0; font-size: 18px; }
+.trip-meta, .trip-spots { margin: 6px 0; color: #666; font-size: 13px; }
+
+.trip-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.btn {
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+  background: #f7f7f7;
+  font-size: 12px;
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.btn-primary {
+  background: #2e7d32;
+  color: white;
+  border-color: #2e7d32;
+}
+
+.btn-outline {
+  background: white;
+  color: #9a9a9a;
+  border-color: #cfcfcf;
+  cursor: not-allowed;
+}
+/* ============================================================
+   TRIP DETAIL 
+============================================================ */
+.trip-hero {
+  height: 180px;
+  background: #eee;
+  border-bottom: 1px solid #ddd;
+  place-items: center;
+  color: #666;
+  overflow: hidden;
+}
+
+.trip-content {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 34px;
+  padding: 24px 40px;
+  align-items: start;
+}
+
+.trip-left { max-width: 100%; }
+
+.trip-tags {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.trip-h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.trip-organizer {
+  margin: 6px 0 14px 0;
+  font-size: 12px;
+  color: #777;
+}
+
+.trip-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.stat-box {
+  border: 1px solid #ddd;
+  padding: 10px;
+  margin-bottom: 10px;
+  background: #fafafa;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: #777;
+  margin-bottom: 6px;
+  font-weight: 400;
+}
+
+.stat-value {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.stat-box .progress-track {
+  margin: 10px 0 0 0;
+  height: 6px;
+}
+
+.trip-h2 {
+  margin: 16px 0 8px 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.about-box {
+  border: 1px solid #ddd;
+  padding: 12px;
+  margin-top: 10px;
+  background: #fff;
+}
+
+.trip-right {
+  background: #f4f4f4;
+  border: 1px solid var(--card-line);
+  border-radius: 6px;
+  padding: 16px 16px 18px 16px;
+  max-width: 520px;
+  width: 100%;
+}
+
+.form-title {
+  margin: 0 0 12px 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  padding-bottom: 10px;
+  border-bottom: 1px solid #dcdcdc;
+}
+
+.trip-right label {
+  font-size: 12.5px;
+  font-weight: 400;
+  margin-top: 14px;
+  margin-bottom: 6px;
+  display: block;
+  color: var(--text);
+}
+
+.waiver-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 14px 0;
+}
+
+.waiver-row input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+}
+
+.btn-danger {
+  background: white;
+  color: #b23b3b;
+  border: 1px solid #d08b8b;
+  padding: 6px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  border-radius: 3px;
+  width: 100%;
+}
+
+.btn-danger:hover {
+  background: #f7eaea;
+}
+
+
+/* ============================================================
+   PROFILE 
+============================================================ */
+.profile-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+}
+
+.profile-sidebar {
+  border-right: 1px solid #ddd;
+  padding: 18px;
+  background: #fafafa;
+}
+
+.profile-user { margin-bottom: 18px; }
+.profile-user p { margin: 6px 0; font-size: 13px; }
+
+.profile-name { font-weight: 700; }
+.profile-email { color: #666; }
+
+.profile-menu a {
+  display: block;
+  padding: 8px 6px;
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.profile-menu a.active { font-weight: 700; }
+
+.profile-main { padding: 24px; }
+
+.profile-main h2 { margin: 0 0 8px 0; font-size: 36px; }
+.profile-main hr { margin: 10px 0 18px 0; }
+
+.profile-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.profile-form label { margin-top: 0; }
+.profile-form input { width: 100%; }
+
+.save-row { margin-top: 14px; }
+
+/* ============================================================
+   RESPONSIVE
+============================================================ */
+@media (max-width: 900px) {
+  .trip-grid { grid-template-columns: 1fr; }
+  .profile-layout { grid-template-columns: 1fr; }
+  .login-wrapper { flex-direction: column; }
+  .login-left, .login-right { width: 100%; }
+}
+
+/* ============================================================
+   CREATE TRIP / ORGANIZATION
+============================================================ */
+.create-trip-panel {
+  max-width: 900px;
+}
+
+.create-trip-panel h2 {
+  margin: 0 0 10px 0;
+  font-size: 22px;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.org-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.action-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.org-trip-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 0;
+  border-top: 1px solid #e3e3e3;
+}
+
+.org-trip-row:first-of-type {
+  border-top: none;
+}
+
+.org-trip-row p {
+  margin: 6px 0 0 0;
+  color: #666;
+  font-size: 13px;
+}
+
+@media (max-width: 900px) {
+  .two-col,
+  .org-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .action-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .org-trip-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
+
+/* ============================================================
+   HOME
+============================================================ */
+.home-section-title {
+  font-size: 14px;
+  font-weight: 700;
+  margin: 24px 0 12px 0;
+  color: #222;
+}
