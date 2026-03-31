@@ -1,7 +1,17 @@
-const express = require("express");
+const express = require('express');
 const { Pool } = require("pg");
+const cors = require('cors');
+// const bcrypt = require("bcrypt");
+
 
 const app = express();
+
+app.use(cors({
+  origin: 'http://sddec26-08.ece.iastate.edu:8080',
+    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    credentials: true
+}));
+
 app.use(express.json());
 
 /*Annie added: I added this so that server would serve frontend files  */
@@ -54,6 +64,25 @@ app.get("/users", async (req, res) => {
     res.status(500).send("Failed to fetch users");
   }
 });
+
+app.post("/users/login", async (req, res) => {
+  const { email, password } = req.body;
+
+  try {
+    const result = await pool.query("SELECT * FROM users WHERE email = $1 AND password_hash = $2 LIMIT 1", [email, password]);
+
+    const user = result.rows[0];
+
+    if (!user) return res.status(401).json({ message: 'Invalid credentials' });
+
+    res.json({message: 'Loggin in', user});
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to fetch users");
+  }
+});
+
+
 
 // Get single user by ID
 app.get("/users/:id", async (req, res) => {
@@ -279,5 +308,5 @@ app.delete("/registrations/:id", async (req, res) => {
 
 // ------------------- START SERVER -------------------
 app.listen(3002, "0.0.0.0", () => {
-  console.log("Server running on port 3000");
+  console.log("Server running on port 3002");
 });
