@@ -1,6 +1,6 @@
 const express = require("express");
 const { Pool } = require("pg");
-
+const bcrypt = require("bcrypt");
 const app = express();
 app.use(express.json());
 
@@ -69,15 +69,22 @@ app.get("/users/:id", async (req, res) => {
 
 // Create user
 app.post("/users", async (req, res) => {
-  const { first_name, last_name, email, role } = req.body;
+  const { first_name, last_name, email,password, role } = req.body;
+  if (!first_name || !last_name || !email || !password){
+     return res.status(400).json({message: "All required fields must be provided"});
+}
   try {
+    const hashedPassword =  await bcrypt.hash(password,10);
     const result = await pool.query(
-      "INSERT INTO users (first_name, last_name, email, role) VALUES ($1,$2,$3,$4) RETURNING *",
-      [first_name, last_name, email, role || "participant"]
+      "INSERT INTO users (first_name, last_name, email, role,password_hash) VALUES ($1,$2,$3,$4,$5) RETURNING user_id,first_name, last_name,email,role, created_at",
+      [first_name, last_name, email, role || "participant",hashedPassword]
     );
-    res.json(result.rows[0]);
+    res.status(201).json(result.rows[0]);
   } catch (err) {
     console.error(err);
+	if(err.code === "23505"){
+	return res.status(409).json({message:"Email already exists"});
+}
     res.status(500).send("Failed to create user");
   }
 });
