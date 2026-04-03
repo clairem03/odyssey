@@ -1,0 +1,40 @@
+
+const create_trip_btn = document.getElementById("create-trip-btn");
+
+create_trip_btn.addEventListener("click", async function(e){
+    let trip_name = document.getElementById("tripName").value;
+    let trip_description = document.getElementById("tripAbout").value;
+    let trip_capacity = document.getElementById("tripCapacity").value;
+    let trip_startdate = document.getElementById("tripStartDate").value;
+    let trip_enddate = document.getElementById("tripEndDate").value;
+
+    try {
+        const response = await fetch("http://sddec26-08.ece.iastate.edu:3000/programs", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                program_name: trip_name,
+                description: trip_description,
+                max_participants: trip_capacity,
+                start_date: trip_startdate,
+                end_date: trip_enddate
+            })
+        });
+
+        const text = await response.json();
+
+        if (response.ok) {
+            
+            console.log(text);
+        } else {
+            
+            console.log(response.status);
+        }
+    }catch (error) {
+        console.error(error);
+        
+    }
+
+});

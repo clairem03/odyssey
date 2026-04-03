@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <title>Recreation Program — Create Trip</title>
   <link rel="stylesheet" href="css/styles.css">
+  <script src="./create_trip.js"></script>
 </head>
 <body>
 
@@ -22,9 +23,9 @@
   <h1 class="page-title">Create a Trip</h1>
   <p class="page-subtitle">Organization Leader · Admin Access</p>
 
-  <section class="create-trip-panel">
+  <section class="create-trip-panel" id="create-trip-container">
     <h2>Trip Information</h2>
-
+    
     <label for="tripName">Trip Name</label>
     <input type="text" id="tripName" placeholder="Cascade Peak Hike">
 
@@ -33,12 +34,14 @@
 
     <div class="two-col">
       <div>
-        <label for="tripDate">Date</label>
-        <input type="text" id="tripDate" placeholder="Ex. June 10–12">
+        <label for="tripStartDate">Start Date</label>
+        <input type="text" id="tripStartDate" placeholder="Ex. Year-Month-Day xxxx xx xx">
+        <label for="tripEndDate">End Date</label>
+        <input type="text" id="tripEndDate" placeholder="Ex. Year-Month-Day xxxx xx xx">
       </div>
       <div>
         <label for="tripCapacity">Capacity</label>
-        <input type="text" id="tripCapacity" placeholder="Ex. 18">
+        <input type="number" id="tripCapacity" placeholder="Ex. 18">
       </div>
     </div>
 
@@ -69,6 +72,6 @@
     <label for="tripImage">Trip Image</label>
     <input type="text" id="tripImage" placeholder="Image file or placeholder text">
 
-    <button class="primary-btn full-width">Create Trip</button>
+    <button class="primary-btn full-width" id="create-trip-btn">Create Trip</button>
   </section>
 </main>
