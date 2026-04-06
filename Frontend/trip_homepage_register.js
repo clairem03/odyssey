@@ -17,27 +17,52 @@ async function loadtriphomeWreg(){
     try{
         const response = await fetch("http://sddec26-08.ece.iastate.edu:3000/programs/"+String(programId));
         const trip = await response.json();
+        const reg_response = await fetch("http://sddec26-08.ece.iastate.edu:3000/registrations");
+        const registrations = await reg_response.json();
         console.log(trip);
+
+        const start= new Date(prog.start_date);
+        const end = new Date(prog.end_date);
+        const startStr = start.toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric"
+        });
+
+        const endStr = end.toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric"
+        });
+        const diffTime = end - start; // milliseconds
+        const diffDays = diffTime / (1000 * 60 * 60 * 24);
+
+        const r_count = registrations.filter(reg => reg.program_id === program.program_id).length;
+        let status = "open";
+        let class_pill = "pill-open";
+        if(r_count===program.max_participants ){  
+          status = "closed";
+          class_pill = "pill-full";
+        }
+        const fill_width = (r_count/program.max_participants)*100;
 
         const trip_content_container = document.getElementById("trip-left-prereg");
 
         trip_content_container.innerHTML=`
           <div class="trip-tags">
-            <span class="pill pill-open">Open</span>
+            <span class="pill ${class_pill}">${status}</span>
             <span class="pill pill-gray">Hiking</span>
           </div>
 
-          <h1 class="trip-h1">Cascade Peak Hike</h1>
+          <h1 class="trip-h1">${trip.program_name}</h1>
           <p class="trip-organizer">Organized by Rec Dept · Led by T. Wilson</p>
 
           <div class="trip-stats">
             <div class="stat-box">
               <div class="stat-label">Date</div>
-              <div class="stat-value">Mar 15–17</div>
+              <div class="stat-value">${startStr}–${endStr}</div>
             </div>
             <div class="stat-box">
               <div class="stat-label">Duration</div>
-              <div class="stat-value">3 days</div>
+              <div class="stat-value">${diffDays} ${diffDays === 1 ? "day" : "days"}</div>
             </div>
             <div class="stat-box">
               <div class="stat-label">Cost</div>
@@ -45,9 +70,9 @@ async function loadtriphomeWreg(){
             </div>
             <div class="stat-box">
               <div class="stat-label">Capacity</div>
-              <div class="stat-value">8 / 14 spots</div>
+              <div class="stat-value">${r_count} / ${trip.max_participants} spots</div>
               <div class="progress-track">
-                <div class="progress-fill" style="width:57%"></div>
+                <div class="progress-fill" style="width:${fill_width}%"></div>
               </div>
             </div>
           </div>
@@ -55,7 +80,7 @@ async function loadtriphomeWreg(){
 
           <h2 class="trip-h2">About This Trip</h2>
           <div class="about-box">
-            Trip description — terrain, difficulty, what to expect, gear requirements, meeting location, departure time…
+           ${trip.description}
           </div>
         `
 
