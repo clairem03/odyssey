@@ -94,7 +94,11 @@ function formatDateRange(startDate, endDate) {
     const endDay = end.getDate();
 
     if (startMonth === endMonth) {
+      if(startDay===endDay){
+        return `${startMonth} ${startDay}`;
+      }else{
         return `${startMonth} ${startDay}–${endDay}`;
+      }
     } else {
         return `${startMonth} ${startDay} – ${endMonth} ${endDay}`;
     }
