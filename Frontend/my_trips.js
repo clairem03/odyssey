@@ -49,8 +49,8 @@ async function loadMyRegistrations(){
                     let class_pill = "pill-open";
                     let btn_class = "btn-primary";
                     let button_text = "View Trip"
-                    
-                    const start = new Date(program.start_date);
+
+                    const start = new Date(prog.start_date);
                     const today = new Date();
                     if(today>start){
                         status = "Past";
