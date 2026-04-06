@@ -42,7 +42,7 @@ async function loadPrograms(){
                 }
             });
            
-           
+            if (!userReg){
                 const card = document.createElement('article');
                 card.classList.add("trip-card");
 
@@ -86,20 +86,22 @@ async function loadPrograms(){
                         </div>
                     </div>
                 `
+           
+                 const button = card.querySelector("button");
 
-            const button = card.querySelector("button");
-
-            button.addEventListener("click", () => {
-                window.location.href = `trip_homepage_register.html?id=${pid}`;
-            });
-            //^^code to bring user to the trip's homepage to register 
-
-            if (!userReg){
+                button.addEventListener("click", () => {
+                    window.location.href = `trip_homepage_register.html?id=${pid}`;
+                });
+           
                 available_trips++;
                 trip_grid.appendChild(card);
             }
             //^^does not added card to trip grid if user is already register for trip
-            
+
+           
+
+            //^^code to bring user to the trip's homepage to register 
+
 
 
 

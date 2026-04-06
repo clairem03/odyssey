@@ -46,7 +46,7 @@ async function loadMyRegistrations(){
                 const start = new Date(prog.start_date);
                 const today = new Date();
                 if(today>start){
-                    status = "Past";
+                    status_text = "Past";
                     class_pill = "pill-full";
                     btn_class = "btn";
                     button_text = "View Summary"
