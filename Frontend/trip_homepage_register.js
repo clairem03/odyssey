@@ -102,4 +102,4 @@ function formatDateRange(startDate, endDate) {
     } else {
         return `${startMonth} ${startDay} – ${endMonth} ${endDay}`;
     }
-}
+};

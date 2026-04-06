@@ -113,4 +113,5 @@ async function loadPrograms(){
     } catch (error) {
         console.error("Error loading programs:", error);
     }
-}
+};
+

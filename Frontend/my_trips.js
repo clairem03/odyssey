@@ -41,17 +41,6 @@ async function loadMyRegistrations(){
                     const card = document.createElement('article');
                     card.classList.add("trip-card");
 
-                    const start= new Date(prog.start_date);
-                    const end = new Date(prog.end_date);
-                    const startStr = start.toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric"
-                    });
-
-                    const endStr = end.toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric"
-                    });
 
                     
 
@@ -74,7 +63,7 @@ async function loadMyRegistrations(){
                             <span class="pill ${class_pill}">${status}</span>
 
                             <h2 class="trip-title">${prog.program_name}</h2>
-                            <p class="trip-meta">${startStr} - ${endStr} · ${prog.description}</p>
+                            <p class="trip-meta">${formartDateRange(prog.start_date, prog.end_date)} · ${prog.description}</p>
 
                             <div class="trip-footer">
                                 <span class="trip-price">$30 paid</span>
@@ -104,4 +93,25 @@ async function loadMyRegistrations(){
     } catch (error) {
         console.error("Error loading programs:", error);
     }
-}
+};
+
+function formatDateRange(startDate, endDate) {
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+
+    const startMonth = start.toLocaleString("default", { month: "long" });
+    const endMonth = end.toLocaleString("default", { month: "long" });
+
+    const startDay = start.getDate();
+    const endDay = end.getDate();
+
+    if (startMonth === endMonth) {
+      if(startDay===endDay){
+        return `${startMonth} ${startDay}`;
+      }else{
+        return `${startMonth} ${startDay}–${endDay}`;
+      }
+    } else {
+        return `${startMonth} ${startDay} – ${endMonth} ${endDay}`;
+    }
+};
