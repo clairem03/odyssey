@@ -21,8 +21,8 @@ async function loadtriphomeWreg(){
         const registrations = await reg_response.json();
         console.log(trip);
 
-        const start= new Date(prog.start_date);
-        const end = new Date(prog.end_date);
+        const start= new Date(trip.start_date);
+        const end = new Date(trip.end_date);
         const startStr = start.toLocaleDateString("en-US", {
           month: "short",
           day: "numeric"
@@ -35,7 +35,7 @@ async function loadtriphomeWreg(){
         const diffTime = end - start; // milliseconds
         const diffDays = diffTime / (1000 * 60 * 60 * 24);
 
-        const r_count = registrations.filter(reg => reg.program_id === program.program_id).length;
+        const r_count = registrations.filter(reg => reg.program_id === trip.program_id).length;
         
         let status = "open";
         let class_pill = "pill-open";
