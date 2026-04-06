@@ -21,18 +21,11 @@ async function loadtriphomeWreg(){
         const registrations = await reg_response.json();
         console.log(trip);
 
-        const start= new Date(trip.start_date);
-        const end = new Date(trip.end_date);
-        const startStr = start.toLocaleDateString("en-US", {
-          month: "short",
-          day: "numeric"
-        });
 
-        const endStr = end.toLocaleDateString("en-US", {
-          month: "short",
-          day: "numeric"
-        });
-        const diffTime = end - start; // milliseconds
+        const startDate = new Date(trip.start_date);
+        const endDate = new Date(trip.end_date);
+
+        const diffTime = endDate - startDate; // milliseconds
         const diffDays = diffTime / (1000 * 60 * 60 * 24);
 
         const r_count = registrations.filter(reg => reg.program_id === trip.program_id).length;
@@ -59,7 +52,7 @@ async function loadtriphomeWreg(){
           <div class="trip-stats">
             <div class="stat-box">
               <div class="stat-label">Date</div>
-              <div class="stat-value">${startStr}–${endStr}</div>
+              <div class="stat-value">${formatDateRange(trip.start_date, trip.end_date)}</div>
             </div>
             <div class="stat-box">
               <div class="stat-label">Duration</div>
@@ -89,3 +82,20 @@ async function loadtriphomeWreg(){
         console.error(error);
     }
 };
+
+function formatDateRange(startDate, endDate) {
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+
+    const startMonth = start.toLocaleString("default", { month: "long" });
+    const endMonth = end.toLocaleString("default", { month: "long" });
+
+    const startDay = start.getDate();
+    const endDay = end.getDate();
+
+    if (startMonth === endMonth) {
+        return `${startMonth} ${startDay}–${endDay}`;
+    } else {
+        return `${startMonth} ${startDay} – ${endMonth} ${endDay}`;
+    }
+}
