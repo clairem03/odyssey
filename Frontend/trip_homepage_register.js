@@ -36,13 +36,14 @@ async function loadtriphomeWreg(){
         const diffDays = diffTime / (1000 * 60 * 60 * 24);
 
         const r_count = registrations.filter(reg => reg.program_id === program.program_id).length;
+        
         let status = "open";
         let class_pill = "pill-open";
-        if(r_count===program.max_participants ){  
+        if(r_count===trip.max_participants ){  
           status = "closed";
           class_pill = "pill-full";
         }
-        const fill_width = (r_count/program.max_participants)*100;
+        const fill_width = (r_count/trip.max_participants)*100;
 
         const trip_content_container = document.getElementById("trip-left-prereg");
 
