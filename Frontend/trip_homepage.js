@@ -11,5 +11,5 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 async function loadTripHomePage(){
-    /*TODO*/
+   
 }
