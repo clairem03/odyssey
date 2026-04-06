@@ -9,6 +9,8 @@ console.log("Trip ID:", programId);
 const userId = localStorage.getItem("userId");
 //^^id of user that is logged in, global variable
 
+const trip_reg_btn = document.getElementById("home-reg-btn");
+
 document.addEventListener("DOMContentLoaded", () => {
     loadtriphomeWreg();
 });
@@ -82,6 +84,36 @@ async function loadtriphomeWreg(){
         console.error(error);
     }
 };
+
+trip_reg_btn.addEventListener("click", async function(e){
+  try {
+        const response = await fetch("http://sddec26-08.ece.iastate.edu:3000/registrations", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                user_id: userId,
+                program_id: programId,
+                status: "active"
+            })
+        });
+
+        const text = await response.json();
+
+        if (response.ok) {
+            
+            console.log(text);
+        } else {
+            
+            console.log(response.status);
+        }
+    }catch (error) {
+        console.error(error);
+        
+    }
+        
+});
 
 function formatDateRange(startDate, endDate) {
     const start = new Date(startDate);
