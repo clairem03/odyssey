@@ -56,7 +56,7 @@ async function loadtriphomeWreg(){
             </div>
             <div class="stat-box">
               <div class="stat-label">Duration</div>
-              <div class="stat-value">${diffDays} ${diffDays === 1 ? "day" : "days"}</div>
+              <div class="stat-value">${diffDays+1} ${diffDays+1 === 1 ? "day" : "days"}</div>
             </div>
             <div class="stat-box">
               <div class="stat-label">Cost</div>
