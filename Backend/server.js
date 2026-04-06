@@ -3,11 +3,13 @@ const { Pool } = require("pg");
 const bcrypt = require("bcrypt");
 const app = express();
 
-app.use(cors({
-  origin: 'http://sddec26-08.ece.iastate.edu:8080',
-    methods: ['GET', 'POST', 'PUT', 'DELETE'],
-    credentials: true
-}));
+
+
+// app.use(cors({
+//   origin: 'http://sddec26-08.ece.iastate.edu:8080',
+//     methods: ['GET', 'POST', 'PUT', 'DELETE'],
+//     credentials: true
+// }));
 
 app.use(express.json());
 
