@@ -6,6 +6,8 @@ const programId = params.get("id");
 
 console.log("Trip ID:", programId);
 
+const leave_trip_btn = document.getElementById("leave-trip-btn");
+
 document.addEventListener("DOMContentLoaded", () => {
     loadTripHomePage();
 });
@@ -15,6 +17,18 @@ async function loadTripHomePage(){
     const trip = await response.json();
     const res = await fetch("http://sddec26-08.ece.iastate.edu:3000/registrations");
     const registrations = await res.json();
+
+    let user_reg_id;
+    registrations.forEach(reg => {
+            const r_pid = reg.program_id;
+            const r_user = reg.user_id;
+                
+            if (Number(trip.id) === Number(r_pid) && Number(userId) === Number(r_user)) {
+                user_reg_id = reg.id;//to indicate if user is registered
+                console.log(userReg);
+            }
+    });
+           
 
     
     const start = new Date(trip.start_date);
@@ -29,7 +43,7 @@ async function loadTripHomePage(){
 
     let status_text="Upcoming";
     let class_pill = "pill-open";
-    let days_until = diffDays + (diffDays+1 === 1 ? "day" : "days") + " until trip";
+    let days_until = diffDays + " " + (diffDays+1 === 1 ? "day" : "days") + " until trip";
     if(today>start){
         status_text = "Past";
         class_pill = "pill-full";
@@ -90,8 +104,26 @@ async function loadTripHomePage(){
         </div>
 
     `
+    leave_trip_btn.addEventListener("click", async function(e){
+    try {
+            const response = await fetch("http://sddec26-08.ece.iastate.edu:3000/registrations/"+String(user_reg_id), {
+            method: "DELETE",
+            });
+            const data = await response.json();
+            console.log(data.message);
+        
+            //window.location.href = `my_trips.html`;
+
+        }catch (error) {
+            console.error(error);
+            
+        }
+            
+    });
 
 };
+
+
 
 function formatDateRange(startDate, endDate) {
     const start = new Date(startDate);
