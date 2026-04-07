@@ -115,7 +115,7 @@ async function loadTripHomePage(){
             const data = await response.json();
             console.log(data.message);
         
-            //window.location.href = `my_trips.html`;
+            window.location.href = `my_trips.html`;
 
         }catch (error) {
             console.error(error);
