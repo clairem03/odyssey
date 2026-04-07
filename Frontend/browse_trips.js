@@ -87,7 +87,7 @@ async function loadPrograms(){
                     </div>
                 `
            
-                 const button = card.querySelector("button");
+                const button = card.querySelector("button");
 
                 button.addEventListener("click", () => {
                     window.location.href = `trip_homepage_register.html?id=${pid}`;
