@@ -25,7 +25,7 @@ async function loadTripHomePage(){
                 
             if (Number(trip.id) === Number(r_pid) && Number(userId) === Number(r_user)) {
                 user_reg_id = reg.registration_id;//to indicate if user is registered
-                console.log(userReg);
+                console.log(user_reg_id);
             }
     });
            
