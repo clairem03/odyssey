@@ -52,7 +52,14 @@ a { text-decoration: none; color: inherit; }
    LOGIN 
 ============================================================ */
 .login-wrapper { min-height: 100vh; display: flex; }
-.login-left, .login-right { padding: 24px 40px; }
+.login-left {
+  width: 40%;
+  background: #f3f3f3;
+  padding: 24px 0 0 0;
+  display: flex;
+  flex-direction: column;
+}
+.login-right { padding: 24px 40px; }
 
 .login-left {
   width: 40%;
@@ -70,13 +77,10 @@ a { text-decoration: none; color: inherit; }
 }
 
 .image-placeholder {
-  height: 420px;
-  border: 2px dashed #cfcfcf;
-  display: grid;
-  place-items: center;
-  color: #777;
+  flex: 1;
+  border: none;
+  overflow: hidden;
 }
-
 .login-right { width: 60%; }
 
 .auth-tabs { display: flex; gap: 8px; margin-bottom: 18px; }
@@ -527,3 +531,6 @@ textarea {
   margin: 24px 0 12px 0;
   color: #222;
 }
+
+.brand img { height: 44px; width: auto; display: block; }
+.logo-box img { height: 80px; width: auto; display: block; }
