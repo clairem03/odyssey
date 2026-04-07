@@ -47,7 +47,7 @@ async function loadTripHomePage(){
           <span class="pill pill-gray">${days_until}</span>
         </div>
 
-        <h1 class="trip-h1">${trip.prorgam_name}</h1>
+        <h1 class="trip-h1">${trip.program_name}</h1>
         <p class="trip-organizer">Organized by Rec Dept · Led by T. Wilson</p>
 
         <div class="trip-stats">
@@ -90,7 +90,7 @@ async function loadTripHomePage(){
         </div>
 
     `
-    
+
 };
 
 function formatDateRange(startDate, endDate) {
