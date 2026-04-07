@@ -22,7 +22,7 @@ async function loadTripHomePage(){
     const today = new Date();
 
     const diffTime = start - today; // milliseconds
-    const diffDays = diffTime / (1000 * 60 * 60 * 24);
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
     const diffT = end-start;
     const diffD = diffT / (1000 * 60 * 60 * 24);
