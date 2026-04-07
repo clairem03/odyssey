@@ -10,4 +10,6 @@ async function loadhomepage(){
     let title = document.getElementById("home-travel-title");
     title.innerHTML=`Welcome back, ${user.first_name}`
 
+    
+
 };

@@ -11,5 +11,105 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 async function loadTripHomePage(){
-   
-}
+    const response = await fetch("http://sddec26-08.ece.iastate.edu:3000/programs/"+String(programId));
+    const trip = await response.json();
+    const res = await fetch("http://sddec26-08.ece.iastate.edu:3000/registrations");
+    const registrations = await res.json();
+
+    
+    const start = new Date(trip.start_date);
+    const end = new Date(trip.end_date);
+    const today = new Date();
+
+    const diffTime = start - today; // milliseconds
+    const diffDays = diffTime / (1000 * 60 * 60 * 24);
+
+    const diffT = end-start;
+    const diffD = diffT / (1000 * 60 * 60 * 24);
+
+    let status_text="Upcoming";
+    let class_pill = "pill-open";
+    let days_until = diffDays + (diffDays+1 === 1 ? "day" : "days") + " until trip";
+    if(today>start){
+        status_text = "Past";
+        class_pill = "pill-full";
+        days_until = "See what happend on this trip";
+    }
+
+    const r_count = registrations.filter(reg => reg.program_id === trip.program_id).length;
+    const fill_width = (r_count/trip.max_participants)*100;
+    
+
+    let trip_container = document.getElementById("trip-home-left");
+    trip_container.innerHTML=`
+        <div class="trip-tags">
+          <span class="pill ${class_pill}">${status_text}</span>
+          <span class="pill pill-gray">${days_until}</span>
+        </div>
+
+        <h1 class="trip-h1">${trip.prorgam_name}</h1>
+        <p class="trip-organizer">Organized by Rec Dept · Led by T. Wilson</p>
+
+        <div class="trip-stats">
+          <div class="stat-box">
+            <div class="stat-label">Date</div>
+            <div class="stat-value">${formatDateRange(trip.start_date, trip.end_date)}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Duration</div>
+            <div class="stat-value">${diffD+1} ${diffD+1===1 ? "day" : "days"}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Fee</div>
+            <div class="stat-value">paid</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Capacity</div>
+            <div class="stat-value">${r_count} / ${trip.max_participants} spots</div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${fill_width}%"></div>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="trip-h2">About This Trip</h2>
+        <div class="about-box">
+          ${trip.description}
+        </div>
+
+        <h2 class="trip-h2">Itinerary</h2>
+        <div class="about-box">
+          Day 1 - Travel to trailhead, base camp setup…<br>
+          Day 2 - Summit attempt, return to camp…<br>
+          Day 3 - Pack out, travel home…
+        </div>
+
+        <h2 class="trip-h2">Packing List</h2>
+        <div class="about-box">
+          Tent, sleeping bag, hiking boots, rain gear, water filter, headlamp…
+        </div>
+
+    `
+    
+};
+
+function formatDateRange(startDate, endDate) {
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+
+    const startMonth = start.toLocaleString("default", { month: "long" });
+    const endMonth = end.toLocaleString("default", { month: "long" });
+
+    const startDay = start.getDate();
+    const endDay = end.getDate();
+
+    if (startMonth === endMonth) {
+      if(startDay===endDay){
+        return `${startMonth} ${startDay}`;
+      }else{
+        return `${startMonth} ${startDay}–${endDay}`;
+      }
+    } else {
+        return `${startMonth} ${startDay} – ${endMonth} ${endDay}`;
+    }
+};
