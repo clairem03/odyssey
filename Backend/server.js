@@ -214,8 +214,8 @@ app.put("/programs/:id", async (req, res) => {
   try {
     const result = await pool.query(
       `UPDATE programs SET program_name=$1, description=$2, max_participants=$3, start_date=$4, end_date=$5, cost=$6, category=$7, image_url=$8, itinerary=$9, packing_list=$10, status=$11
-       WHERE program_id=$6 RETURNING *`,
-      [program_name, description, max_participants, start_date, end_date, cost, category, image_url, itinerary, packing_list, status, id]
+       WHERE program_id=$12 RETURNING *`,
+      [program_name, description, max_participants, start_date, end_date, cost || 0, category, image_url || null, itinerary || null, packing_list || null, status || "open", id]
     );
     res.json(result.rows[0]);
   } catch (err) {
