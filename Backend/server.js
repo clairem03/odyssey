@@ -112,8 +112,15 @@ app.get("/users/:id", async (req, res) => {
 // Create user
 app.post("/users", async (req, res) => {
   const { first_name, last_name, email,password, role } = req.body;
-  if (!first_name || !last_name || !email || !password){
-     return res.status(400).json({message: "All required fields must be provided"});
+  if (
+  !first_name?.trim() ||
+  !last_name?.trim() ||
+  !email?.trim() ||
+  !password?.trim()
+) {
+  return res.status(400).json({
+    message: "All fields (first name, last name, email, password) are required"
+  });
 }
   try {
     const hashedPassword =  await bcrypt.hash(password,10);
@@ -186,12 +193,12 @@ app.get("/programs/:id", async (req, res) => {
 
 // Create program
 app.post("/programs", async (req, res) => {
-  const { program_name, description, max_participants, start_date, end_date } = req.body;
+  const { program_name, description, max_participants, start_date, end_date, cost, category, image_url, itinerary, packing_list, status } = req.body;
   try {
     const result = await pool.query(
-      `INSERT INTO programs (program_name, description, max_participants, start_date, end_date)
-       VALUES ($1,$2,$3,$4,$5) RETURNING *`,
-      [program_name, description, max_participants, start_date, end_date]
+      `INSERT INTO programs (program_name, description, max_participants, start_date, end_date, cost, category, image_url, itinerary, packing_list, status)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *`,
+      [program_name, description, max_participants, start_date, end_date, cost || 0, category, image_url, itinerary, packing_list, status || "open"]
     );
     res.json(result.rows[0]);
   } catch (err) {
@@ -203,12 +210,12 @@ app.post("/programs", async (req, res) => {
 // Update program
 app.put("/programs/:id", async (req, res) => {
   const { id } = req.params;
-  const { program_name, description, max_participants, start_date, end_date } = req.body;
+  const { program_name, description, max_participants, start_date, end_date, cost, category, image_url, itinerary, packing_list, status } = req.body;
   try {
     const result = await pool.query(
-      `UPDATE programs SET program_name=$1, description=$2, max_participants=$3, start_date=$4, end_date=$5
+      `UPDATE programs SET program_name=$1, description=$2, max_participants=$3, start_date=$4, end_date=$5, cost=$6, category=$7, image_url=$8, itinerary=$9, packing_list=$10, status=$11
        WHERE program_id=$6 RETURNING *`,
-      [program_name, description, max_participants, start_date, end_date, id]
+      [program_name, description, max_participants, start_date, end_date, cost, category, image_url, itinerary, packing_list, status, id]
     );
     res.json(result.rows[0]);
   } catch (err) {
@@ -233,7 +240,7 @@ app.delete("/programs/:id", async (req, res) => {
 
 // Get all registrations
 app.get("/registrations", async (req, res) => {
-  const { user_id, program_id } = req.query;
+  const { user_id, program_id, status, paid, dietary_restrictions, medical_information, emergencycontact_name, emergencycontact_phonenumber, waiver } = req.query;
 
   try {
     let query = "SELECT * FROM registrations";
@@ -275,6 +282,12 @@ app.get("/registrations/full", async (req, res) => {
         r.program_id,
         r.registration_date,
         r.status,
+	r.paid,
+	r.dietary_restrictions,
+	r.medical_information,
+	r.emergencycontact_name,
+	r.emergencycontact_phonenumber,
+	r.waiver,
         u.first_name,
         u.last_name,
         u.email,
