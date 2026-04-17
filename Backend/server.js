@@ -42,12 +42,54 @@ app.get("/dbtest", async (req, res) => {
     res.status(500).send("Database connection failed");
   }
 });
+
+// ------------------- AUTH ROUTES -------------------
+
+// Login
+app.post("/login", async (req, res) => {
+  const { email, password } = req.body;
+
+  if (!email || !password) {
+    return res.status(400).json({ message: "Email and password required" });
+  }
+
+  try {
+    const result = await pool.query(
+      "SELECT user_id, email, password_hash FROM users WHERE email = $1",
+      [email]
+    );
+
+    const user = result.rows[0];
+    if (!user) {
+      return res.status(401).json({ message: "Invalid credentials" });
+    }
+
+    const match = await bcrypt.compare(password, user.password_hash);
+    if (!match) {
+      return res.status(401).json({ message: "Invalid credentials" });
+    }
+
+    res.json({ user_id: user.user_id });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Login failed");
+  }
+});
+
+
 // ------------------- USERS ROUTES -------------------
 
 // Get all users
 app.get("/users", async (req, res) => {
+  const { role } = req.query;
+
   try {
-    const result = await pool.query("SELECT * FROM users");
+    let result;
+    if (role) {
+      result = await pool.query("SELECT * FROM users WHERE role = $1", [role]);
+    } else {
+      result = await pool.query("SELECT * FROM users");
+    }
     res.json(result.rows);
   } catch (err) {
     console.error(err);
@@ -188,45 +230,79 @@ app.delete("/programs/:id", async (req, res) => {
 });
 
 // ------------------- REGISTRATIONS ROUTES -------------------
+
 // Get all registrations
 app.get("/registrations", async (req, res) => {
+  const { user_id, program_id } = req.query;
+
   try {
-    const result = await pool.query("SELECT * FROM registrations");
+    let query = "SELECT * FROM registrations";
+    let values = [];
+    let conditions = [];
+
+    if (user_id) {
+      values.push(user_id);
+      conditions.push(`user_id = $${values.length}`);
+    }
+
+    if (program_id) {
+      values.push(program_id);
+      conditions.push(`program_id = $${values.length}`);
+    }
+
+    if (conditions.length > 0) {
+      query += " WHERE " + conditions.join(" AND ");
+    }
+
+    const result = await pool.query(query, values);
     res.json(result.rows);
+
   } catch (err) {
     console.error(err);
     res.status(500).send("Failed to fetch registrations");
   }
 });
+
 // Get full registrations with joined user/program info
 app.get("/registrations/full", async (req, res) => {
-  try {
-    const result = await pool.query(`
-      SELECT
-        registrations.registration_id,
-        registrations.user_id,
-        registrations.program_id,
-        registrations.registration_date,
-        registrations.status,
-        users.first_name,
-        users.last_name,
-        users.email,
-        programs.program_name,
-        programs.description
-      FROM registrations
-      JOIN users
-        ON users.user_id = registrations.user_id
-      JOIN programs
-        ON programs.program_id = registrations.program_id
-      ORDER BY registrations.registration_id
-    `);
+  const { user_id } = req.query;
 
+  try {
+    let query = `
+      SELECT
+        r.registration_id,
+        r.user_id,
+        r.program_id,
+        r.registration_date,
+        r.status,
+        u.first_name,
+        u.last_name,
+        u.email,
+        p.program_name,
+        p.description
+      FROM registrations r
+      JOIN users u ON u.user_id = r.user_id
+      JOIN programs p ON p.program_id = r.program_id
+    `;
+
+    const values = [];
+
+    if (user_id) {
+      values.push(user_id);
+      query += ` WHERE r.user_id = $1`;
+    }
+
+    query += " ORDER BY r.registration_id";
+
+    const result = await pool.query(query, values);
     res.json(result.rows);
+
   } catch (err) {
     console.error("Failed to fetch full registrations:", err);
     res.status(500).send("Failed to fetch full registrations");
   }
 });
+
 // Get single registration
 app.get("/registrations/:id", async (req, res) => {
   const { id } = req.params;
