@@ -67,23 +67,30 @@ register_btn.addEventListener("click", async function(e){
 
 //login
 login_btn.addEventListener("click", async function(e){
-    let email_l  = document.getElementById("email-l").value
+    let email_l  = document.getElementById("email-l").value;
+    let password_l = document.getElementById("login-password").value;
     try{
-        const response = await fetch("http://sddec26-08.ece.iastate.edu:3000/users");
-
-        const users = await response.json();
-
-        const user = users.find(u => u.email === email_l);
+        const response = await fetch("http://sddec26-08.ece.iastate.edu:3000/login",{
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                email: email_l,
+                password: password_l
+            })
+        });
         
+        const text = await response.json();
 
-        if (user) {
-            console.log("User found:", user);
-            localStorage.setItem("userId", user.user_id);
-            //sets a global variable that holds user_id
-            window.location.href = `home_traveler.html`;
+        if (response.ok) {
+            
+            console.log(text);
         } else {
-            console.log("Email not found");
+            
+            console.log(response.status);
         }
+    
 
     }catch (error) {
         console.error(error);
