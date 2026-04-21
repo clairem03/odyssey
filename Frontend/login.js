@@ -37,8 +37,8 @@ register_btn.addEventListener("click", async function(e){
     let email_v = document.getElementById("email").value;
     let password = document.getElementById("password").value;
     try {
-        const response = await fetch("http://sddec26-08.ece.iastate.edu:3000/users", {
-            method: "POST",
+        const response = await fetch("http://sddec26-08.ece.iastate.edu:8080/users", {
+            method: "POST", 
             headers: {
                 "Content-Type": "application/json"
             },
@@ -73,7 +73,7 @@ login_btn.addEventListener("click", async function(e){
     console.log(email_l);
     console.log(password_l);
     try{
-        const response = await fetch("http://sddec26-08.ece.iastate.edu:3000/login",{
+        const response = await fetch("http://sddec26-08.ece.iastate.edu:8080/login",{
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
