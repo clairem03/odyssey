@@ -12,7 +12,7 @@ create_trip_btn.addEventListener("click", async function(e){
     let trip_image = document.getElementById("tripImage").value;
     let trip_itinerary = document.getElementById("itinerary").value;
     let trip_packinglist = document.getElementById("packingList").value;
-
+    let trip_waiver = document.getElementById("tripWaiver").value;
 
 
     try {
@@ -32,7 +32,8 @@ create_trip_btn.addEventListener("click", async function(e){
                 image_url: trip_image,
                 itinary: trip_itinerary,
                 packing_list: trip_packinglist,
-                status: "open"
+                status: "open",
+                waiver:
             })
         });
 

@@ -30,7 +30,7 @@ async function loadMyRegistrations(){
         for (const registration of registrations){
             const r_user = registration.user_id; 
                 
-            if (Number(userId) === Number(r_user)) {
+            if ((Number(userId) === Number(r_user))&&(registration.status==="active")) {
                 const pid = registration.program_id;
                 let p_response = await fetch("http://sddec26-08.ece.iastate.edu:3000/programs/"+String(pid));
                 let prog = await p_response.json();
@@ -54,7 +54,7 @@ async function loadMyRegistrations(){
                     //^if today's date is past the start date changes trip card accordingly
 
                 card.innerHTML = `
-                    <div class="trip-image">Image</div>
+                    <div class="trip-image">${prog.image_url}</div>
                     <div class="trip-body">
                         <span class="pill ${class_pill}">${status_text}</span>
 
@@ -62,7 +62,7 @@ async function loadMyRegistrations(){
                         <p class="trip-meta">${formatDateRange(prog.start_date, prog.end_date)} · ${prog.description}</p>
 
                         <div class="trip-footer">
-                            <span class="trip-price">$30 paid</span>
+                            <span class="trip-price">${prog.cost} ${registration.paid}</span>
                             <button class="btn ${btn_class}" >${button_text}</button>
                         </div>
                     </div>
