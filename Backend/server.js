@@ -1,22 +1,38 @@
-const express = require("express");
-const { Pool } = require("pg");
+require('dotenv').config();
+const pool = require("./db"); 
+const express = require('express');
+// const { Pool } = require("pg");
 const bcrypt = require("bcrypt");
 const app = express();
-app.use(express.json());
+const cookieParser = require('cookie-parser');
+const authRoutes = require('./routes/auth');
+const authMiddleWare = require('./middleware/auth');
 
+
+
+
+// app.use(cors({
+//   origin: 'http://sddec26-08.ece.iastate.edu:8080',
+//     methods: ['GET', 'POST', 'PUT', 'DELETE'],
+//     credentials: true
+// }));
+
+app.use(express.json());
+app.use(cookieParser());
+app.use('/users', authRoutes);
 /*Annie added: I added this so that server would serve frontend files  */
 const path = require("path");
 app.use(express.static(path.join(__dirname, "../Frontend")));
 //-----------------------------------------------------------------------
 
 // PostgreSQL connection
-const pool = new Pool({
-  user: "rec_admin",
-  host: "localhost",
-  database: "rec_program_db",
-  password: "strongpassword",
-  port: 5432,
-});
+// const pool = new Pool({
+//   user: "rec_admin",
+//   host: "localhost",
+//   database: "rec_program_db",
+//   password: "strongpassword",
+//   port: 5432,
+// });
 
 // ------------------- Logging -------------------
 app.use((req, res, next) => {
@@ -96,6 +112,25 @@ app.get("/users", async (req, res) => {
     res.status(500).send("Failed to fetch users");
   }
 });
+
+// app.post("/users/login", async (req, res) => {
+//   const { email, password } = req.body;
+//
+//   try {
+//     const result = await pool.query("SELECT * FROM users WHERE email = $1 AND password_hash = $2 LIMIT 1", [email, password]);
+//
+//     const user = result.rows[0];
+//
+//     if (!user) return res.status(401).json({ message: 'Invalid credentials' });
+//
+//     res.json({message: 'Loggin in', user});
+//   } catch (err) {
+//     console.error(err);
+//     res.status(500).send("Failed to fetch users");
+//   }
+// });
+
+
 
 // Get single user by ID
 app.get("/users/:id", async (req, res) => {
@@ -394,6 +429,6 @@ app.delete("/registrations/:id", async (req, res) => {
 });
 
 // ------------------- START SERVER -------------------
-app.listen(3000, "0.0.0.0", () => {
-  console.log("Server running on port 3000");
+app.listen(3002, "0.0.0.0", () => {
+  console.log("Server running on port 3002");
 });
