@@ -69,7 +69,7 @@ register_btn.addEventListener("click", async function(e){
 login_btn.addEventListener("click", async function(e){
     let email_l  = document.getElementById("email-l").value;
     let password_l = document.getElementById("login-password").value;
-    console.log(email_1);
+    console.log(email_l);
     console.log(password_l);
     try{
         const response = await fetch("http://sddec26-08.ece.iastate.edu:3000/login",{
