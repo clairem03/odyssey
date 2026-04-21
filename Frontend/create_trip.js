@@ -16,7 +16,7 @@ create_trip_btn.addEventListener("click", async function(e){
 
 
     try {
-        const response = await fetch("http://sddec26-08.ece.iastate.edu:8080/programs", {
+        const response = await fetch("http://sddec26-08.ece.iastate.edu:8080/programs/", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -33,7 +33,7 @@ create_trip_btn.addEventListener("click", async function(e){
                 itinary: trip_itinerary,
                 packing_list: trip_packinglist,
                 status: "open",
-                waiver:
+                waiver: trip_waiver
             })
         });
 
