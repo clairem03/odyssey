@@ -35,9 +35,9 @@ register_btn.addEventListener("click", async function(e){
     let first_n = document.getElementById("first-name").value;
     let last_n = document.getElementById("last-name").value;
     let email_v = document.getElementById("email").value;
-    let password = document.getElementById("password").value;
+    let password_s = document.getElementById("password").value;
     try {
-        const response = await fetch("http://sddec26-08.ece.iastate.edu:8080/users", {
+        const response = await fetch("/register", {
             method: "POST", 
             headers: {
                 "Content-Type": "application/json"
@@ -46,7 +46,7 @@ register_btn.addEventListener("click", async function(e){
                 first_name:first_n,
                 last_name: last_n,
                 email: email_v,
-                password: password
+                password: password_s
             })
         });
 
@@ -73,7 +73,7 @@ login_btn.addEventListener("click", async function(e){
     console.log(email_l);
     console.log(password_l);
     try{
-        const response = await fetch("http://sddec26-08.ece.iastate.edu:8080/login",{
+        const response = await fetch("/users/login",{
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -84,14 +84,14 @@ login_btn.addEventListener("click", async function(e){
             })
         });
 
-        const token = await response.json();
+        const user = await response.json();
 
        
 
-        if (token.error) {
-            console.log(token.error);
+        if (user.error) {
+            console.log(user.error);
         } else {
-            console.log("User found:", token);
+            console.log("User found:", user);
             //localStorage.setItem("userId", user.user_id);
             //sets a global variable that holds user_id
             window.location.href = `home_traveler.html`;
