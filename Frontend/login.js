@@ -46,6 +46,7 @@ register_btn.addEventListener("click", async function(e){
                 first_name:first_n,
                 last_name: last_n,
                 email: email_v,
+                password: password
             })
         });
 
