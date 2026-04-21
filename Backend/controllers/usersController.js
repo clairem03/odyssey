@@ -1,0 +1,80 @@
+const pool = require("../db");
+const bcrypt = require("bcrypt");
+
+exports.getAllUsers = async (req, res) => {
+  try {
+    const result = await pool.query("SELECT * FROM users");
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to fetch users");
+  }
+};
+
+exports.getAllUsers = async (req, res) => {
+  try {
+    const result = await pool.query("SELECT * FROM users");
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to fetch users");
+  }
+};
+
+exports.getUserById = async (req, res) => {
+  const { id } = req.params;
+  try {
+    const result = await pool.query("SELECT * FROM users WHERE user_id = $1", [id]);
+    res.json(result.rows[0] || {});
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to fetch user");
+  }
+};
+
+exports.createUser = async (req, res) => {
+  const { first_name, last_name, email, password, role } = req.body;
+  if (!first_name || !last_name || !email || !password) {
+    return res.status(400).json({ message: "All required fields must be provided" });
+  }
+  try {
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const result = await pool.query(
+      "INSERT INTO users (first_name, last_name, email, role, password_hash) VALUES ($1,$2,$3,$4,$5) RETURNING user_id, first_name, last_name, email, role, created_at",
+      [first_name, last_name, email, role || "participant", hashedPassword]
+    );
+    res.status(201).json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    if (err.code === "23505") {
+      return res.status(409).json({ message: "Email already exists" });
+    }
+    res.status(500).send("Failed to create user");
+  }
+};
+
+exports.updateUser = async (req, res) => {
+  const { id } = req.params;
+  const { first_name, last_name, email, role } = req.body;
+  try {
+    const result = await pool.query(
+      "UPDATE users SET first_name=$1, last_name=$2, email=$3, role=$4 WHERE user_id=$5 RETURNING *",
+      [first_name, last_name, email, role, id]
+    );
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to update user");
+  }
+};
+
+exports.deleteUser = async (req, res) => {
+  const { id } = req.params;
+  try {
+    await pool.query("DELETE FROM users WHERE user_id = $1", [id]);
+    res.json({ message: "User deleted" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to delete user");
+  }
+};

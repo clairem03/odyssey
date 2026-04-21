@@ -1,7 +1,13 @@
+require('dotenv').config();
+const pool = require("./db"); 
 const express = require('express');
-const { Pool } = require("pg");
+// const { Pool } = require("pg");
 const bcrypt = require("bcrypt");
 const app = express();
+const cookieParser = require('cookie-parser');
+const authRoutes = require('./routes/auth');
+const authMiddleWare = require('./middleware/auth');
+
 
 
 
@@ -12,20 +18,21 @@ const app = express();
 // }));
 
 app.use(express.json());
-
+app.use(cookieParser());
+app.use('/users', authRoutes);
 /*Annie added: I added this so that server would serve frontend files  */
 const path = require("path");
 app.use(express.static(path.join(__dirname, "../Frontend")));
 //-----------------------------------------------------------------------
 
 // PostgreSQL connection
-const pool = new Pool({
-  user: "rec_admin",
-  host: "localhost",
-  database: "rec_program_db",
-  password: "strongpassword",
-  port: 5432,
-});
+// const pool = new Pool({
+//   user: "rec_admin",
+//   host: "localhost",
+//   database: "rec_program_db",
+//   password: "strongpassword",
+//   port: 5432,
+// });
 
 // ------------------- Logging -------------------
 app.use((req, res, next) => {
@@ -64,22 +71,22 @@ app.get("/users", async (req, res) => {
   }
 });
 
-app.post("/users/login", async (req, res) => {
-  const { email, password } = req.body;
-
-  try {
-    const result = await pool.query("SELECT * FROM users WHERE email = $1 AND password_hash = $2 LIMIT 1", [email, password]);
-
-    const user = result.rows[0];
-
-    if (!user) return res.status(401).json({ message: 'Invalid credentials' });
-
-    res.json({message: 'Loggin in', user});
-  } catch (err) {
-    console.error(err);
-    res.status(500).send("Failed to fetch users");
-  }
-});
+// app.post("/users/login", async (req, res) => {
+//   const { email, password } = req.body;
+//
+//   try {
+//     const result = await pool.query("SELECT * FROM users WHERE email = $1 AND password_hash = $2 LIMIT 1", [email, password]);
+//
+//     const user = result.rows[0];
+//
+//     if (!user) return res.status(401).json({ message: 'Invalid credentials' });
+//
+//     res.json({message: 'Loggin in', user});
+//   } catch (err) {
+//     console.error(err);
+//     res.status(500).send("Failed to fetch users");
+//   }
+// });
 
 
 
