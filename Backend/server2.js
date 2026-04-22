@@ -38,8 +38,12 @@ app.get("/dbtest", async (req, res) => {
 
 app.listen(3003, "0.0.0.0", () => {
 <<<<<<< HEAD
+<<<<<<< HEAD
   console.log("Server running on port 3002");
 =======
   console.log("Server running on port 3003");
 >>>>>>> d0a987d36852a800a588a895012ccbdfd357066a
+=======
+  console.log("Server running on port 3002");
+>>>>>>> 7a3dd69c7caaa9c369b92400920b4cf8f2a6113b
 });
