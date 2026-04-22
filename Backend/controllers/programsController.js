@@ -22,12 +22,12 @@ exports.getProgramById = async (req, res) => {
 };
 
 exports.createProgram = async (req, res) => {
-  const { program_name, description, max_participants, start_date, end_date } = req.body;
+  const { program_name, description, max_participants, start_date, end_date, cost, category, image_url, itinerary, packing_list, status } = req.body;
   try {
     const result = await pool.query(
-      `INSERT INTO programs (program_name, description, max_participants, start_date, end_date)
-       VALUES ($1,$2,$3,$4,$5) RETURNING *`,
-      [program_name, description, max_participants, start_date, end_date]
+      `INSERT INTO programs (program_name, description, max_participants, start_date, end_date, cost, category, image_url, itinerary, packing_list, status)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *`,
+      [program_name, description, max_participants, start_date, end_date, cost || 0, category, image_url, itinerary, packing_list, status || "open"]
     );
     res.json(result.rows[0]);
   } catch (err) {
@@ -38,12 +38,12 @@ exports.createProgram = async (req, res) => {
 
 exports.updateProgram = async (req, res) => {
   const { id } = req.params;
-  const { program_name, description, max_participants, start_date, end_date } = req.body;
+  const { program_name, description, max_participants, start_date, end_date, cost, category, image_url, itinerary, packing_list, status } = req.body;
   try {
     const result = await pool.query(
-      `UPDATE programs SET program_name=$1, description=$2, max_participants=$3, start_date=$4, end_date=$5
-       WHERE program_id=$6 RETURNING *`,
-      [program_name, description, max_participants, start_date, end_date, id]
+      `UPDATE programs SET program_name=$1, description=$2, max_participants=$3, start_date=$4, end_date=$5, cost=$6, category=$7, image_url=$8, itinerary=$9, packing_list=$10, status=$11
+       WHERE program_id=$12 RETURNING *`,
+      [program_name, description, max_participants, start_date, end_date, cost || 0, category, image_url || null, itinerary || null, packing_list || null, status || "open", id]
     );
     res.json(result.rows[0]);
   } catch (err) {
