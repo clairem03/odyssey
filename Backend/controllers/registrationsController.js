@@ -1,8 +1,25 @@
 const pool = require("../db");
 
 exports.getAllRegistrations = async (req, res) => {
+  const { user_id, program_id } = req.query;
   try {
-    const result = await pool.query("SELECT * FROM registrations");
+    let query = "SELECT * FROM registrations";
+    let values = [];
+    let conditions = [];
+
+    if (user_id) {
+      values.push(user_id);
+      conditions.push(`user_id = $${values.length}`);
+    }
+    if (program_id) {
+      values.push(program_id);
+      conditions.push(`program_id = $${values.length}`);
+    }
+    if (conditions.length > 0) {
+      query += " WHERE " + conditions.join(" AND ");
+    }
+
+    const result = await pool.query(query, values);
     res.json(result.rows);
   } catch (err) {
     console.error(err);
@@ -11,24 +28,39 @@ exports.getAllRegistrations = async (req, res) => {
 };
 
 exports.getFullRegistrations = async (req, res) => {
+  const { user_id } = req.query;
   try {
-    const result = await pool.query(`
+    let query = `
       SELECT
-        registrations.registration_id,
-        registrations.user_id,
-        registrations.program_id,
-        registrations.registration_date,
-        registrations.status,
-        users.first_name,
-        users.last_name,
-        users.email,
-        programs.program_name,
-        programs.description
-      FROM registrations
-      JOIN users ON users.user_id = registrations.user_id
-      JOIN programs ON programs.program_id = registrations.program_id
-      ORDER BY registrations.registration_id
-    `);
+        r.registration_id,
+        r.user_id,
+        r.program_id,
+        r.registration_date,
+        r.status,
+        r.paid,
+        r.dietary_restrictions,
+        r.medical_information,
+        r.emergencycontact_name,
+        r.emergencycontact_phonenumber,
+        r.waiver,
+        u.first_name,
+        u.last_name,
+        u.email,
+        p.program_name,
+        p.description
+      FROM registrations r
+      JOIN users u ON u.user_id = r.user_id
+      JOIN programs p ON p.program_id = r.program_id
+    `;
+
+    const values = [];
+    if (user_id) {
+      values.push(user_id);
+      query += ` WHERE r.user_id = $1`;
+    }
+    query += " ORDER BY r.registration_id";
+
+    const result = await pool.query(query, values);
     res.json(result.rows);
   } catch (err) {
     console.error("Failed to fetch full registrations:", err);
