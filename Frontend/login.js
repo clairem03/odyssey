@@ -95,7 +95,7 @@ login_btn.addEventListener("click", async function(e){
             localStorage.setItem("userId", user.user.id);
             //sets a global variable that holds user_id
 
-            if (user.) {
+            if (user.user.role==="admin") {
                 console.log("admin");
             }else {
                 console.log("not admin");
