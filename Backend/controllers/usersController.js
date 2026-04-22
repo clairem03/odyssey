@@ -12,8 +12,14 @@ exports.getAllUsers = async (req, res) => {
 };
 
 exports.getAllUsers = async (req, res) => {
+  const { role } = req.query;
   try {
-    const result = await pool.query("SELECT * FROM users");
+    let result;
+    if (role) {
+      result = await pool.query("SELECT * FROM users WHERE role = $1", [role]);
+    } else {
+      result = await pool.query("SELECT * FROM users");
+    }
     res.json(result.rows);
   } catch (err) {
     console.error(err);
@@ -34,8 +40,10 @@ exports.getUserById = async (req, res) => {
 
 exports.createUser = async (req, res) => {
   const { first_name, last_name, email, password, role } = req.body;
-  if (!first_name || !last_name || !email || !password) {
-    return res.status(400).json({ message: "All required fields must be provided" });
+  if (!first_name?.trim() || !last_name?.trim() || !email?.trim() || !password?.trim()) {
+    return res.status(400).json({
+      message: "All fields (first name, last name, email, password) are required"
+    });
   }
   try {
     const hashedPassword = await bcrypt.hash(password, 10);
