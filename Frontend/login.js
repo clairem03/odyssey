@@ -97,9 +97,10 @@ login_btn.addEventListener("click", async function(e){
 
             if (user.user.role==="admin") {
                 console.log("admin");
+                window.location.href="/organization_home.html";
             }else {
                 console.log("not admin");
-                //window.location.href = "/home_traveler.html";
+                window.location.href = "/home_traveler.html";
             }
            
         }
