@@ -95,10 +95,7 @@ login_btn.addEventListener("click", async function(e){
             localStorage.setItem("userId", user.user.id);
             //sets a global variable that holds user_id
 
-            const data = await checkAuth();
-            console.log(data);
-
-            if (!data) {
+            if (user.) {
                 console.log("admin");
             }else {
                 console.log("not admin");
