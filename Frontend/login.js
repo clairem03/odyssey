@@ -73,7 +73,7 @@ login_btn.addEventListener("click", async function(e){
     console.log(email_l);
     console.log(password_l);
     try{
-        const response = await fetch("http://sddec26-08.ece.iastate.edu:3000/login",{
+        const response = await fetch("/login",{
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
