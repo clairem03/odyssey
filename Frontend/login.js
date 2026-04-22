@@ -96,6 +96,7 @@ login_btn.addEventListener("click", async function(e){
             //sets a global variable that holds user_id
 
             const data = await checkAuth();
+            console.log(data);
 
             if (!data) {
                 window.location.href = "/login.html";
@@ -103,10 +104,10 @@ login_btn.addEventListener("click", async function(e){
             }
 
             if (data.user.role === "admin") {
-                window.location.href = "/organization_home.html";
+                //window.location.href = "/organization_home.html";
             } else {
 
-                window.location.href = "/home_traveler.html";
+                //window.location.href = "/home_traveler.html";
             }
            
         }
