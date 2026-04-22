@@ -11,9 +11,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
 async function loadPrograms(){
     try{
-        const response = await fetch("http://sddec26-08.ece.iastate.edu:8082/programs/");
+        const response = await fetch("http://sddec26-08.ece.iastate.edu:3003/programs/");
         const programs = await response.json();
-        const reg_response = await fetch("http://sddec26-08.ece.iastate.edu:8082/registrations/");
+        const reg_response = await fetch("http://sddec26-08.ece.iastate.edu:3003/registrations/");
         const registrations = await reg_response.json();
         console.log(programs);
         console.log(registrations);
