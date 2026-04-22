@@ -92,9 +92,9 @@ login_btn.addEventListener("click", async function(e){
             console.log(user.error);
         } else {
             console.log("User found:", user);
-            //localStorage.setItem("userId", user.user_id);
+            localStorage.setItem("userId", user.user_id);
             //sets a global variable that holds user_id
-            window.location.href = `home_traveler.html`;
+            //window.location.href = `home_traveler.html`;
         }
 
     }catch (error) {
