@@ -141,6 +141,13 @@ async function loadTripHomePage(){
     }else{
       paid="Paid"
     }
+    
+    let r_user;
+    if(role==="admin"){
+      r_user="Trip Administrator"
+    }else{
+      r_user="Trip Goer"
+    }
     let trip_registration = document.getElementById("trip-home-right");
     trip_container.innerHTML=`
       <h2 class="form-title">Your Registration</h2>
@@ -157,13 +164,17 @@ async function loadTripHomePage(){
 
       <div class="stat-box">
         <div class="stat-label">Role</div>
-        <div class="stat-value">${role}</div>
+        <div class="stat-value">${r_user}</div>
       </div>
 
       <button class="btn full-width" style="margin-top:14px;">View Waiver</button>
       <button class="btn-danger full-width" style="margin-top:8px;" id="leave-trip-btn">Leave Trip</button>
     `
-    leave_trip_btn.addEventListener("click", async function(e){
+   
+
+};
+
+ leave_trip_btn.addEventListener("click", async function(e){
     try {
             const response = await fetch("http://sddec26-08.ece.iastate.edu:8082/registrations/"+String(user_reg_id), {
             method: "DELETE",
@@ -179,8 +190,6 @@ async function loadTripHomePage(){
         }
             
     });
-
-};
 
 
 
