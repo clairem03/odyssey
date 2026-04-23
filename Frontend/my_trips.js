@@ -32,7 +32,7 @@ async function loadMyRegistrations(){
                 
             if ((Number(userId) === Number(r_user))&&(registration.status==="active")) {
                 const pid = registration.program_id;
-                let p_response = await fetch("http://sddec26-08.ece.iastate.edu:3000/programs/"+String(pid));
+                let p_response = await fetch("http://sddec26-08.ece.iastate.edu:8082/programs/"+String(pid));
                 let prog = await p_response.json();
 
                 const card = document.createElement('article');
