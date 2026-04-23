@@ -14,7 +14,10 @@
 <body>
 
 <header class="app-header">
-  <div class="brand" style="display:flex;align-items:center;gap:8px;"><img src="odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;"><span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span></div>
+  <div class="brand" style="display:flex;align-items:center;gap:8px;">
+    <img src="odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;">
+    <span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span>
+  </div>
   <nav class="top-nav">
     <a href="home_traveler.html">Home</a>
     <a href="browse_trips.html">Browse Trips</a>
@@ -27,48 +30,201 @@
 <main class="profile-layout">
 
   <aside class="profile-sidebar">
+
+    <!-- TODO: remove hardcoded name/email below once profile.js is loading from backend -->
     <div class="profile-user" id="ur-profile">
       <p class="profile-name">Jane Smith</p>
-      <p class="profile-email"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="d7bda4babea3bf97a2b9bea1b2a5a4bea3aef9b2b3a2">[email&#160;protected]</a></p>
+      <p class="profile-email">jsmith@university.edu</p>
     </div>
+    <!-- END TODO -->
 
     <nav class="profile-menu">
-      <a href="#" class="active">Personal Info</a>
-      <a href="#">My Trips</a>
-      <a href="#">Default Preferences</a>
-      <a href="#">Account &amp; Security</a>
+      <button class="tab-link active" data-tab="personal-info">Personal Info</button>
+      <a href="my_trips.html">My Trips</a>
+      <button class="tab-link" data-tab="default-preferences">Default Preferences</button>
+      <button class="tab-link" data-tab="account-settings">Account &amp; Security</button>
     </nav>
   </aside>
 
   <section class="profile-main">
 
-    <h2>Personal Information</h2>
-    <hr>
+    <div id="personal-info" class="profile-tab">
+      <h2>Personal Information</h2>
+      <hr>
 
-    <div class="profile-form" id="change-profile">
-      <!--HTML rendered with js-->
+      <!-- TODO: remove hardcoded inputs below once profile.js is confirmed loading from backend -->
+      <!-- profile.js will render these dynamically into #change-profile via innerHTML -->
+      <div class="profile-form" id="change-profile">
+        <div>
+          <label>First Name</label>
+          <input type="text" id="first-name" value="Jane" readonly />
+        </div>
+        <div>
+          <label>Last Name</label>
+          <input type="text" id="last-name" value="Smith" readonly />
+        </div>
+        <div>
+          <label>Email</label>
+          <input type="email" id="email" value="jsmith@university.edu" readonly />
+        </div>
+      </div>
+      <!-- END TODO -->
+
+      <div class="save-row" style="margin-top:14px; display:flex; gap:10px; align-items:center;">
+        <button class="primary-btn" id="edit-profile-btn">Edit</button>
+        <button class="primary-btn" id="save-profile-btn" style="display:none;">Save Changes</button>
+        <span id="confirm-msg" style="display:none; font-size:13px; color:#2e7d32;">Are you sure?
+          <button class="btn" id="confirm-yes">Yes, save</button>
+          <button class="btn" id="confirm-no">Cancel</button>
+        </span>
+      </div>
     </div>
 
-    <h2 style="margin-top:22px;">Default Trip Preferences</h2>
-    <hr>
+    <div id="default-preferences" class="profile-tab" style="display:none;">
+      <h2>Default Trip Preferences</h2>
+      <hr>
 
-    <div class="profile-form">
-      <div>
-        <label>Dietary Restrictions</label>
-        <input type="text" value="Vegetarian" />
+      <!-- TODO: remove hardcoded values once backend is loading preference data -->
+      <div class="profile-form">
+        <div>
+          <label>Dietary Restrictions</label>
+          <input type="text" id="dietary" value="Vegetarian" readonly />
+        </div>
+        <div>
+          <label>Medical Considerations</label>
+          <input type="text" id="medical" value="Penicillin allergy" readonly />
+        </div>
+        <div>
+          <label>Emergency Contact Name</label>
+          <input type="text" id="emergency-name" value="Robert Smith" readonly />
+        </div>
+        <div>
+          <label>Emergency Contact Phone</label>
+          <input type="text" id="emergency-phone" value="(555) 987-6543" readonly />
+        </div>
       </div>
-      <div>
-        <label>Medical Considerations</label>
-        <input type="text" value="Penicillin allergy" />
-      </div>
-      <div>
-        <label>Emergency Contact Name</label>
-        <input type="text" value="Robert Smith" />
-      </div>
-      <div>
-        <label>Emergency Contact Phone</label>
-        <input type="text" value="(555) 987-6543" />
+      <!-- END TODO -->
+
+      <div class="save-row" style="margin-top:14px; display:flex; gap:10px; align-items:center;">
+        <button class="primary-btn" id="edit-prefs-btn">Edit</button>
+        <button class="primary-btn" id="save-prefs-btn" style="display:none;">Save Changes</button>
+        <span id="confirm-prefs-msg" style="display:none; font-size:13px; color:#2e7d32;">Are you sure?
+          <button class="btn" id="confirm-prefs-yes">Yes, save</button>
+          <button class="btn" id="confirm-prefs-no">Cancel</button>
+        </span>
       </div>
     </div>
 
-    <div class="sa
+    <div id="account-settings" class="profile-tab" style="display:none;">
+      <h2>Account &amp; Security</h2>
+      <hr>
+
+      <h2 style="font-size:16px; margin-bottom:6px;">Change Password</h2>
+      <div class="profile-form">
+        <div>
+          <label>Current Password</label>
+          <input type="password" id="current-password" placeholder="Enter current password" />
+        </div>
+        <div>
+          <label>New Password</label>
+          <input type="password" id="new-password" placeholder="Enter new password" />
+        </div>
+      </div>
+      <div class="save-row">
+        <button class="primary-btn" id="save-password-btn">Update Password</button>
+      </div>
+
+      <hr style="margin-top:24px;">
+
+      <h2 style="font-size:16px; margin-bottom:6px;">Delete Account</h2>
+      <p style="font-size:13px; color:#666; margin-bottom:10px;">
+        Deleting your account is permanent and cannot be undone.
+      </p>
+      <button class="btn-danger" id="delete-account-btn" style="width:auto; padding:8px 16px;">Delete My Account</button>
+    </div>
+
+  </section>
+
+</main>
+
+<script>
+  // Tab switching
+  const tabLinks = document.querySelectorAll('.tab-link');
+  const tabSections = document.querySelectorAll('.profile-tab');
+
+  tabLinks.forEach(link => {
+    link.addEventListener('click', () => {
+      tabLinks.forEach(l => l.classList.remove('active'));
+      tabSections.forEach(s => s.style.display = 'none');
+      link.classList.add('active');
+      document.getElementById(link.dataset.tab).style.display = 'block';
+    });
+  });
+
+  // Personal Info — Edit / Save
+  const editProfileBtn = document.getElementById('edit-profile-btn');
+  const saveProfileBtn = document.getElementById('save-profile-btn');
+  const confirmMsg = document.getElementById('confirm-msg');
+  const confirmYes = document.getElementById('confirm-yes');
+  const confirmNo = document.getElementById('confirm-no');
+  const profileInputs = document.querySelectorAll('#change-profile input');
+
+  editProfileBtn.addEventListener('click', () => {
+    profileInputs.forEach(input => input.removeAttribute('readonly'));
+    editProfileBtn.style.display = 'none';
+    saveProfileBtn.style.display = 'inline';
+  });
+
+  saveProfileBtn.addEventListener('click', () => {
+    confirmMsg.style.display = 'inline';
+    saveProfileBtn.style.display = 'none';
+  });
+
+  confirmNo.addEventListener('click', () => {
+    confirmMsg.style.display = 'none';
+    saveProfileBtn.style.display = 'inline';
+  });
+
+  confirmYes.addEventListener('click', () => {
+    // TODO: replace alert with actual API call to update user info once backend is ready
+    profileInputs.forEach(input => input.setAttribute('readonly', true));
+    confirmMsg.style.display = 'none';
+    editProfileBtn.style.display = 'inline';
+    alert('Changes saved!');
+  });
+
+  // Default Preferences — Edit / Save
+  const editPrefsBtn = document.getElementById('edit-prefs-btn');
+  const savePrefsBtn = document.getElementById('save-prefs-btn');
+  const confirmPrefsMsg = document.getElementById('confirm-prefs-msg');
+  const confirmPrefsYes = document.getElementById('confirm-prefs-yes');
+  const confirmPrefsNo = document.getElementById('confirm-prefs-no');
+  const prefsInputs = document.querySelectorAll('#default-preferences input');
+
+  editPrefsBtn.addEventListener('click', () => {
+    prefsInputs.forEach(input => input.removeAttribute('readonly'));
+    editPrefsBtn.style.display = 'none';
+    savePrefsBtn.style.display = 'inline';
+  });
+
+  savePrefsBtn.addEventListener('click', () => {
+    confirmPrefsMsg.style.display = 'inline';
+    savePrefsBtn.style.display = 'none';
+  });
+
+  confirmPrefsNo.addEventListener('click', () => {
+    confirmPrefsMsg.style.display = 'none';
+    savePrefsBtn.style.display = 'inline';
+  });
+
+  confirmPrefsYes.addEventListener('click', () => {
+    // TODO: replace alert with actual API call to update preferences once backend is ready
+    prefsInputs.forEach(input => input.setAttribute('readonly', true));
+    confirmPrefsMsg.style.display = 'none';
+    editPrefsBtn.style.display = 'inline';
+    alert('Preferences saved!');
+  });
+</script>
+
+</body>
+</html>

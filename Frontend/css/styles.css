@@ -445,6 +445,30 @@ textarea {
 
 .save-row { margin-top: 14px; }
 
+.tab-link {
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: block;
+  padding: 8px 6px;
+  margin-top: 6px;
+  font-size: 13px;
+  font-family: Arial, sans-serif;
+  color: #222;
+  text-align: left;
+  width: 100%;
+}
+
+.tab-link.active {
+  font-weight: 700;
+}
+
+input[readonly] {
+  background: #f3f3f3;
+  color: #666;
+  cursor: default;
+}
+
 /* ============================================================
    RESPONSIVE
 ============================================================ */
