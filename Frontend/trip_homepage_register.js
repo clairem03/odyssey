@@ -40,12 +40,17 @@ async function loadtriphomeWreg(){
         }
         const fill_width = (r_count/trip.max_participants)*100;
 
+        const trip_image_container = document.getElementById("trip-hero");
+        trip_image_container.innerHTML=`
+          <img src="${trip.image_url}" alt="${trip.program_name}">
+        `
+
         const trip_content_container = document.getElementById("trip-left-prereg");
 
         trip_content_container.innerHTML=`
           <div class="trip-tags">
             <span class="pill ${class_pill}">${status}</span>
-            <span class="pill pill-gray">Hiking</span>
+            <span class="pill pill-gray">${trip.category}</span>
           </div>
 
           <h1 class="trip-h1">${trip.program_name}</h1>
@@ -62,7 +67,7 @@ async function loadtriphomeWreg(){
             </div>
             <div class="stat-box">
               <div class="stat-label">Cost</div>
-              <div class="stat-value">$45 / person</div>
+              <div class="stat-value">$${trip.cost} / person</div>
             </div>
             <div class="stat-box">
               <div class="stat-label">Capacity</div>
@@ -129,7 +134,7 @@ function formatDateRange(startDate, endDate) {
       if(startDay===endDay){
         return `${startMonth} ${startDay}`;
       }else{
-        return `${startMonth} ${startDay}–${endDay}`;
+        return `${startMonth} ${startDay+1}–${endDay+1}`;
       }
     } else {
         return `${startMonth} ${startDay} – ${endMonth} ${endDay}`;
