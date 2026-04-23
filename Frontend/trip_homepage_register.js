@@ -40,7 +40,7 @@ async function loadtriphomeWreg(){
         }
         const fill_width = (r_count/trip.max_participants)*100;
 
-        const trip_image_container = document.getElementById("trip-hero");
+        const trip_image_container = document.getElementById("trip-hero-image");
         trip_image_container.innerHTML=`
           <img src="${trip.image_url}" alt="${trip.program_name}">
         `
