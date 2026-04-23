@@ -32,7 +32,7 @@ create_trip_btn.addEventListener("click", async function(e){
                 image_url: trip_image,
                 itinerary: trip_itinerary,
                 packing_list: trip_packinglist,
-                status: "open",
+                status: "open"
             })
         });
 
