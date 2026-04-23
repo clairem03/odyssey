@@ -51,6 +51,10 @@ async function loadMyRegistrations(){
                     btn_class = "btn";
                     button_text = "View Summary"
                 }
+                let paid = "Paid";
+                if(registration.paid==false){
+                    paid = "Unpaid";
+                };
                     //^if today's date is past the start date changes trip card accordingly
 
                 card.innerHTML = `
@@ -62,7 +66,7 @@ async function loadMyRegistrations(){
                         <p class="trip-meta">${formatDateRange(prog.start_date, prog.end_date)} · ${prog.description}</p>
 
                         <div class="trip-footer">
-                            <span class="trip-price">${prog.cost} ${registration.paid}</span>
+                            <span class="trip-price">${prog.cost}-${paid}</span>
                             <button class="btn ${btn_class}" >${button_text}</button>
                         </div>
                     </div>
