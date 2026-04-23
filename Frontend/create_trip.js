@@ -30,10 +30,9 @@ create_trip_btn.addEventListener("click", async function(e){
                 cost: trip_cost,
                 category: trip_category,
                 image_url: trip_image,
-                itinary: trip_itinerary,
+                itinerary: trip_itinerary,
                 packing_list: trip_packinglist,
                 status: "open",
-                waiver: trip_waiver
             })
         });
 
