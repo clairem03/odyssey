@@ -16,7 +16,7 @@ create_trip_btn.addEventListener("click", async function(e){
 
 
     try {
-        const response = await fetch("http://sddec26-08.ece.iastate.edu:8080/programs/", {
+        const response = await fetch("http://sddec26-08.ece.iastate.edu:8082/programs/", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
