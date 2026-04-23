@@ -17,7 +17,6 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 document.addEventListener("DOMContentLoaded", () => {
-  
   const homeLink = document.getElementById("home-link");
 
   if (!homeLink) return;
@@ -167,8 +166,7 @@ async function loadTripHomePage(){
         <div class="stat-value">${r_user}</div>
       </div>
 
-      <button class="btn full-width" style="margin-top:14px;">View Waiver</button>
-      <button class="btn-danger full-width" style="margin-top:8px;" id="leave-trip-btn">Leave Trip</button>
+      
     `
    
 
@@ -189,7 +187,7 @@ async function loadTripHomePage(){
             
         }
             
-    });
+  });
 
 
 
