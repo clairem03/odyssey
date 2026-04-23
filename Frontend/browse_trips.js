@@ -72,7 +72,7 @@ async function loadPrograms(){
                         <span class="pill ${class_pill}">${status}</span>
 
                         <h2 class="trip-title">${program.program_name}</h2>
-                        <p class="trip-meta">${diffDays+1} day ${program.category}</p>
+                        <p class="trip-meta">${diffDays+1} day - ${program.category}</p>
 
                         <p class="trip-spots">Spots: ${r_count} / ${program.max_participants}</p>
 
