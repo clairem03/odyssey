@@ -74,10 +74,6 @@ async function loadTripHomePage(){
     const r_count = registrations.filter(reg => reg.program_id === trip.program_id).length;
     const fill_width = (r_count/trip.max_participants)*100;
 
-    let paid = "Paid";
-    if(trip.cost==false){
-      paid="Unpaid";
-    }
 
     let trip_image_container = document.getElementById("trip-reg-image");
     trip_image_container.innerHTML = `
