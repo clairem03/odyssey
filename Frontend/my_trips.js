@@ -63,10 +63,10 @@ async function loadMyRegistrations(){
                         <span class="pill ${class_pill}">${status_text}</span>
 
                         <h2 class="trip-title">${prog.program_name}</h2>
-                        <p class="trip-meta">${formatDateRange(prog.start_date, prog.end_date)} · ${prog.description}</p>
+                        <p class="trip-meta">${formatDateRange(prog.start_date, prog.end_date)} · ${prog.category}</p>
 
                         <div class="trip-footer">
-                            <span class="trip-price">${prog.cost}-${paid}</span>
+                            <span class="trip-price">${prog.cost} - ${paid}</span>
                             <button class="btn ${btn_class}" >${button_text}</button>
                         </div>
                     </div>
