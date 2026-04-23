@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 async function loadMyRegistrations(){
     try{ 
-        const response = await fetch("http://sddec26-08.ece.iastate.edu:8082fix/registrations/full");
+        const response = await fetch("http://sddec26-08.ece.iastate.edu:8082/registrations/full");
         const registrations = await response.json();
        
        
