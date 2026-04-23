@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!homeLink) return;
 
   if (role === "admin") {
-    homeLink.href = "home_admin.html";
+    homeLink.href = "organization_home.html";
   } else {
     homeLink.href = "home_traveler.html";
   }
