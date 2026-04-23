@@ -39,7 +39,7 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ error: 'Invalid credentials' });
     const token = signToken(user);
     res.cookie('token', token, { httpOnly: true, secure: false, sameSite: 'strict' });
-    res.json({ user: { id: user.user_id, email: user.email } });
+    res.json({ user: { id: user.user_id, email: user.email, role: user.role} });
   } catch (err) {
     console.error(err.message);
     res.status(500).json({ error: 'Login failed' });

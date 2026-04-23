@@ -10,8 +10,21 @@ document.addEventListener("DOMContentLoaded", () => {
     loadProfile();
 });
 
+document.addEventListener("DOMContentLoaded", () => {
+  const role = localStorage.getItem("role");
+  const homeLink = document.getElementById("home-link");
+
+  if (!homeLink) return;
+
+  if (role === "admin") {
+    homeLink.href = "organization_home.html";
+  } else {
+    homeLink.href = "home_traveler.html";
+  }
+});
+
 async function loadProfile(){
-    const response  = await fetch("http://sddec26-08.ece.iastate.edu:3000/users/"+String(userId));
+    const response  = await fetch("http://sddec26-08.ece.iastate.edu:8082/users/"+String(userId));
     const profile = await response.json();
     
     /*to display user information on the sidebar to the left */

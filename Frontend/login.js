@@ -35,10 +35,10 @@ register_btn.addEventListener("click", async function(e){
     let first_n = document.getElementById("first-name").value;
     let last_n = document.getElementById("last-name").value;
     let email_v = document.getElementById("email").value;
-    let password = document.getElementById("password").value;
+    let password_s = document.getElementById("password").value;
     try {
-        const response = await fetch("http://sddec26-08.ece.iastate.edu:3000/users", {
-            method: "POST",
+        const response = await fetch("http://sddec26-08.ece.iastate.edu:8082/users/register", {
+            method: "POST", 
             headers: {
                 "Content-Type": "application/json"
             },
@@ -46,6 +46,7 @@ register_btn.addEventListener("click", async function(e){
                 first_name:first_n,
                 last_name: last_n,
                 email: email_v,
+                password: password_s
             })
         });
 
@@ -67,22 +68,43 @@ register_btn.addEventListener("click", async function(e){
 
 //login
 login_btn.addEventListener("click", async function(e){
-    let email_l  = document.getElementById("email-l").value
+    let email_l  = document.getElementById("email-l").value;
+    let password_l = document.getElementById("login-password").value;
+    console.log(email_l);
+    console.log(password_l);
     try{
-        const response = await fetch("http://sddec26-08.ece.iastate.edu:3000/users");
+        const response = await fetch("http://sddec26-08.ece.iastate.edu:8082/users/login",{
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                email: email_l,
+                password: password_l
+            })
+        });
 
-        const users = await response.json();
+        const user = await response.json();
 
-        const user = users.find(u => u.email === email_l);
-        
+       
 
-        if (user) {
-            console.log("User found:", user);
-            localStorage.setItem("userId", user.user_id);
-            //sets a global variable that holds user_id
-            window.location.href = `home_traveler.html`;
+        if (user.error) {
+            console.log(user.error);
         } else {
-            console.log("Email not found");
+            console.log("User found:", user);
+            localStorage.setItem("userId", user.user.id);
+            localStorage.setItem("role", user.user.role);
+            //sets a global variable that holds user_id
+            
+            if (user.user.role==="admin") {
+                console.log("admin");
+               
+                window.location.href="/organization_home.html";
+            }else {
+                console.log("not admin");
+                window.location.href = "/home_traveler.html";
+            }
+           
         }
 
     }catch (error) {

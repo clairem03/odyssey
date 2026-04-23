@@ -429,6 +429,6 @@ app.delete("/registrations/:id", async (req, res) => {
 });
 
 // ------------------- START SERVER -------------------
-app.listen(3002, "0.0.0.0", () => {
-  console.log("Server running on port 3002");
+app.listen(3000, "0.0.0.0", () => {
+  console.log("Server running on port 3000");
 });
