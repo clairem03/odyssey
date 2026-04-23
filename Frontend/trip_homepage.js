@@ -55,6 +55,16 @@ async function loadTripHomePage(){
 
     const r_count = registrations.filter(reg => reg.program_id === trip.program_id).length;
     const fill_width = (r_count/trip.max_participants)*100;
+
+    let paid = "Paid";
+    if(trip.cost==false){
+      paid="Unpaid";
+    }
+
+    let trip_image_container = document.getElementById("trip-reg-image");
+    trip_image_container.innerHTML = `
+      <img src="${trip.image_url}" alt="${trip.program_name}">
+    `
     
 
     let trip_container = document.getElementById("trip-home-left");
@@ -78,7 +88,7 @@ async function loadTripHomePage(){
           </div>
           <div class="stat-box">
             <div class="stat-label">Fee</div>
-            <div class="stat-value">paid</div>
+            <div class="stat-value">${paid}</div>
           </div>
           <div class="stat-box">
             <div class="stat-label">Capacity</div>
@@ -96,14 +106,12 @@ async function loadTripHomePage(){
 
         <h2 class="trip-h2">Itinerary</h2>
         <div class="about-box">
-          Day 1 - Travel to trailhead, base camp setup…<br>
-          Day 2 - Summit attempt, return to camp…<br>
-          Day 3 - Pack out, travel home…
+          ${trip.itinerary}
         </div>
 
         <h2 class="trip-h2">Packing List</h2>
         <div class="about-box">
-          Tent, sleeping bag, hiking boots, rain gear, water filter, headlamp…
+          ${trip.packing_list}
         </div>
 
     `
@@ -142,7 +150,7 @@ function formatDateRange(startDate, endDate) {
       if(startDay===endDay){
         return `${startMonth} ${startDay}`;
       }else{
-        return `${startMonth} ${startDay}–${endDay}`;
+        return `${startMonth} ${startDay+1}–${endDay+1}`;
       }
     } else {
         return `${startMonth} ${startDay} – ${endMonth} ${endDay}`;
