@@ -67,7 +67,7 @@ async function loadPrograms(){
                 const fill_width = (r_count/program.max_participants)*100;
 
                 card.innerHTML = `
-                    <div class="trip-image">${program.image_url}</div>
+                    <img src="${program.image_url}" alt="${program.program_name}">
                     <div class="trip-body">
                         <span class="pill ${class_pill}">${status}</span>
 
