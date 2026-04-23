@@ -6,6 +6,7 @@ const programId = params.get("id");
 console.log("Trip ID:", programId);
 
 const userId = localStorage.getItem("userId");
+const role = localStorage.getItem("role");
 //^^id of user that is logged in, global variable
 console.log("User ID:", userId);
 
@@ -16,7 +17,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 document.addEventListener("DOMContentLoaded", () => {
-  const role = localStorage.getItem("role");
+  
   const homeLink = document.getElementById("home-link");
 
   if (!homeLink) return;
@@ -35,12 +36,16 @@ async function loadTripHomePage(){
     const registrations = await res.json();
 
     let user_reg_id;
+    let reg_status;
+    let user_paid;
     registrations.forEach(reg => {
             const r_pid = reg.program_id;
             const r_user = reg.user_id;
                 
             if (Number(programId) === Number(r_pid) && Number(userId) === Number(r_user)) {
-                user_reg_id = reg.registration_id;//to indicate if user is registered
+                user_reg_id = reg.registration_id;
+                reg_status = reg.status;
+                user_apid = reg.paid;//to indicate if user is registered
                 console.log(user_reg_id);
             }
     });
@@ -101,7 +106,7 @@ async function loadTripHomePage(){
           </div>
           <div class="stat-box">
             <div class="stat-label">Fee</div>
-            <div class="stat-value">${paid}</div>
+            <div class="stat-value">${trip.cost}</div>
           </div>
           <div class="stat-box">
             <div class="stat-label">Capacity</div>
@@ -127,6 +132,40 @@ async function loadTripHomePage(){
           ${trip.packing_list}
         </div>
 
+    `
+    let status
+    if(reg_status==="active"){
+      status="Registered"
+    }else{
+      status="Unregistered"
+    }
+    let paid;
+    if(!user_paid){
+      paid="Unpaid"
+    }else{
+      paid="Paid"
+    }
+    let trip_registration = document.getElementById("trip-home-right");
+    trip_container.innerHTML=`
+      <h2 class="form-title">Your Registration</h2>
+
+      <div class="stat-box">
+        <div class="stat-label">Status</div>
+        <div class="stat-value">${status}</div>
+      </div>
+
+      <div class="stat-box">
+        <div class="stat-label">Fee</div>
+        <div class="stat-value">${trip.cost} - ${paid}</div>
+      </div>
+
+      <div class="stat-box">
+        <div class="stat-label">Role</div>
+        <div class="stat-value">${role}</div>
+      </div>
+
+      <button class="btn full-width" style="margin-top:14px;">View Waiver</button>
+      <button class="btn-danger full-width" style="margin-top:8px;" id="leave-trip-btn">Leave Trip</button>
     `
     leave_trip_btn.addEventListener("click", async function(e){
     try {
