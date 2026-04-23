@@ -120,8 +120,9 @@ trip_reg_btn.addEventListener("click", async function(e){
         const text = await response.json();
 
         if (response.ok) {
-            window.location.href = `trip_homepage.html?id=${programId}`;
+           
             console.log(text);
+             window.location.href = `trip_homepage.html?id=${programId}`;
         } else {
             
             console.log(response.status);
