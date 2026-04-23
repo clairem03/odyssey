@@ -54,7 +54,7 @@ async function loadMyRegistrations(){
                     //^if today's date is past the start date changes trip card accordingly
 
                 card.innerHTML = `
-                    <div class="trip-image">${prog.image_url}</div>
+                    <div class="trip-image"><img src"${prog.image_url}" alt="${prog.program_name}"</div>
                     <div class="trip-body">
                         <span class="pill ${class_pill}">${status_text}</span>
 
