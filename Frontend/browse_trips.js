@@ -9,6 +9,19 @@ document.addEventListener("DOMContentLoaded", () => {
     loadPrograms();
 });
 
+document.addEventListener("DOMContentLoaded", () => {
+  const role = localStorage.getItem("role");
+  const homeLink = document.getElementById("home-link");
+
+  if (!homeLink) return;
+
+  if (role === "admin") {
+    homeLink.href = "home_admin.html";
+  } else {
+    homeLink.href = "home_traveler.html";
+  }
+});
+
 async function loadPrograms(){
     try{
         const response = await fetch("http://sddec26-08.ece.iastate.edu:8082/programs/");

@@ -93,10 +93,12 @@ login_btn.addEventListener("click", async function(e){
         } else {
             console.log("User found:", user);
             localStorage.setItem("userId", user.user.id);
+            localStorage.setItem("role", user.user.role);
             //sets a global variable that holds user_id
             
             if (user.user.role==="admin") {
                 console.log("admin");
+               
                 window.location.href="/organization_home.html";
             }else {
                 console.log("not admin");
