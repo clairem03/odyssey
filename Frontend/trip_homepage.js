@@ -71,7 +71,7 @@ async function loadTripHomePage(){
     trip_container.innerHTML=`
         <div class="trip-tags">
           <span class="pill ${class_pill}">${status_text}</span>
-          <span class="pill pill-gray">${days_until}</span>
+          <span class="pill pill-gray">${days_until+1}</span>
         </div>
 
         <h1 class="trip-h1">${trip.program_name}</h1>
