@@ -148,7 +148,7 @@ async function loadTripHomePage(){
       r_user="Trip Goer"
     }
     let trip_registration = document.getElementById("trip-home-right");
-    trip_container.innerHTML=`
+    trip_registration.innerHTML=`
       <h2 class="form-title">Your Registration</h2>
 
       <div class="stat-box">
@@ -168,11 +168,7 @@ async function loadTripHomePage(){
 
       
     `
-   
-
-};
-
- leave_trip_btn.addEventListener("click", async function(e){
+    leave_trip_btn.addEventListener("click", async function(e){
     try {
             const response = await fetch("http://sddec26-08.ece.iastate.edu:8082/registrations/"+String(user_reg_id), {
             method: "DELETE",
@@ -188,6 +184,11 @@ async function loadTripHomePage(){
         }
             
   });
+   
+
+};
+
+ 
 
 
 
