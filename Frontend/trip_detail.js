@@ -1,0 +1,277 @@
+// javascript for trip_detail.html — org leader view
+// Loads a program's full details into an editable form, displays roster,
+// and allows saving updates or cancelling the trip
+
+const API_BASE = "http://sddec26-08.ece.iastate.edu:3000";
+
+const params = new URLSearchParams(window.location.search);
+const programId = params.get("id");
+console.log("Trip ID:", programId);
+
+// snapshot of the program so "Revert" can restore the form
+let originalProgram = null;
+
+document.addEventListener("DOMContentLoaded", () => {
+    if (!programId) {
+        showStatus("No trip id in URL. Go back to Organization Home and click a trip.", true);
+        return;
+    }
+
+    loadTripDetails();
+    wireButtons();
+});
+
+async function loadTripDetails() {
+    try {
+        const [progRes, regRes] = await Promise.all([
+            fetch(`${API_BASE}/programs/${programId}`),
+            fetch(`${API_BASE}/registrations/full?program_id=${programId}`)
+        ]);
+
+        const program = await progRes.json();
+
+        if (!program || !program.program_id) {
+            showStatus("Trip not found.", true);
+            return;
+        }
+
+        originalProgram = program;
+        populateForm(program);
+        populateSummary(program);
+
+        // registrations — using /full for joined user info
+        let registrations = [];
+        if (regRes.ok) {
+            registrations = await regRes.json();
+            // /full endpoint doesn't filter by program_id server-side yet, so filter here
+            registrations = registrations.filter(r => Number(r.program_id) === Number(programId));
+        }
+        populateRoster(registrations, program);
+
+    } catch (error) {
+        console.error("Error loading trip:", error);
+        showStatus("Could not reach the server.", true);
+    }
+}
+
+function populateForm(program) {
+    // page title
+    document.getElementById("trip-title").textContent = program.program_name || "Untitled Trip";
+
+    // form fields
+    setValue("tripName", program.program_name);
+    setValue("tripAbout", program.description);
+    setValue("tripStart", toDateInputValue(program.start_date));
+    setValue("tripEnd", toDateInputValue(program.end_date));
+    setValue("tripCapacity", program.max_participants);
+    setValue("tripCost", program.cost);
+    setValue("tripCategory", program.category);
+    setValue("tripStatus", program.status);
+    setValue("itinerary", program.itinerary);
+    setValue("packingList", program.packing_list);
+    setValue("tripImage", program.image_url);
+}
+
+function populateSummary(program) {
+    const start = new Date(program.start_date);
+    const today = new Date();
+    const daysUntil = Math.ceil((start - today) / (1000 * 60 * 60 * 24));
+
+    document.getElementById("stat-status").textContent = program.status || "open";
+
+    if (daysUntil > 0) {
+        document.getElementById("stat-days").textContent = `${daysUntil} ${daysUntil === 1 ? "day" : "days"}`;
+    } else if (daysUntil === 0) {
+        document.getElementById("stat-days").textContent = "Starts today";
+    } else {
+        document.getElementById("stat-days").textContent = "Trip has started / ended";
+    }
+}
+
+function populateRoster(registrations, program) {
+    const list = document.getElementById("roster-list");
+    const countEl = document.getElementById("stat-registrations");
+
+    countEl.textContent = `${registrations.length} / ${program.max_participants || "?"} registered`;
+
+    if (registrations.length === 0) {
+        list.innerHTML = `<p style="color:#666;font-size:13px;">No participants registered yet.</p>`;
+        return;
+    }
+
+    list.innerHTML = registrations.map(r => `
+        <div class="org-trip-row">
+            <div>
+                <strong>${escapeHtml(r.first_name || "")} ${escapeHtml(r.last_name || "")}</strong>
+                <p>${escapeHtml(r.email || "")} · Status: ${escapeHtml(r.status || "active")} · ${r.paid ? "Paid" : "Unpaid"}</p>
+            </div>
+            <button class="btn" data-reg-id="${r.registration_id}" type="button">Remove</button>
+        </div>
+    `).join("");
+
+    // wire up remove buttons
+    list.querySelectorAll("button[data-reg-id]").forEach(btn => {
+        btn.addEventListener("click", () => removeRegistration(btn.dataset.regId));
+    });
+}
+
+async function removeRegistration(registrationId) {
+    if (!confirm("Remove this participant from the trip?")) return;
+
+    try {
+        const res = await fetch(`${API_BASE}/registrations/${registrationId}`, {
+            method: "DELETE"
+        });
+        if (res.ok) {
+            loadTripDetails();
+        } else {
+            alert("Failed to remove participant.");
+        }
+    } catch (err) {
+        console.error(err);
+        alert("Could not reach the server.");
+    }
+}
+
+function wireButtons() {
+    document.getElementById("save-trip-btn").addEventListener("click", saveChanges);
+    document.getElementById("revert-btn").addEventListener("click", () => {
+        if (originalProgram) {
+            populateForm(originalProgram);
+            showStatus("Reverted to saved version.", false);
+        }
+    });
+    document.getElementById("cancel-trip-btn").addEventListener("click", cancelTrip);
+    document.getElementById("view-as-traveler-btn").addEventListener("click", () => {
+        window.open(`trip_homepage_register.html?id=${programId}`, "_blank");
+    });
+}
+
+async function saveChanges() {
+    const saveBtn = document.getElementById("save-trip-btn");
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Saving...";
+
+    const payload = {
+        program_name: getValue("tripName"),
+        description: getValue("tripAbout"),
+        start_date: getValue("tripStart"),
+        end_date: getValue("tripEnd"),
+        max_participants: Number(getValue("tripCapacity")) || 0,
+        cost: Number(getValue("tripCost")) || 0,
+        category: getValue("tripCategory"),
+        status: getValue("tripStatus") || "open",
+        itinerary: getValue("itinerary"),
+        packing_list: getValue("packingList"),
+        image_url: getValue("tripImage")
+    };
+
+    // basic validation
+    if (!payload.program_name.trim()) {
+        showStatus("Trip name is required.", true);
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Save Changes";
+        return;
+    }
+    if (!payload.start_date || !payload.end_date) {
+        showStatus("Start and end dates are required.", true);
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Save Changes";
+        return;
+    }
+    if (new Date(payload.end_date) < new Date(payload.start_date)) {
+        showStatus("End date must be on or after start date.", true);
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Save Changes";
+        return;
+    }
+
+    try {
+        const res = await fetch(`${API_BASE}/programs/${programId}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+            const updated = await res.json();
+            originalProgram = updated;
+            populateSummary(updated);
+            document.getElementById("trip-title").textContent = updated.program_name;
+            showStatus("Changes saved successfully.", false);
+        } else {
+            showStatus("Failed to save changes.", true);
+        }
+    } catch (err) {
+        console.error(err);
+        showStatus("Could not reach the server.", true);
+    } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Save Changes";
+    }
+}
+
+async function cancelTrip() {
+    const confirmed = confirm(
+        "Cancel this trip? This will delete the trip permanently. " +
+        "All registrations will also be removed."
+    );
+    if (!confirmed) return;
+
+    try {
+        const res = await fetch(`${API_BASE}/programs/${programId}`, {
+            method: "DELETE"
+        });
+        if (res.ok) {
+            alert("Trip cancelled.");
+            window.location.href = "organization_home.html";
+        } else {
+            alert("Failed to cancel trip. There may be active registrations that need to be cleared first.");
+        }
+    } catch (err) {
+        console.error(err);
+        alert("Could not reach the server.");
+    }
+}
+
+// ---- small helpers ----
+
+function setValue(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.value = val == null ? "" : val;
+}
+
+function getValue(id) {
+    const el = document.getElementById(id);
+    return el ? el.value : "";
+}
+
+function toDateInputValue(dateStr) {
+    if (!dateStr) return "";
+    // backend may return ISO with time; <input type="date"> needs YYYY-MM-DD
+    const d = new Date(dateStr);
+    if (isNaN(d)) return "";
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd}`;
+}
+
+function showStatus(msg, isError) {
+    const el = document.getElementById("save-status");
+    if (!el) return;
+    el.textContent = msg;
+    el.style.color = isError ? "#b23b3b" : "#2e7d32";
+    if (!isError) {
+        setTimeout(() => { el.textContent = ""; }, 3500);
+    }
+}
+
+function escapeHtml(str) {
+    return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
