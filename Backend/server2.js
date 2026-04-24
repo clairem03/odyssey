@@ -2,8 +2,9 @@ require("dotenv").config();
 const express = require("express");
 const cookieParser = require("cookie-parser");
 const path = require("path");
-
+const EXPRESS_SERVER_PORT = process.env.EXPRESS_SERVER_PORT;
 const app = express();
+
 
 // Middleware
 app.use(express.json());
@@ -16,6 +17,9 @@ app.use((req, res, next) => {
   next();
 });
 
+//Rate limiting
+// const rateLimit = require('express-rate-limit');
+// app.use('/users/login', rateLimit({windowMs: 15 * 60 * 1000, max: 20})); 
 // Routes
 app.use("/users", require("./routes/auth"));
 app.use("/users", require("./routes/users"));
@@ -36,6 +40,6 @@ app.get("/dbtest", async (req, res) => {
   }
 });
 
-app.listen(3003, "0.0.0.0", () => {
-  console.log("Server running on port 3003");
+app.listen(EXPRESS_SERVER_PORT, "0.0.0.0", () => {
+  console.log(`Server running on port ${EXPRESS_SERVER_PORT}`);
 });
