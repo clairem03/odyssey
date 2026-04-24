@@ -105,7 +105,7 @@ async function loadtriphomeWreg(){
 
 trip_reg_btn.addEventListener("click", async function(e){
   try {
-        const response = await fetch("http://sddec26-08.ece.iastate.edu:8082/registrations", {
+        const response = await fetch("/registrations", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
