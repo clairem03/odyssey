@@ -19,7 +19,7 @@ app.use((req, res, next) => {
 // Routes
 app.use("/users", require("./routes/auth"));
 app.use("/users", require("./routes/users"));
-app.use("/programs", require("./routes/programs"));
+app.use("/programs", require("./routes/programs")); 
 app.use("/registrations", require("./routes/registrations"));
 
 // Test routes
