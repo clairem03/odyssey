@@ -99,17 +99,9 @@ register_btn.addEventListener("click", async function () {
     register_btn.textContent = "Registering...";
 
     try {
-<<<<<<< HEAD
         const response = await fetch("/users/register", {
-            method: "POST", 
-            headers: {
-                "Content-Type": "application/json"
-            },
-=======
-        const response = await fetch("http://sddec26-08.ece.iastate.edu:8082/users/register", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
->>>>>>> c0b97ceededf1936ea217270d604f6f6e3aa34f7
             body: JSON.stringify({
                 first_name: first_n,
                 last_name:  last_n,
@@ -156,16 +148,6 @@ register_btn.addEventListener("click", async function () {
     }
 });
 
-<<<<<<< HEAD
-//login
-login_btn.addEventListener("click", async function(e){
-    let email_l  = document.getElementById("email-l").value;
-    let password_l = document.getElementById("login-password").value;
-    console.log(email_l);
-    console.log(password_l);
-    try{
-        const response = await fetch("/users/login",{
-=======
 
 // ---------- login ----------
 login_btn.addEventListener("click", async function () {
@@ -183,8 +165,7 @@ login_btn.addEventListener("click", async function () {
     login_btn.textContent = "Logging in...";
 
     try {
-        const response = await fetch("http://sddec26-08.ece.iastate.edu:8082/users/login", {
->>>>>>> c0b97ceededf1936ea217270d604f6f6e3aa34f7
+        const response = await fetch("/users/login", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -202,10 +183,6 @@ login_btn.addEventListener("click", async function () {
             login_btn.textContent = "Log in";
             return;
         }
-<<<<<<< HEAD
- 
-    }catch (error) {
-=======
 
         // Success — store user info and redirect
         // Expected response shape: { user: { id, email, role } }
@@ -223,7 +200,6 @@ login_btn.addEventListener("click", async function () {
         }, REDIRECT_DELAY_MS);
 
     } catch (error) {
->>>>>>> c0b97ceededf1936ea217270d604f6f6e3aa34f7
         console.error(error);
         showBanner("Could not reach the server. Please try again.", "error");
         login_btn.disabled = false;
