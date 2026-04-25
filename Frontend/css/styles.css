@@ -525,6 +525,9 @@ textarea {
     align-items: flex-start;
     gap: 10px;
   }
+  .org-trip-row a{
+    justify-content: right;
+  }
 }
 
 /* ============================================================
