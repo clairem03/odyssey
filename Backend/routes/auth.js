@@ -21,6 +21,8 @@ router.post('/register', async (req, res) => {
       [first_name, last_name, email, hash]
     );
     const token = signToken(rows[0]);
+    // FUTURE FIX - at the moment we're using HTTP instead of HTTPS so the JWT is plain text
+    // In production we will look to use HTTPS
     res.cookie('token', token, { httpOnly: true, secure: false, sameSite: 'strict' });
     res.json({ user: rows[0] });
   } catch (err) {
@@ -38,6 +40,8 @@ router.post('/login', async (req, res) => {
     if (!user || !(await bcrypt.compare(password, user.password_hash)))
       return res.status(401).json({ error: 'Invalid credentials' });
     const token = signToken(user);
+    // FUTURE FIX - at the moment we're using HTTP instead of HTTPS so the JWT is plain text
+    // In production we will look to use HTTPS
     res.cookie('token', token, { httpOnly: true, secure: false, sameSite: 'strict' });
     res.json({ user: { id: user.user_id, email: user.email, role: user.role} });
   } catch (err) {
