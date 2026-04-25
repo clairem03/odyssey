@@ -525,10 +525,10 @@ textarea {
     align-items: flex-start;
     gap: 10px;
   }
-  .org-trip-row .btn{
-    justify-content: right;
+  
+  }.org-trip-row .btn {
+    margin-left: auto;
   }
-}
 
 /* ============================================================
    HOME
