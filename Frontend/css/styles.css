@@ -521,13 +521,12 @@ textarea {
   }
 
   .org-trip-row {
-    display: flex;
-    align-items: center; 
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
   }
   
-  }.org-trip-row .btn {
-    margin-left: auto;
-  }
+  
 
 /* ============================================================
    HOME

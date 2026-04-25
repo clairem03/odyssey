@@ -25,8 +25,11 @@ async function loadOrgPrograms(){
                     <p>${formatDateRange(program.start_date, program.end_date)} · ${program.max_participants} capacity · ${r_count} registered</p>
                 </div>
 
-                <a class="btn">View Roster</a>
-                <a href="trip_detail.html?id=${program.program_id}" class="btn">Edit</a>
+                <div>
+                    <a class="btn">View Roster</a>
+                    <a href="trip_detail.html?id=${program.program_id}" class="btn">Edit</a>
+                </div>
+                
             `
             org_program_container.appendChild(card);
         });
