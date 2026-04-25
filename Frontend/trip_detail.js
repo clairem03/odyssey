@@ -2,7 +2,7 @@
 // Loads a program's full details into an editable form, displays roster,
 // and allows saving updates or cancelling the trip
 
-const API_BASE = "http://sddec26-08.ece.iastate.edu:3000";
+//const API_BASE = "http://sddec26-08.ece.iastate.edu:3000";
 
 const params = new URLSearchParams(window.location.search);
 const programId = params.get("id");
@@ -24,8 +24,8 @@ document.addEventListener("DOMContentLoaded", () => {
 async function loadTripDetails() {
     try {
         const [progRes, regRes] = await Promise.all([
-            fetch(`${API_BASE}/programs/${programId}`),
-            fetch(`${API_BASE}/registrations/full?program_id=${programId}`)
+            fetch(`/programs/${programId}`),
+            fetch(`/registrations/full?program_id=${programId}`)
         ]);
 
         const program = await progRes.json();
