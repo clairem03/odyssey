@@ -6,8 +6,8 @@ const authMiddleware = require("../middleware/auth");
 router.get("/me", authMiddleware, (req, res) => {
   res.json({ user: req.user });
 });
-router.get("/", userController.getAllUsers);
-router.get("/:id", userController.getUserById);
+router.get("/", authMiddleware, userController.getAllUsers);
+router.get("/:id", authMiddleware, userController.getUserById);
 router.post("/", userController.createUser);
 router.put("/:id", authMiddleware, userController.updateUser);
 router.delete("/:id", authMiddleware, userController.deleteUser);
