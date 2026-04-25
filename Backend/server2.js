@@ -21,6 +21,7 @@ app.use("/users", require("./routes/auth"));
 app.use("/users", require("./routes/users"));
 app.use("/programs", require("./routes/programs"));
 app.use("/registrations", require("./routes/registrations"));
+app.use("/", require("./routes/sensitiveInfo"));
 
 // Test routes
 app.get("/test", (req, res) => res.send("API working"));
