@@ -187,7 +187,7 @@ async function saveChanges() {
     }
 
     try {
-        const res = await fetch(`${API_BASE}/programs/${programId}`, {
+        const res = await fetch(`/programs/${programId}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
@@ -219,7 +219,7 @@ async function cancelTrip() {
     if (!confirmed) return;
 
     try {
-        const res = await fetch(`${API_BASE}/programs/${programId}`, {
+        const res = await fetch(`/programs/${programId}`, {
             method: "DELETE"
         });
         if (res.ok) {
