@@ -9,6 +9,7 @@ async function loadOrgPrograms(){
         const reg_response = await fetch("/registrations/");
         const registrations = await reg_response.json();
         console.log(programs);
+        console.log(registrations);
 
         org_program_container = document.getElementById("org-trips");
         programs.forEach(program=>{
@@ -25,7 +26,9 @@ async function loadOrgPrograms(){
                 </div>
                 <a href="trip_detail.html?id=${program.program_id}" class="btn">Open</a>
             `
+            org_program_container.appendChild(card);
         });
+
      }catch (error) {
         console.error("Error loading programs:", error);
     }
