@@ -99,7 +99,7 @@ register_btn.addEventListener("click", async function () {
     register_btn.textContent = "Registering...";
 
     try {
-        const response = await fetch("http://sddec26-08.ece.iastate.edu:8082/users/register", {
+        const response = await fetch("/users/register", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -165,7 +165,7 @@ login_btn.addEventListener("click", async function () {
     login_btn.textContent = "Logging in...";
 
     try {
-        const response = await fetch("http://sddec26-08.ece.iastate.edu:8082/users/login", {
+        const response = await fetch("/users/login", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
