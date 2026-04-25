@@ -64,6 +64,8 @@ router.post('/login', async (req, res) => {
     }
 
     const token = signToken(user);
+    // FUTURE FIX - at the moment we're using HTTP instead of HTTPS so the JWT is plain text
+    // In production we will look to use HTTPS
     res.cookie('token', token, { httpOnly: true, secure: false, sameSite: 'strict' });
     res.json({ user: { id: user.user_id, email: user.email, role: user.role } });
   } catch (err) {

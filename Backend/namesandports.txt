@@ -1,0 +1,7 @@
+          ListeningPort  EndPointPort 
+Isaiah  |     8080     |      3002    |
+Annie   |     8081     |      3003    |
+Claire  |     8082     |      3004    |
+Jongwoo |     8083     |      3005    |
+Aubrey  |     8084     |      3006    |
+Maddie  |     8085     |      3007    |
