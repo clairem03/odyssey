@@ -45,7 +45,26 @@
 ## Organizations (`/organizations`)
 | Method | Path | Who | Description |
 |--------|------|-----|-------------|
-| POST | /organizations | Admin | Create an organization |
+| POST | /organizations | Admin | Create an organization (user_id resolved from contact_email) |
 | GET | /organizations/:id | Admin or Organization | Get organization by ID |
 | PUT | /organizations/:id | Admin or Organization | Update an organization |
 | DELETE | /organizations/:id | Admin or Organization | Delete an organization |
+
+### Organization fields (POST / PUT body)
+| Field | Description |
+|-------|-------------|
+| contact_email | Email used to look up and link the user_id |
+| name | Organization name (required) |
+| description | Organization description |
+| organization_type | Type of organization |
+| founded_date | Date organization was founded |
+| email | Organization contact email |
+| phone | Contact phone number |
+| website | Organization website URL |
+| address | Street address |
+| city | City |
+| state | State |
+| zip_code | Zip code |
+| country | Country |
+| is_verified | Boolean — verified status |
+| is_active | Boolean — active status |
