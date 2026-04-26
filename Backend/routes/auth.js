@@ -7,8 +7,8 @@ const router = express.Router();
 // const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 const signToken = (user) =>
-  jwt.sign({ id: user.user_id, email: user.email }, process.env.JWT_SECRET, {
-    expiresIn: '7d',
+  jwt.sign({ id: user.user_id, email: user.email, role: user.role }, process.env.JWT_SECRET, {
+    expiresIn: '1d',
   });
 
 // Register

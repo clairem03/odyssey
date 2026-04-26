@@ -1,43 +1,51 @@
 # API Endpoints
 
 ## Auth (`/users`)
-| Method | Path | Auth Required | Description |
-|--------|------|---------------|-------------|
-| POST | /users/register | No | Register a new user |
-| POST | /users/login | No | Login, sets JWT cookie |
-| POST | /users/logout | No | Clears JWT cookie |
+| Method | Path | Who | Description |
+|--------|------|-----|-------------|
+| POST | /users/register | Anyone | Register a new user |
+| POST | /users/login | Anyone | Login, sets JWT cookie |
+| POST | /users/logout | Anyone | Clears JWT cookie |
 
 ## Users (`/users`)
-| Method | Path | Auth Required | Description |
-|--------|------|---------------|-------------|
-| GET | /users/me | Yes | Get logged-in user info from JWT |
-| GET | /users | No | Get all users (optionally filter by role) |
-| GET | /users/:id | No | Get user by ID |
-| POST | /users | No | Create a user |
-| PUT | /users/:id | Yes | Update a user (owner only) |
-| DELETE | /users/:id | Yes | Delete a user (owner only) |
+| Method | Path | Who | Description |
+|--------|------|-----|-------------|
+| GET | /users/me | Authenticated | Get logged-in user info from JWT |
+| GET | /users | Authenticated | Get all users (optionally filter by role) |
+| GET | /users/:id | Authenticated | Get user by ID |
+| POST | /users | Anyone | Create a user |
+| PUT | /users/:id | Owner | Update a user |
+| DELETE | /users/:id | Owner | Delete a user |
 
 ## Sensitive Info (`/users`)
-| Method | Path | Auth Required | Description |
-|--------|------|---------------|-------------|
-| GET | /users/:id/sensitive | Yes | Get sensitive info for a user (owner or admin) |
-| PUT | /users/:id/sensitive | Yes | Create or update sensitive info for a user (owner or admin) |
+| Method | Path | Who | Description |
+|--------|------|-----|-------------|
+| GET | /users/:id/sensitive | Owner or Admin | Get sensitive info for a user |
+| PUT | /users/:id/sensitive | Owner or Admin | Create or update sensitive info for a user |
 
 ## Programs (`/programs`)
-| Method | Path | Auth Required | Description |
-|--------|------|---------------|-------------|
-| GET | /programs | No | Get all programs |
-| GET | /programs/:id | No | Get program by ID |
-| POST | /programs | Yes | Create a program |
-| PUT | /programs/:id | Yes | Update a program |
-| DELETE | /programs/:id | Yes | Delete a program |
+| Method | Path | Who | Description |
+|--------|------|-----|-------------|
+| GET | /programs | Anyone | Get all programs |
+| GET | /programs/:id | Anyone | Get program by ID |
+| POST | /programs | Admin | Create a program |
+| PUT | /programs/:id | Admin | Update a program |
+| DELETE | /programs/:id | Admin | Delete a program |
 
 ## Registrations (`/registrations`)
-| Method | Path | Auth Required | Description |
-|--------|------|---------------|-------------|
-| GET | /registrations | No | Get all registrations (filter by user_id or program_id) |
-| GET | /registrations/full | No | Get registrations joined with user and program data |
-| GET | /registrations/:id | No | Get registration by ID |
-| POST | /registrations | No | Create a registration |
-| PUT | /registrations/:id | No | Update a registration |
-| DELETE | /registrations/:id | No | Delete a registration |
+| Method | Path | Who | Description |
+|--------|------|-----|-------------|
+| GET | /registrations | Anyone | Get all registrations (filter by user_id or program_id) |
+| GET | /registrations/full | Anyone | Get registrations joined with user and program data |
+| GET | /registrations/:id | Anyone | Get registration by ID |
+| POST | /registrations | Authenticated | Create a registration |
+| PUT | /registrations/:id | Authenticated | Update a registration |
+| DELETE | /registrations/:id | Authenticated | Delete a registration |
+
+## Organizations (`/organizations`)
+| Method | Path | Who | Description |
+|--------|------|-----|-------------|
+| POST | /organizations | Admin | Create an organization |
+| GET | /organizations/:id | Admin or Organization | Get organization by ID |
+| PUT | /organizations/:id | Admin or Organization | Update an organization |
+| DELETE | /organizations/:id | Admin or Organization | Delete an organization |

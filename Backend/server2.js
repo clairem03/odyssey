@@ -25,6 +25,7 @@ app.use("/users", require("./routes/auth"));
 app.use("/users", require("./routes/users"));
 app.use("/programs", require("./routes/programs"));
 app.use("/registrations", require("./routes/registrations"));
+app.use("/organizations", require("./routes/organizations"));
 app.use("/", require("./routes/sensitiveInfo"));
 
 // Test routes
