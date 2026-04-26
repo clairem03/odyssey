@@ -1,15 +1,15 @@
 const pool = require("../db");
 
 exports.createOrganization = async (req, res) => { // Adjust this to put / reput all the current info of the org table
-  const {contact_email, name, description, organization_type, email, phone, website, address, city, state, zip_code, country} = req.body;
+  const {contact_email, name, description, organization_type, founded_date, email, phone, website, address, city, state, zip_code, country, is_verified, is_active} = req.body;
   if (!name?.trim()) {
     return res.status(400).json({ message: "Organization name is required" });
   }
   try {
     const result = await pool.query( // USER_ID come from an email input on frontend and it will be used to select the user_id from users table
-      `INSERT INTO organizations (user_id, name, description, organization_type, email, phone, website, address, city, state, zip_code, country)
-     VALUES ((SELECT user_id FROM users WHERE email = $1), $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING *`,
-      [contact_email, name, description, organization_type, email, phone, website, address, city, state, zip_code, country]
+      `INSERT INTO organizations (user_id, name, description, organization_type, founded_date, email, phone, website, address, city, state, zip_code, country, is_verified, is_active)
+     VALUES ((SELECT user_id FROM users WHERE email = $1), $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15) RETURNING *`,
+      [contact_email, name, description, organization_type, founded_date, email, phone, website, address, city, state, zip_code, country, is_verified, is_active]
     );
     res.status(201).json(result.rows[0]);
   } catch (err) {
