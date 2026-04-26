@@ -5,8 +5,8 @@ const pool = require('../db');
 const router = express.Router();
 
 const signToken = (user) =>
-  jwt.sign({ id: user.user_id, email: user.email }, process.env.JWT_SECRET, {
-    expiresIn: '7d',
+  jwt.sign({ id: user.user_id, email: user.email, role: user.role }, process.env.JWT_SECRET, {
+    expiresIn: '1d',
   });
 
 // Register
