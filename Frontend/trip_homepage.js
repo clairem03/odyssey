@@ -29,9 +29,9 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 async function loadTripHomePage(){
-    const response = await fetch("http://sddec26-08.ece.iastate.edu:8082/programs/"+String(programId));
+    const response = await fetch("/programs/"+String(programId));
     const trip = await response.json();
-    const res = await fetch("http://sddec26-08.ece.iastate.edu:8082/registrations");
+    const res = await fetch("/registrations");
     const registrations = await res.json();
 
     let user_reg_id;
@@ -170,7 +170,7 @@ async function loadTripHomePage(){
     `
     leave_trip_btn.addEventListener("click", async function(e){
     try {
-            const response = await fetch("http://sddec26-08.ece.iastate.edu:8082/registrations/"+String(user_reg_id), {
+            const response = await fetch("/registrations/"+String(user_reg_id), {
             method: "DELETE",
             });
             const data = await response.json();

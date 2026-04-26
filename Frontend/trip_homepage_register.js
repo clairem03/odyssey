@@ -30,9 +30,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
 async function loadtriphomeWreg(){
     try{
-        const response = await fetch("http://sddec26-08.ece.iastate.edu:8082/programs/"+String(programId));
+        const response = await fetch("/programs/"+String(programId));
         const trip = await response.json();
-        const reg_response = await fetch("http://sddec26-08.ece.iastate.edu:8082/registrations");
+        const reg_response = await fetch("/registrations");
         const registrations = await reg_response.json();
         console.log(trip);
 
@@ -105,7 +105,7 @@ async function loadtriphomeWreg(){
 
 trip_reg_btn.addEventListener("click", async function(e){
   try {
-        const response = await fetch("http://sddec26-08.ece.iastate.edu:8082/registrations", {
+        const response = await fetch("/registrations", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"

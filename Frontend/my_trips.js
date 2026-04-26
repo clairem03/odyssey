@@ -25,7 +25,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 async function loadMyRegistrations(){
     try{ 
-        const response = await fetch("http://sddec26-08.ece.iastate.edu:8082/registrations/full");
+        const response = await fetch("/registrations/full");
         const registrations = await response.json();
        
        
@@ -45,7 +45,7 @@ async function loadMyRegistrations(){
                 
             if ((Number(userId) === Number(r_user))&&(registration.status==="active")) {
                 const pid = registration.program_id;
-                let p_response = await fetch("http://sddec26-08.ece.iastate.edu:8082/programs/"+String(pid));
+                let p_response = await fetch("/programs/"+String(pid));
                 let prog = await p_response.json();
 
                 const card = document.createElement('article');
