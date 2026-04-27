@@ -63,6 +63,11 @@ exports.createUser = async (req, res) => {
 
 exports.updateUser = async (req, res) => {
   const { id } = req.params;
+
+  if(String(req.user.id) !== String(id)) {
+    return res.status(403).json({ message: "Forbidden"});
+  }
+
   const { first_name, last_name, email, role } = req.body;
   try {
     const result = await pool.query(
@@ -78,6 +83,11 @@ exports.updateUser = async (req, res) => {
 
 exports.deleteUser = async (req, res) => {
   const { id } = req.params;
+
+  if(String(req.user.id) !== String(id)) {
+    return res.status(403).json({ message: "Forbidden"});
+  }
+
   try {
     await pool.query("DELETE FROM users WHERE user_id = $1", [id]);
     res.json({ message: "User deleted" });

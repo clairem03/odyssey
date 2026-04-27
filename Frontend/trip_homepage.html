@@ -5,18 +5,16 @@
   <title>Recreation Program — Trip Homepage</title>
   <link rel="stylesheet" href="css/styles.css" />
 
-  <!--Annie add-->
-  <script src="trip_homepage.js"></script>
-  <!--..........................................-->
-  <!--HTML for trip homepage after user is registered-->
-  <!--TODO-->
+  
+  
+  
 </head>
 <body>
 
 <header class="app-header">
-  <div class="brand" style="display:flex;align-items:center;gap:8px;"><img src="odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;"><span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span></div>
+  <div class="brand" style="display:flex;align-items:center;gap:8px;"><img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;"><span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span></div>
   <nav class="top-nav">
-    <a href="home_traveler.html">Home</a>
+    <a id="home-link" href="#">Home</a>
     <a href="browse_trips.html">Browse Trips</a>
     <a href="my_trips.html" class="active">My Trips</a>
     <a href="profile.html">Profile</a>
@@ -25,19 +23,12 @@
 </header>
 
 <main>
-  <div class="trip-hero">Hero Image</div>
+  <div class="trip-hero" id="trip-reg-image">Hero Image</div>
   <div class="trip-content" id="about-trip">
 
-    <div class="trip-left">
-        <div class="trip-tags">
-          <span class="pill pill-open">Upcoming</span>
-          <span class="pill pill-gray">15 days until trip</span>
-        </div>
-
-        <h1 class="trip-h1">Cascade Peak Hike</h1>
-        <p class="trip-organizer">Organized by Rec Dept · Led by T. Wilson</p>
-
-        <div class="trip-stats">
+    <div class="trip-left" id="trip-home-left">
+        
+        <!--<div class="trip-stats">
           <div class="stat-box">
             <div class="stat-label">Date</div>
             <div class="stat-value">Mar 15-17</div>
@@ -76,11 +67,11 @@
         <h2 class="trip-h2">Packing List</h2>
         <div class="about-box">
           Tent, sleeping bag, hiking boots, rain gear, water filter, headlamp…
-        </div>
+        </div>-->
     </div>
     
-    <div class="trip-right">
-      <h2 class="form-title">Your Registration</h2>
+    <div class="trip-right" >
+      <!--<h2 class="form-title">Your Registration</h2>
 
       <div class="stat-box">
         <div class="stat-label">Status</div>
@@ -96,13 +87,14 @@
         <div class="stat-label">Role</div>
         <div class="stat-value">Participant</div>
       </div>
-
+      -->
+      <div  id="trip-home-right"></div> 
       <button class="btn full-width" style="margin-top:14px;">View Waiver</button>
-      <button class="btn-danger full-width" style="margin-top:8px;">Leave Trip</button>
+      <button class="btn-danger full-width" style="margin-top:8px;" id="leave-trip-btn">Leave Trip</button>
     </div>
 
   </div>
 </main>
-
+<script src="trip_homepage.js"></script>
 </body>
 </html>

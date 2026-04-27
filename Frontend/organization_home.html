@@ -4,13 +4,17 @@
   <meta charset="UTF-8">
   <title>Recreation Program — Create Trip</title>
   <link rel="stylesheet" href="css/styles.css">
+
+  <script src="./js/auth.js"> </script>
+  <script> checkAuth(); </script>
+  <script src="./organization_home.js"></script>
 </head>
 <body>
 
 <header class="app-header">
-  <div class="brand" style="display:flex;align-items:center;gap:8px;"><img src="odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;"><span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span></div>
+  <div class="brand" style="display:flex;align-items:center;gap:8px;"><img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;"><span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span></div>
   <nav class="top-nav">
-    <a href="organization_home.html" class="active">Organization Homepage</a>
+    <a href="organization_home.html" class="active">Home</a>
     <a href="browse_trips.html">Browse Trips</a>
     <a href="my_trips.html">My Trips</a>
     <a href="profile.html">Profile</a>
@@ -44,14 +48,16 @@
     <div class="action-row">
       <a href="create_trip.html" class="btn btn-primary">Create New Trip</a>
       <a href="#" class="btn">View Reports</a>
-      <a href="#" class="btn">Manage Leaders</a>
+      <a href="manage_leaders.html" class="btn">Manage Leaders</a>
     </div>
   </section>
 
   <section class="about-box">
     <h2>Organization Trips</h2>
+    <div id="org-trips">
 
-    <div class="org-trip-row">
+    </div>
+    <!--<div class="org-trip-row">
       <div>
         <strong>Cascade Peak Hike</strong>
         <p>May 16–18 · 14 capacity · 8 registered</p>
@@ -73,7 +79,7 @@
         <p>June 7–9 · 18 capacity · 5 registered</p>
       </div>
       <a href="trip_detail.html" class="btn">Open</a>
-    </div>
+    </div>-->
   </section>
 </main>
 

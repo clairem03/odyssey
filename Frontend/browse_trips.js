@@ -9,11 +9,24 @@ document.addEventListener("DOMContentLoaded", () => {
     loadPrograms();
 });
 
+document.addEventListener("DOMContentLoaded", () => {
+  const role = localStorage.getItem("role");
+  const homeLink = document.getElementById("home-link");
+
+  if (!homeLink) return;
+
+  if (role === "admin") {
+    homeLink.href = "organization_home.html";
+  } else {
+    homeLink.href = "home_traveler.html";
+  }
+});
+
 async function loadPrograms(){
     try{
-        const response = await fetch("http://sddec26-08.ece.iastate.edu:3000/programs");
+        const response = await fetch("/programs/");
         const programs = await response.json();
-        const reg_response = await fetch("http://sddec26-08.ece.iastate.edu:3000/registrations");
+        const reg_response = await fetch("/registrations/");
         const registrations = await reg_response.json();
         console.log(programs);
         console.log(registrations);
@@ -42,7 +55,7 @@ async function loadPrograms(){
                 }
             });
            
-           
+            if (!userReg){
                 const card = document.createElement('article');
                 card.classList.add("trip-card");
 
@@ -67,12 +80,12 @@ async function loadPrograms(){
                 const fill_width = (r_count/program.max_participants)*100;
 
                 card.innerHTML = `
-                    <div class="trip-image">Image</div>
+                    <div class="trip-image"> <img src="${program.image_url}" alt="${program.program_name}"></div>
                     <div class="trip-body">
                         <span class="pill ${class_pill}">${status}</span>
 
                         <h2 class="trip-title">${program.program_name}</h2>
-                        <p class="trip-meta">${diffDays+1} ${program.description}</p>
+                        <p class="trip-meta">${diffDays+1} day - ${program.category}</p>
 
                         <p class="trip-spots">Spots: ${r_count} / ${program.max_participants}</p>
 
@@ -81,25 +94,27 @@ async function loadPrograms(){
                         </div>
 
                         <div class="trip-footer">
-                            <span class="trip-price">$30 / person</span>
+                            <span class="trip-price">$${program.cost} / person</span>
                             <button class="btn btn-primary" >Register</button>
                         </div>
                     </div>
                 `
+           
+                const button = card.querySelector("button");
 
-            const button = card.querySelector("button");
-
-            button.addEventListener("click", () => {
-                window.location.href = `trip_homepage_register.html?id=${pid}`;
-            });
-            //^^code to bring user to the trip's homepage to register 
-
-            if (!userReg){
+                button.addEventListener("click", () => {
+                    window.location.href = `trip_homepage_register.html?id=${pid}`;
+                });
+           
                 available_trips++;
                 trip_grid.appendChild(card);
             }
             //^^does not added card to trip grid if user is already register for trip
-            
+
+           
+
+            //^^code to bring user to the trip's homepage to register 
+
 
 
 
@@ -113,4 +128,5 @@ async function loadPrograms(){
     } catch (error) {
         console.error("Error loading programs:", error);
     }
-}
+};
+
