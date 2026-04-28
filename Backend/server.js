@@ -7,6 +7,7 @@ const app = express();
 const cookieParser = require('cookie-parser');
 const authRoutes = require('./routes/auth');
 const authMiddleWare = require('./middleware/auth');
+const sensitiveInfoRoutes = require('./routes/sensitiveInfo');
 
 
 
@@ -23,6 +24,7 @@ app.use('/users', authRoutes);
 /*Annie added: I added this so that server would serve frontend files  */
 const path = require("path");
 app.use(express.static(path.join(__dirname, "../Frontend")));
+app.use("/",sensitiveInfoRoutes);
 //-----------------------------------------------------------------------
 
 // PostgreSQL connection
@@ -177,14 +179,30 @@ app.post("/users", async (req, res) => {
 app.put("/users/:id", async (req, res) => {
   const { id } = req.params;
   const { first_name, last_name, email, role } = req.body;
+
+  if (!first_name?.trim() || !last_name?.trim() || !email?.trim()) {
+
+    return res.status(400).json({
+
+      message: "First name, last name, and email are required"
+
+    });
+
+  }
   try {
     const result = await pool.query(
-      "UPDATE users SET first_name=$1, last_name=$2, email=$3, role=$4 WHERE user_id=$5 RETURNING *",
-      [first_name, last_name, email, role, id]
+      "UPDATE users SET first_name=$1, last_name=$2, email=$3 WHERE user_id=$4 RETURNING user_id, first_name, last_name, email, role, student_id_number",
+      [first_name, last_name, email, id]
     );
+    if (!result.rows[0]) {
+      return res.status(404).json({ message: "User not found" });
+    }
     res.json(result.rows[0]);
   } catch (err) {
     console.error(err);
+    if (err.code === "23505") {
+      return res.status(409).json({ message: "Email already exists" });
+    }
     res.status(500).send("Failed to update user");
   }
 });
