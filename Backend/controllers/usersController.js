@@ -63,20 +63,34 @@ exports.createUser = async (req, res) => {
 
 exports.updateUser = async (req, res) => {
   const { id } = req.params;
-
+  //only the owner can update their profile, admins can update any profile
+  //Admin user-manegement can be added separately if needed, but for now we will keep it simple and only allow users to update their own profile
   if(String(req.user.id) !== String(id)) {
     return res.status(403).json({ message: "Forbidden"});
   }
 
   const { first_name, last_name, email, role } = req.body;
+
+  if (!first_name?.trim() || !last_name?.trim() || !email?.trim()) {
+    return res.status(400).json({
+      message: "First name, last name and email are required"
+    });
+  }
+  
   try {
     const result = await pool.query(
       "UPDATE users SET first_name=$1, last_name=$2, email=$3, role=$4 WHERE user_id=$5 RETURNING *",
       [first_name, last_name, email, role, id]
     );
+    if (!result.rows[0]) {
+      return res.status(404).json({ message: "User not found" });
+    }
     res.json(result.rows[0]);
   } catch (err) {
     console.error(err);
+    if (err.code === "23505") {
+      return res.status(409).json({ message: "Email already exists" });
+    }
     res.status(500).send("Failed to update user");
   }
 };
