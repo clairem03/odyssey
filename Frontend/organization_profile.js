@@ -12,11 +12,11 @@ let currentRole = null;
 
 document.addEventListener("DOMContentLoaded", () => {
     // If a non-admin somehow lands here, send them to the regular profile page
-    const role = localStorage.getItem("role");
-    if (role !== "admin") {
-        window.location.href = "profile.html";
-        return;
-    }
+    // const role = localStorage.getItem("role");
+    // if (role !== "admin") {
+    //     window.location.href = "profile.html";
+    //     return;
+    // }
 
     if (!userId) {
         showStatus("Not logged in. Please log in again.", true);
