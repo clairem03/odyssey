@@ -84,7 +84,7 @@ async function loadProfile(){
             <input type="text" value="U0012345" />
         </div>
 
-        <button class="btn" id="id-info-btn">Save</button>
+        
     `
     let id_info_btn = document.getElementById("id-info-btn");
     id_info_btn.addEventListener("click", async function(e){
