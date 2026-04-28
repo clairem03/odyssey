@@ -52,7 +52,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 async function loadProfile(){
-    clearBanner();
+   
     const response  = await fetch("/users/"+String(userId));
     const profile = await response.json();
     
