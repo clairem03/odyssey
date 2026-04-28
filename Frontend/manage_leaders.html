@@ -1,243 +1,306 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>Recreation Program — Manage Trip Leaders</title>
-  <link rel="stylesheet" href="css/styles.css">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Recreation Program — Manage Trip Leaders</title>
+    <link rel="stylesheet" href="css/styles.css" />
 
-  <style>
-    /* ==============================================
+    <style>
+      /* ==============================================
        Page-specific styles for Manage Trip Leaders
        (kept here so styles.css stays untouched)
        ============================================== */
 
-    .leader-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 0;
-      border-top: 1px solid #e3e3e3;
-      gap: 16px;
-    }
-    .leader-row:first-of-type { border-top: none; }
-    .leader-info { flex: 1; min-width: 0; }
-    .leader-name { font-weight: 700; font-size: 14px; color: #222; }
-    .leader-email { color: #666; font-size: 13px; margin: 2px 0 6px 0; }
-    .leader-trips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-    .leader-actions {
-      display: flex;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .invite-form {
-      display: grid;
-      grid-template-columns: 1fr 1fr 2fr auto;
-      gap: 10px;
-      align-items: end;
-    }
-    .invite-form > div { display: flex; flex-direction: column; }
-    .invite-form label { margin-top: 0; margin-bottom: 4px; }
-    .invite-form button {
-      height: 36px;
-      padding: 0 18px;
-      white-space: nowrap;
-    }
-
-    .search-bar {
-      width: 100%;
-      padding: 9px;
-      margin-bottom: 14px;
-      border: 1px solid #cfcfcf;
-      border-radius: 4px;
-      font-size: 13px;
-    }
-
-    .pending-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 0;
-      border-top: 1px solid #e3e3e3;
-      gap: 12px;
-    }
-    .pending-row:first-of-type { border-top: none; }
-
-    .empty-state {
-      color: #888;
-      font-size: 13px;
-      padding: 12px 0;
-      font-style: italic;
-    }
-
-    /* Assign-to-trip modal */
-    .modal-overlay {
-      position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(0, 0, 0, 0.5);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-    }
-    .modal-overlay.active { display: flex; }
-    .modal-box {
-      background: white;
-      padding: 24px;
-      border-radius: 6px;
-      max-width: 540px;
-      width: 90%;
-      max-height: 85vh;
-      overflow-y: auto;
-    }
-    .modal-box h2 { margin: 0 0 6px 0; font-size: 20px; }
-    .modal-box .modal-sub {
-      color: #666;
-      font-size: 13px;
-      margin: 0 0 14px 0;
-    }
-    .modal-trip-option {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px;
-      border: 1px solid #ddd;
-      border-radius: 4px;
-      margin-bottom: 8px;
-      cursor: pointer;
-      transition: background 0.1s;
-    }
-    .modal-trip-option:hover { background: #f7f7f7; }
-    .modal-trip-option.assigned {
-      background: #eaf5ea;
-      border-color: #2e7d32;
-    }
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      margin-top: 16px;
-    }
-
-    @media (max-width: 900px) {
-      .invite-form { grid-template-columns: 1fr; }
       .leader-row {
-        flex-direction: column;
-        align-items: flex-start;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 0;
+        border-top: 1px solid #e3e3e3;
+        gap: 16px;
       }
-      .leader-actions { width: 100%; }
-    }
-  </style>
-</head>
-<body>
+      .leader-row:first-of-type {
+        border-top: none;
+      }
+      .leader-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .leader-name {
+        font-weight: 700;
+        font-size: 14px;
+        color: #222;
+      }
+      .leader-email {
+        color: #666;
+        font-size: 13px;
+        margin: 2px 0 6px 0;
+      }
+      .leader-trips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+      }
+      .leader-actions {
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
+      }
 
-<header class="app-header">
-  <div class="brand" style="display:flex;align-items:center;gap:8px;">
-    <img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;">
-    <span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span>
-  </div>
-  <nav class="top-nav">
-    <a href="organization_home.html" class="active">Home</a>
-    <a href="browse_trips.html">Browse Trips</a>
-    <a href="my_trips.html">My Trips</a>
-    <a href="profile.html">Profile</a>
-  </nav>
-  <div class="avatar">JS</div>
-</header>
+      .invite-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr 2fr auto;
+        gap: 10px;
+        align-items: end;
+      }
+      .invite-form > div {
+        display: flex;
+        flex-direction: column;
+      }
+      .invite-form label {
+        margin-top: 0;
+        margin-bottom: 4px;
+      }
+      .invite-form button {
+        height: 36px;
+        padding: 0 18px;
+        white-space: nowrap;
+      }
 
-<main class="page">
+      .search-bar {
+        width: 100%;
+        padding: 9px;
+        margin-bottom: 14px;
+        border: 1px solid #cfcfcf;
+        border-radius: 4px;
+        font-size: 13px;
+      }
 
-  <div style="margin-bottom:8px;">
-    <a href="organization_home.html" style="font-size:13px;color:#666;">← Back to Organization Home</a>
-  </div>
+      .pending-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-top: 1px solid #e3e3e3;
+        gap: 12px;
+      }
+      .pending-row:first-of-type {
+        border-top: none;
+      }
 
-  <h1 class="page-title">Manage Trip Leaders</h1>
-  <p class="page-subtitle">Invite leaders, manage your roster, and assign them to trips</p>
+      .empty-state {
+        color: #888;
+        font-size: 13px;
+        padding: 12px 0;
+        font-style: italic;
+      }
 
-  <!-- Summary stats -->
-  <section class="org-summary-grid" style="margin-top:18px;">
-    <div class="stat-box">
-      <strong>Active Leaders</strong>
-      <p id="stat-active-leaders">0 in your roster</p>
-    </div>
-    <div class="stat-box">
-      <strong>Pending Invitations</strong>
-      <p id="stat-pending">0 awaiting response</p>
-    </div>
-    <div class="stat-box">
-      <strong>Active Assignments</strong>
-      <p id="stat-assignments">0 leader–trip pairings</p>
-    </div>
-  </section>
+      /* Assign-to-trip modal */
+      .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+      }
+      .modal-overlay.active {
+        display: flex;
+      }
+      .modal-box {
+        background: white;
+        padding: 24px;
+        border-radius: 6px;
+        max-width: 540px;
+        width: 90%;
+        max-height: 85vh;
+        overflow-y: auto;
+      }
+      .modal-box h2 {
+        margin: 0 0 6px 0;
+        font-size: 20px;
+      }
+      .modal-box .modal-sub {
+        color: #666;
+        font-size: 13px;
+        margin: 0 0 14px 0;
+      }
+      .modal-trip-option {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        margin-bottom: 8px;
+        cursor: pointer;
+        transition: background 0.1s;
+      }
+      .modal-trip-option:hover {
+        background: #f7f7f7;
+      }
+      .modal-trip-option.assigned {
+        background: #eaf5ea;
+        border-color: #2e7d32;
+      }
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 16px;
+      }
 
-  <!-- Invite by Email -->
-  <section class="about-box" style="margin-top:24px;">
-    <h2 style="margin-top:0;">Invite a New Trip Leader</h2>
-    <p style="color:#666;font-size:13px;margin-top:0;">
-      Enter an email and (optionally) a name. They'll receive an invitation to join your organization as a trip leader.
-    </p>
-    <div class="invite-form">
-      <div>
-        <label for="invite-first">First Name (optional)</label>
-        <input type="text" id="invite-first" placeholder="Jane">
+      @media (max-width: 900px) {
+        .invite-form {
+          grid-template-columns: 1fr;
+        }
+        .leader-row {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .leader-actions {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand" style="display: flex; align-items: center; gap: 8px">
+        <img
+          src="./images/odyssey-logo.png"
+          alt="Odyssey Logo"
+          style="height: 36px; width: auto"
+        />
+        <span
+          style="
+            font-size: 18px;
+            font-weight: 700;
+            color: #2e7d32;
+            letter-spacing: 2px;
+          "
+          >ODYSSEY</span
+        >
       </div>
-      <div>
-        <label for="invite-last">Last Name (optional)</label>
-        <input type="text" id="invite-last" placeholder="Doe">
+      <nav class="top-nav">
+        <a href="organization_home.html" class="active">Home</a>
+        <a href="create_trip.html">Create Trip</a>
+        <a href="manage_leaders.html" class="active">Manage Leaders</a>
+        <a href="profile.html">Profile</a>
+      </nav>
+      <div class="avatar">JS</div>
+    </header>
+
+    <main class="page">
+      <div style="margin-bottom: 8px">
+        <a href="organization_home.html" style="font-size: 13px; color: #666"
+          >← Back to Organization Home</a
+        >
       </div>
-      <div>
-        <label for="invite-email">Email</label>
-        <input type="email" id="invite-email" placeholder="jdoe@iastate.edu">
+
+      <h1 class="page-title">Manage Trip Leaders</h1>
+      <p class="page-subtitle">
+        Invite leaders, manage your roster, and assign them to trips
+      </p>
+
+      <!-- Summary stats -->
+      <section class="org-summary-grid" style="margin-top: 18px">
+        <div class="stat-box">
+          <strong>Active Leaders</strong>
+          <p id="stat-active-leaders">0 in your roster</p>
+        </div>
+        <div class="stat-box">
+          <strong>Pending Invitations</strong>
+          <p id="stat-pending">0 awaiting response</p>
+        </div>
+        <div class="stat-box">
+          <strong>Active Assignments</strong>
+          <p id="stat-assignments">0 leader–trip pairings</p>
+        </div>
+      </section>
+
+      <!-- Invite by Email -->
+      <section class="about-box" style="margin-top: 24px">
+        <h2 style="margin-top: 0">Invite a New Trip Leader</h2>
+        <p style="color: #666; font-size: 13px; margin-top: 0">
+          Enter an email and (optionally) a name. They'll receive an invitation
+          to join your organization as a trip leader.
+        </p>
+        <div class="invite-form">
+          <div>
+            <label for="invite-first">First Name (optional)</label>
+            <input type="text" id="invite-first" placeholder="Jane" />
+          </div>
+          <div>
+            <label for="invite-last">Last Name (optional)</label>
+            <input type="text" id="invite-last" placeholder="Doe" />
+          </div>
+          <div>
+            <label for="invite-email">Email</label>
+            <input
+              type="email"
+              id="invite-email"
+              placeholder="jdoe@iastate.edu"
+            />
+          </div>
+          <button class="primary-btn" id="invite-btn" type="button">
+            Send Invitation
+          </button>
+        </div>
+        <p id="invite-status" style="margin-top: 10px; font-size: 13px"></p>
+      </section>
+
+      <!-- Trip Leader Bank -->
+      <section class="about-box" style="margin-top: 24px">
+        <h2 style="margin-top: 0">Trip Leader Bank</h2>
+        <p style="color: #666; font-size: 13px; margin-top: 0">
+          Your organization's pool of past and current trip leaders. Use the
+          search to find someone, then assign them to a trip.
+        </p>
+        <input
+          class="search-bar"
+          id="leader-search"
+          type="text"
+          placeholder="Search by name or email..."
+        />
+        <div id="leader-list">
+          <p class="empty-state">Loading leaders...</p>
+        </div>
+      </section>
+
+      <!-- Pending Invitations -->
+      <section class="about-box" style="margin-top: 24px">
+        <h2 style="margin-top: 0">Pending Invitations</h2>
+        <p style="color: #666; font-size: 13px; margin-top: 0">
+          Invitations that have been sent but not yet accepted.
+        </p>
+        <div id="pending-list">
+          <p class="empty-state">Loading invitations...</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Assign to Trip Modal -->
+    <div class="modal-overlay" id="assign-modal">
+      <div class="modal-box">
+        <h2 id="modal-title">Assign to Trip</h2>
+        <p class="modal-sub" id="modal-subtitle"></p>
+        <div id="modal-trip-list"></div>
+        <div class="modal-actions">
+          <button class="btn" id="modal-cancel" type="button">Done</button>
+        </div>
       </div>
-      <button class="primary-btn" id="invite-btn" type="button">Send Invitation</button>
     </div>
-    <p id="invite-status" style="margin-top:10px;font-size:13px;"></p>
-  </section>
 
-  <!-- Trip Leader Bank -->
-  <section class="about-box" style="margin-top:24px;">
-    <h2 style="margin-top:0;">Trip Leader Bank</h2>
-    <p style="color:#666;font-size:13px;margin-top:0;">
-      Your organization's pool of past and current trip leaders. Use the search to find someone, then assign them to a trip.
-    </p>
-    <input class="search-bar" id="leader-search" type="text" placeholder="Search by name or email...">
-    <div id="leader-list">
-      <p class="empty-state">Loading leaders...</p>
-    </div>
-  </section>
-
-  <!-- Pending Invitations -->
-  <section class="about-box" style="margin-top:24px;">
-    <h2 style="margin-top:0;">Pending Invitations</h2>
-    <p style="color:#666;font-size:13px;margin-top:0;">
-      Invitations that have been sent but not yet accepted.
-    </p>
-    <div id="pending-list">
-      <p class="empty-state">Loading invitations...</p>
-    </div>
-  </section>
-
-</main>
-
-<!-- Assign to Trip Modal -->
-<div class="modal-overlay" id="assign-modal">
-  <div class="modal-box">
-    <h2 id="modal-title">Assign to Trip</h2>
-    <p class="modal-sub" id="modal-subtitle"></p>
-    <div id="modal-trip-list"></div>
-    <div class="modal-actions">
-      <button class="btn" id="modal-cancel" type="button">Done</button>
-    </div>
-  </div>
-</div>
-
-<script src="./js/auth.js"></script>
-<script> checkAuth(); </script>
-<script src="./manage_leaders.js"></script>
-</body>
+    <script src="./js/auth.js"></script>
+    <script>
+      checkAuth();
+    </script>
+    <script src="./manage_leaders.js"></script>
+  </body>
 </html>

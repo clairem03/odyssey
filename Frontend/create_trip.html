@@ -1,85 +1,130 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>Recreation Program — Create Trip</title>
-  <link rel="stylesheet" href="css/styles.css">
-  
-  <script src="./js/auth.js"> </script>
-  <script> checkAuth(); </script>
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Recreation Program — Create Trip</title>
+    <link rel="stylesheet" href="css/styles.css" />
 
-<header class="app-header">
-  <div class="brand" style="display:flex;align-items:center;gap:8px;"><img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;"><span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span></div>
-  <nav class="top-nav">
-    <a href="organization_home.html" class="active">Home</a>
-    <a href="browse_trips.html">Browse Trips</a>
-    <a href="my_trips.html">My Trips</a>
-    <a href="profile.html">Profile</a>
-  </nav>
-  <div class="avatar">JS</div>
-</header>
-
-<main class="page">
-  <h1 class="page-title">Create a Trip</h1>
-  <p class="page-subtitle">Organization Leader · Admin Access</p>
-
-  <section class="create-trip-panel" id="create-trip-container">
-    <h2>Trip Information</h2>
-    
-    <label for="tripName">Trip Name</label>
-    <input type="text" id="tripName" placeholder="Cascade Peak Hike">
-
-    <label for="tripAbout">About Section</label>
-    <textarea id="tripAbout" rows="4" placeholder="Enter trip summary"></textarea>
-
-    <div class="two-col">
-      <div>
-        <label for="tripStartDate">Start Date</label>
-        <input type="text" id="tripStartDate" placeholder="Ex. Year-Month-Day xxxx xx xx">
-        <label for="tripEndDate">End Date</label>
-        <input type="text" id="tripEndDate" placeholder="Ex. Year-Month-Day xxxx xx xx">
+    <script src="./js/auth.js"></script>
+    <script>
+      checkAuth();
+    </script>
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand" style="display: flex; align-items: center; gap: 8px">
+        <img
+          src="./images/odyssey-logo.png"
+          alt="Odyssey Logo"
+          style="height: 36px; width: auto"
+        /><span
+          style="
+            font-size: 18px;
+            font-weight: 700;
+            color: #2e7d32;
+            letter-spacing: 2px;
+          "
+          >ODYSSEY</span
+        >
       </div>
-      <div>
-        <label for="tripCapacity">Capacity</label>
-        <input type="number" id="tripCapacity" placeholder="Ex. 18">
-      </div>
-    </div>
+      <nav class="top-nav">
+        <a href="organization_home.html">Home</a>
+        <a href="create_trip.html" class="active">Create Trip</a>
+        <a href="manage_leaders.html">Manage Leaders</a>
+        <a href="profile.html">Profile</a>
+      </nav>
+      <div class="avatar">JS</div>
+    </header>
 
-    <div class="two-col">
-      <div>
-        <label for="tripCost">Cost</label>
-        <input type="text" id="tripCost" placeholder="Ex. $75">
-      </div>
-      <div>
-        <label for="tripCategory">Category / Tags</label>
-        <input type="text" id="tripCategory" placeholder="Hiking, Camping, Kayaking">
-      </div>
-    </div>
+    <main class="page">
+      <h1 class="page-title">Create a Trip</h1>
+      <p class="page-subtitle">Organization Leader · Admin Access</p>
 
-    <label for="tripWaiver">Waiver </label>
-    <input type="text" id="tripWaiver" placeholder="waiver.pdf">
+      <section class="create-trip-panel" id="create-trip-container">
+        <h2>Trip Information</h2>
 
-    <label for="tripLeaders">Assign Trip Leaders</label>
-    <input type="text" id="tripLeaders" placeholder="Enter leader names">
+        <label for="tripName">Trip Name</label>
+        <input type="text" id="tripName" placeholder="Cascade Peak Hike" />
 
-    <hr>
+        <label for="tripAbout">About Section</label>
+        <textarea
+          id="tripAbout"
+          rows="4"
+          placeholder="Enter trip summary"
+        ></textarea>
 
-    <h2>Trip Leader Inputs</h2>
+        <div class="two-col">
+          <div>
+            <label for="tripStartDate">Start Date</label>
+            <input
+              type="text"
+              id="tripStartDate"
+              placeholder="Ex. Year-Month-Day xxxx xx xx"
+            />
+            <label for="tripEndDate">End Date</label>
+            <input
+              type="text"
+              id="tripEndDate"
+              placeholder="Ex. Year-Month-Day xxxx xx xx"
+            />
+          </div>
+          <div>
+            <label for="tripCapacity">Capacity</label>
+            <input type="number" id="tripCapacity" placeholder="Ex. 18" />
+          </div>
+        </div>
 
-    <label for="itinerary">Itinerary</label>
-    <textarea id="itinerary" rows="4" placeholder="Add itinerary details"></textarea>
+        <div class="two-col">
+          <div>
+            <label for="tripCost">Cost</label>
+            <input type="text" id="tripCost" placeholder="Ex. $75" />
+          </div>
+          <div>
+            <label for="tripCategory">Category / Tags</label>
+            <input
+              type="text"
+              id="tripCategory"
+              placeholder="Hiking, Camping, Kayaking"
+            />
+          </div>
+        </div>
 
-    <label for="packingList">Packing List</label>
-    <textarea id="packingList" rows="4" placeholder="Add packing list"></textarea>
+        <label for="tripWaiver">Waiver </label>
+        <input type="text" id="tripWaiver" placeholder="waiver.pdf" />
 
-    <label for="tripImage">Trip Image</label>
-    <input type="text" id="tripImage" placeholder="Image file or placeholder text">
+        <label for="tripLeaders">Assign Trip Leaders</label>
+        <input type="text" id="tripLeaders" placeholder="Enter leader names" />
 
-    <button class="primary-btn full-width" id="create-trip-btn">Create Trip</button>
-  </section>
-</main>
- <script src="./create_trip.js"></script>
-</body>
+        <hr />
+
+        <h2>Trip Leader Inputs</h2>
+
+        <label for="itinerary">Itinerary</label>
+        <textarea
+          id="itinerary"
+          rows="4"
+          placeholder="Add itinerary details"
+        ></textarea>
+
+        <label for="packingList">Packing List</label>
+        <textarea
+          id="packingList"
+          rows="4"
+          placeholder="Add packing list"
+        ></textarea>
+
+        <label for="tripImage">Trip Image</label>
+        <input
+          type="text"
+          id="tripImage"
+          placeholder="Image file or placeholder text"
+        />
+
+        <button class="primary-btn full-width" id="create-trip-btn">
+          Create Trip
+        </button>
+      </section>
+    </main>
+    <script src="./create_trip.js"></script>
+  </body>
 </html>
