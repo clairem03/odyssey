@@ -40,20 +40,44 @@ async function loadProfile(){
     profile_change.innerHTML=`
         <div>
             <label>First Name</label>
-            <input type="text" value="${profile.first_name}" />
+            <input type="text" id="p-first-name" value="${profile.first_name}" />
         </div>
         <div>
             <label>Last Name</label>
-            <input type="text" value="${profile.last_name}" />
+            <input type="text" id="p-last-name" value="${profile.last_name}" />
         </div>
         <div>
             <label>Email</label>
-            <input type="text" value="${profile.email}" />
+            <input type="text" id="p-email" value="${profile.email}" />
         </div>
         <div>
             <label>Student ID</label>
             <input type="text" value="U0012345" />
         </div>
+
+        <button class="btn" id="id-info-btn">Save</button>
     `
+    let id_info_btn = document.getElementById("id-info-btn");
+    id_info_btn.addEventListener("click", async function(e){
+        const firstName = document.getElementById("p-first-name");
+        const lastName = document.getElementById("p-last-name");
+        const pEmail = document.getElementById("p-email");
+        try {
+            const response = await fetch("/user/"+String(user_reg_id), {
+                method: "PUT",
+                headers: {
+                        "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                        user_id: userId,
+                        first_name: firstName,
+                        last_name: lastName,
+                        email: pEmail
+                })
+            });
+        }catch(error){
+            console.error(error);
+        }
+    });
 
 }
