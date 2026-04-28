@@ -6,6 +6,34 @@ const userId = localStorage.getItem("userId");
 
 console.log("User ID:", userId);
 
+const banner = document.getElementById("p-info-banner");
+const REDIRECT_DELAY_MS = 1500;
+
+function showBanner(message, type) {
+    // type: "success" | "error" | "info"
+    banner.className = `auth-banner ${type}`;
+    banner.innerHTML = `
+        <span>${escapeHtml(message)}</span>
+        <button class="banner-close" type="button" aria-label="Dismiss">×</button>
+    `;
+    banner.style.display = "block";
+    banner.querySelector(".banner-close").addEventListener("click", clearBanner);
+}
+
+function clearBanner() {
+    banner.style.display = "none";
+    banner.textContent = "";
+}
+
+function escapeHtml(str) {
+    return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
 document.addEventListener("DOMContentLoaded", () => {
     loadProfile();
 });
@@ -24,6 +52,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 async function loadProfile(){
+    clearBanner();
     const response  = await fetch("/users/"+String(userId));
     const profile = await response.json();
     
@@ -59,11 +88,16 @@ async function loadProfile(){
     `
     let id_info_btn = document.getElementById("id-info-btn");
     id_info_btn.addEventListener("click", async function(e){
+        clearBanner();
         const firstName = document.getElementById("p-first-name");
         const lastName = document.getElementById("p-last-name");
         const pEmail = document.getElementById("p-email");
+        if (!firstName || !lastName || !pEmail) {
+            showBanner("Please fill all fields", "error");
+            return;
+        }
         try {
-            const response = await fetch("/user/"+String(user_reg_id), {
+            const response = await fetch("/user/"+String(userId), {
                 method: "PUT",
                 headers: {
                         "Content-Type": "application/json"
@@ -75,8 +109,10 @@ async function loadProfile(){
                         email: pEmail
                 })
             });
+            showBanner("Profile successfully updated", "success");
         }catch(error){
             console.error(error);
+            showBanner("Update failed", "error");
         }
     });
 
