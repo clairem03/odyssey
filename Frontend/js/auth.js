@@ -7,10 +7,18 @@ async function checkAuth() {
   return res.json();
 }
 
+async function checkOrg() {
+  const data = await checkAuth();
+  if (!data) return;
+  if (data.user.role !== 'organization') {
+    window.location.href = '/login.html';
+  }
+}
+
 async function checkAdmin() {
   const data = await checkAuth();
   if (!data) return;
   if (data.user.role !== 'admin') {
-    window.location.href = '/index.html';
+    window.location.href = '/login.html';
   }
 }
