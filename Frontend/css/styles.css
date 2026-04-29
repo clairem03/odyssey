@@ -450,50 +450,6 @@ textarea {
 
 .save-row { margin-top: 14px; }
 
-.auth-banner {
-      position: relative;
-      padding: 12px 36px 12px 14px;
-      border-radius: 4px;
-      margin-bottom: 16px;
-      font-size: 13px;
-      border: 1px solid;
-      line-height: 1.4;
-    }
-    .auth-banner.success {
-      color: #2e7d32;
-      background: #eaf5ea;
-      border-color: #2e7d32;
-    }
-    .auth-banner.error {
-      color: #b23b3b;
-      background: #f7eaea;
-      border-color: #d08b8b;
-    }
-    .auth-banner.info {
-      color: #555;
-      background: #f3f3f3;
-      border-color: #cfcfcf;
-    }
-    .auth-banner .banner-close {
-      position: absolute;
-      top: 8px;
-      right: 10px;
-      background: none;
-      border: none;
-      font-size: 16px;
-      line-height: 1;
-      cursor: pointer;
-      color: inherit;
-      opacity: 0.7;
-      padding: 2px 6px;
-    }
-    .auth-banner .banner-close:hover { opacity: 1; }
-
-    /* keep the disabled primary button visually distinct */
-    .primary-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
 
 /* ============================================================
    RESPONSIVE
