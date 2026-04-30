@@ -144,8 +144,38 @@ async function loadDefault(){
         const response_s = await fetch("/users/" + String(userId)+"/sensitive");
         const sensitive = await response_s.json();
 
-        console.log(sensitive);
-        console.log(sensitive.dietary_restrictions);
+        let diet_restrict, medicalInfo, emergency_name, emergency_phone_num = '';
+        if (!sensitive || Object.keys(sensitive).length === 0) {
+            console.log("No sensitive info found");
+        } else {
+            diet_restrict = sensitive.dietary_restrictions;
+            medicalInfo = sensitive.medical_info;
+            emergency_name = sensitive.emergency_contact_name;
+            emergency_phone_num = sensitive.emergency_contact_phone;
+
+        }
+
+        const default_change = document.getElementById("change-default");
+
+        default_change.innerHTML = `
+             <div>
+                <label>Dietary Restrictions</label>
+                <input type="text" id="dietary" value="${diet_restict}" readonly />
+            </div>
+            <div>
+                <label>Medical Considerations</label>
+                <input type="text" id="medical" value="${medicalInfo}" readonly />
+            </div>
+            <div>
+                <label>Emergency Contact Name</label>
+                <input type="text" id="emergency-name" value="${emergency_name}" readonly />
+            </div>
+            <div>
+                <label>Emergency Contact Phone</label>
+                <input type="text" id="emergency-phone" value="${emergency_phone_num}" readonly />
+            </div>
+        `;
+        
 
     }catch(error){
         console.log(error);
