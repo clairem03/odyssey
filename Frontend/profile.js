@@ -100,7 +100,8 @@ async function loadProfile(){
             profileInputs.forEach(input => input.setAttribute('readonly', true));
             confirmMsg.style.display = 'none';
             editProfileBtn.style.display = 'inline';
-            alert('Changes saved!'+response);
+            alert('Changes saved!');
+            loadProfile();
         }
         if(!response.ok){
             alert('Something went wrong'+response.error);
