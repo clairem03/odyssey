@@ -25,7 +25,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 async function loadMyRegistrations(){
     try{ 
-        const response = await fetch("/registrations/full");
+        const response = await fetch("/full");
         const registrations = await response.json();
        
        
