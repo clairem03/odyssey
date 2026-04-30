@@ -50,7 +50,7 @@ async function loadProfile(){
      // Tab switching
   
 }
-const tabLinks = document.querySelectorAll('.tab-link');
+  const tabLinks = document.querySelectorAll('.tab-link');
   const tabSections = document.querySelectorAll('.profile-tab');
 
   tabLinks.forEach(link => {
