@@ -144,11 +144,11 @@ async function loadDefault(){
         const response_s = await fetch("/users/" + String(userId)+"/sensitive");
         const sensitive = await response_s.json();
 
-        console.log(senstive)
+        console.log(sensitive);
         console.log(sensitive.dietary_restrictions);
 
     }catch(error){
-
+        console.log(error);
     }
 
 }

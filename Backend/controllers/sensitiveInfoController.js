@@ -7,7 +7,9 @@ exports.getSensitiveInfo = async (req, res) => {
   }
   try {
     const result = await pool.query(
-      "SELECT user_id, dietary_restrictions, medical_information, emergencycontact_name, emergencycontact_phonenumber FROM user_sensitive_info WHERE user_id = $1",
+      `SELECT user_id, dietary_restrictions, medical_information, emergencycontact_name, emergencycontact_phonenumber
+      FROM users
+      WHERE user_id = $1`,
       [id]
     );
     res.json(result.rows[0] || {});
