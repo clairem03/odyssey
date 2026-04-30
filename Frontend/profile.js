@@ -212,7 +212,7 @@ async function loadDefault(){
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     dietary_restrictions: diet_input,
-                    medical_infor: medical_input,
+                    medical_info: medical_input,
                     emergency_contact_name: eName,
                     emergency_contact_phone: ePhone
                 })
