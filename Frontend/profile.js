@@ -55,18 +55,21 @@ async function loadProfile(){
   const confirmNo = document.getElementById('confirm-no');
   const profileInputs = document.querySelectorAll('#change-profile input');
 
+  let firstName, lastName, email_p;
+
   editProfileBtn.addEventListener('click', async function() {
     profileInputs.forEach(input => input.removeAttribute('readonly'));
     editProfileBtn.style.display = 'none';
     saveProfileBtn.style.display = 'inline';
   });
 
+
   saveProfileBtn.addEventListener('click', async function() {
-    const firstName = document.getElementById("first-name").value.trim();
-    const lastName = document.getElementById("last-name").value.trim();
-    const email_p = document.getElementById("email").value.trim();
+    firstName = document.getElementById("first-name").value.trim();
+    lastName = document.getElementById("last-name").value.trim();
+    email_p = document.getElementById("email").value.trim();
     if (!firstName || !lastName || !email_p) {
-        console.log("No value provided");
+        alert("Please fill all fields");
         return;
     }
     confirmMsg.style.display = 'inline';
@@ -121,6 +124,14 @@ async function loadProfile(){
         document.getElementById(link.dataset.tab).style.display = 'block';
         });
     });
+
+  // Default Preferences — Edit / Save
+  const editPrefsBtn = document.getElementById('edit-prefs-btn');
+  const savePrefsBtn = document.getElementById('save-prefs-btn');
+  const confirmPrefsMsg = document.getElementById('confirm-prefs-msg');
+  const confirmPrefsYes = document.getElementById('confirm-prefs-yes');
+  const confirmPrefsNo = document.getElementById('confirm-prefs-no');
+  const prefsInputs = document.querySelectorAll('#default-preferences input');
   
 }
  
