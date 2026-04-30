@@ -266,6 +266,7 @@ async function loadDeleteButton(){
                 window.location.href = "./login.html";
             }
             if(!deleteres.ok){
+                console.log(deleteres)
                 alert('Trouble deleting your account');
             }
 
