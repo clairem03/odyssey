@@ -66,6 +66,8 @@ async function loadProfile(){
     lastName = document.getElementById("last-name").value.trim();
     email_p = document.getElementById("email").value.trim();
     console.log(firstName);
+    console.log(lastName);
+    console.log(email_p);
     if (!firstName.value || !lastName.value || !email_p.value) {
         console.log("No value provided");
         return;
