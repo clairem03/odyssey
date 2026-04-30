@@ -160,7 +160,7 @@ async function loadDefault(){
         default_change.innerHTML = `
              <div>
                 <label>Dietary Restrictions</label>
-                <input type="text" id="dietary" value="${diet_restict}" readonly />
+                <input type="text" id="dietary" value="${diet_restrict}" readonly />
             </div>
             <div>
                 <label>Medical Considerations</label>
