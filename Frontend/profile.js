@@ -207,7 +207,7 @@ async function loadDefault(){
         eName = document.getElementById("emergency-name");
         ePhone = document.getElementById("emergency-phone");
         try {
-            const response = await fetch("/users/" + String(userId)+"/sensitive" {
+            const response = await fetch("/users/" + String(userId)+"/sensitive", {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
