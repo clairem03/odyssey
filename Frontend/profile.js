@@ -68,7 +68,7 @@ async function loadProfile(){
     console.log(firstName);
     console.log(lastName);
     console.log(email_p);
-    if (!firstName.value || !lastName.value || !email_p.value) {
+    if (!firstName || !lastName || !email_p) {
         console.log("No value provided");
         return;
     }
