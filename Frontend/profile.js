@@ -7,6 +7,7 @@ console.log("User ID:", userId);
 
 document.addEventListener("DOMContentLoaded", () => {
     loadProfile();
+    loadDefault();
 });
 
 async function loadProfile(){
@@ -137,20 +138,25 @@ async function loadProfile(){
   const prefsInputs = document.querySelectorAll('#default-preferences input');
   
 }
- 
 
+async function loadDefault(){
+    try{
+        const response_s = await fetch("/users/" + String(userId)+"/sensitive");
+        const sensitive = await response_s.json();
+
+        console.log(senstive)
+        console.log(sensitive.dietary_restrictions);
+
+    }catch(error){
+
+    }
+
+}
   
 
   
 
-  /*// Default Preferences — Edit / Save
-  const editPrefsBtn = document.getElementById('edit-prefs-btn');
-  const savePrefsBtn = document.getElementById('save-prefs-btn');
-  const confirmPrefsMsg = document.getElementById('confirm-prefs-msg');
-  const confirmPrefsYes = document.getElementById('confirm-prefs-yes');
-  const confirmPrefsNo = document.getElementById('confirm-prefs-no');
-  const prefsInputs = document.querySelectorAll('#default-preferences input');
-
+  /*
   editPrefsBtn.addEventListener('click', async function() {
     prefsInputs.forEach(input => input.removeAttribute('readonly'));
     editPrefsBtn.style.display = 'none';
