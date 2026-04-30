@@ -263,7 +263,7 @@ async function loadDeleteButton(){
 
             if(deleteres.ok){
                 alert('Account Successfully deleted');
-                window.location.href = "./login.html";
+                //window.location.href = "./login.html";
             }
             if(!deleteres.ok){
                 console.log(deleteres)
