@@ -212,9 +212,9 @@ async function loadDefault(){
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     dietary_restrictions: diet_input,
-                    medical_information: medical_input,
+                    medical_infor: medical_input,
                     emergency_contact_name: eName,
-                    emergencycontact_phonenumber: ePhone
+                    emergency_contact_phone: ePhone
                 })
             });
 
