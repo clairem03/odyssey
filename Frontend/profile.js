@@ -69,8 +69,8 @@ async function loadProfile(){
     lastName = document.getElementById("last-name").value.trim();
     email_p = document.getElementById("email").value.trim();
     if (!firstName || !lastName || !email_p) {
-        alert("Please fill all fields");
         return;
+        alert("Please fill all fields");
     }
     confirmMsg.style.display = 'inline';
     saveProfileBtn.style.display = 'none';
