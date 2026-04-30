@@ -50,6 +50,7 @@ async function loadProfile(){
     // Personal Info — Edit / Save
   const editProfileBtn = document.getElementById('edit-profile-btn');
   const saveProfileBtn = document.getElementById('save-profile-btn');
+  const noFillMsg = document.getElementById('no-fill-msg');
   const confirmMsg = document.getElementById('confirm-msg');
   const confirmYes = document.getElementById('confirm-yes');
   const confirmNo = document.getElementById('confirm-no');
@@ -69,11 +70,12 @@ async function loadProfile(){
     lastName = document.getElementById("last-name").value.trim();
     email_p = document.getElementById("email").value.trim();
     if (!firstName || !lastName || !email_p) {
+        noFillMsg.style.display = 'inline'
         return;
-        alert("Please fill all fields");
     }
     confirmMsg.style.display = 'inline';
     saveProfileBtn.style.display = 'none';
+    noFillMsg.style.display = 'none'
     
   });
 
