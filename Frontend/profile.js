@@ -75,7 +75,7 @@ async function loadProfile(){
     }
     confirmMsg.style.display = 'inline';
     saveProfileBtn.style.display = 'none';
-    noFillMsg.style.display = 'none'
+    noFillMsg.style.display = 'none';
     
   });
 
