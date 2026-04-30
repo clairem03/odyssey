@@ -47,22 +47,7 @@ async function loadProfile(){
         console.error("Failed to load profile:", err);
     }
 
-     // Tab switching
-  
-}
-  const tabLinks = document.querySelectorAll('.tab-link');
-  const tabSections = document.querySelectorAll('.profile-tab');
-
-  tabLinks.forEach(link => {
-    link.addEventListener('click', () => {
-      tabLinks.forEach(l => l.classList.remove('active'));
-      tabSections.forEach(s => s.style.display = 'none');
-      link.classList.add('active');
-      document.getElementById(link.dataset.tab).style.display = 'block';
-    });
-  });
-
-  // Personal Info — Edit / Save
+    // Personal Info — Edit / Save
   const editProfileBtn = document.getElementById('edit-profile-btn');
   const saveProfileBtn = document.getElementById('save-profile-btn');
   const confirmMsg = document.getElementById('confirm-msg');
@@ -118,6 +103,26 @@ async function loadProfile(){
     editProfileBtn.style.display = 'inline';
     alert('Changes saved!');
   });
+
+    // Tab switching
+    const tabLinks = document.querySelectorAll('.tab-link');
+    const tabSections = document.querySelectorAll('.profile-tab');
+
+    tabLinks.forEach(link => {
+        link.addEventListener('click', () => {
+        tabLinks.forEach(l => l.classList.remove('active'));
+        tabSections.forEach(s => s.style.display = 'none');
+        link.classList.add('active');
+        document.getElementById(link.dataset.tab).style.display = 'block';
+        });
+    });
+  
+}
+ 
+
+  
+
+  
 
   // Default Preferences — Edit / Save
   const editPrefsBtn = document.getElementById('edit-prefs-btn');
