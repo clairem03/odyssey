@@ -15,7 +15,7 @@
 
 <header class="app-header">
   <div class="brand" style="display:flex;align-items:center;gap:8px;">
-    <img src="odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;">
+    <img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;">
     <span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span>
   </div>
   <nav class="top-nav">
@@ -55,7 +55,7 @@
       <!-- TODO: remove hardcoded inputs below once profile.js is confirmed loading from backend -->
       <!-- profile.js will render these dynamically into #change-profile via innerHTML -->
       <div class="profile-form" id="change-profile">
-        <div>
+        <!--<div>
           <label>First Name</label>
           <input type="text" id="first-name" value="Jane" readonly />
         </div>
@@ -66,7 +66,7 @@
         <div>
           <label>Email</label>
           <input type="email" id="email" value="jsmith@university.edu" readonly />
-        </div>
+        </div>-->
       </div>
       <!-- END TODO -->
 
@@ -147,84 +147,6 @@
 
 </main>
 
-<script>
-  // Tab switching
-  const tabLinks = document.querySelectorAll('.tab-link');
-  const tabSections = document.querySelectorAll('.profile-tab');
-
-  tabLinks.forEach(link => {
-    link.addEventListener('click', () => {
-      tabLinks.forEach(l => l.classList.remove('active'));
-      tabSections.forEach(s => s.style.display = 'none');
-      link.classList.add('active');
-      document.getElementById(link.dataset.tab).style.display = 'block';
-    });
-  });
-
-  // Personal Info — Edit / Save
-  const editProfileBtn = document.getElementById('edit-profile-btn');
-  const saveProfileBtn = document.getElementById('save-profile-btn');
-  const confirmMsg = document.getElementById('confirm-msg');
-  const confirmYes = document.getElementById('confirm-yes');
-  const confirmNo = document.getElementById('confirm-no');
-  const profileInputs = document.querySelectorAll('#change-profile input');
-
-  editProfileBtn.addEventListener('click', () => {
-    profileInputs.forEach(input => input.removeAttribute('readonly'));
-    editProfileBtn.style.display = 'none';
-    saveProfileBtn.style.display = 'inline';
-  });
-
-  saveProfileBtn.addEventListener('click', () => {
-    confirmMsg.style.display = 'inline';
-    saveProfileBtn.style.display = 'none';
-  });
-
-  confirmNo.addEventListener('click', () => {
-    confirmMsg.style.display = 'none';
-    saveProfileBtn.style.display = 'inline';
-  });
-
-  confirmYes.addEventListener('click', () => {
-    // TODO: replace alert with actual API call to update user info once backend is ready
-    profileInputs.forEach(input => input.setAttribute('readonly', true));
-    confirmMsg.style.display = 'none';
-    editProfileBtn.style.display = 'inline';
-    alert('Changes saved!');
-  });
-
-  // Default Preferences — Edit / Save
-  const editPrefsBtn = document.getElementById('edit-prefs-btn');
-  const savePrefsBtn = document.getElementById('save-prefs-btn');
-  const confirmPrefsMsg = document.getElementById('confirm-prefs-msg');
-  const confirmPrefsYes = document.getElementById('confirm-prefs-yes');
-  const confirmPrefsNo = document.getElementById('confirm-prefs-no');
-  const prefsInputs = document.querySelectorAll('#default-preferences input');
-
-  editPrefsBtn.addEventListener('click', () => {
-    prefsInputs.forEach(input => input.removeAttribute('readonly'));
-    editPrefsBtn.style.display = 'none';
-    savePrefsBtn.style.display = 'inline';
-  });
-
-  savePrefsBtn.addEventListener('click', () => {
-    confirmPrefsMsg.style.display = 'inline';
-    savePrefsBtn.style.display = 'none';
-  });
-
-  confirmPrefsNo.addEventListener('click', () => {
-    confirmPrefsMsg.style.display = 'none';
-    savePrefsBtn.style.display = 'inline';
-  });
-
-  confirmPrefsYes.addEventListener('click', () => {
-    // TODO: replace alert with actual API call to update preferences once backend is ready
-    prefsInputs.forEach(input => input.setAttribute('readonly', true));
-    confirmPrefsMsg.style.display = 'none';
-    editPrefsBtn.style.display = 'inline';
-    alert('Preferences saved!');
-  });
-</script>
 
 </body>
 </html>

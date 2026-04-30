@@ -13,8 +13,9 @@ async function loadProfile(){
     // TODO: once backend is confirmed working, this function will overwrite the hardcoded
     // values in #ur-profile (sidebar) and #change-profile (personal info form).
     // At that point, remove the hardcoded HTML in those two sections of profile.html.
+    
     try {
-        const response = await fetch("http://sddec26-08.ece.iastate.edu:3000/users/" + String(userId));
+        const response = await fetch("/users/" + String(userId));
         const profile = await response.json();
 
         /*to display user information on the sidebar to the left */
@@ -45,4 +46,106 @@ async function loadProfile(){
     } catch (err) {
         console.error("Failed to load profile:", err);
     }
+
+     // Tab switching
+  const tabLinks = document.querySelectorAll('.tab-link');
+  const tabSections = document.querySelectorAll('.profile-tab');
+
+  tabLinks.forEach(link => {
+    link.addEventListener('click', () => {
+      tabLinks.forEach(l => l.classList.remove('active'));
+      tabSections.forEach(s => s.style.display = 'none');
+      link.classList.add('active');
+      document.getElementById(link.dataset.tab).style.display = 'block';
+    });
+  });
+
+  // Personal Info — Edit / Save
+  const editProfileBtn = document.getElementById('edit-profile-btn');
+  const saveProfileBtn = document.getElementById('save-profile-btn');
+  const confirmMsg = document.getElementById('confirm-msg');
+  const confirmYes = document.getElementById('confirm-yes');
+  const confirmNo = document.getElementById('confirm-no');
+  const profileInputs = document.querySelectorAll('#change-profile input');
+
+  editProfileBtn.addEventListener('click', () => {
+    profileInputs.forEach(input => input.removeAttribute('readonly'));
+    editProfileBtn.style.display = 'none';
+    saveProfileBtn.style.display = 'inline';
+  });
+
+  saveProfileBtn.addEventListener('click', () => {
+    firstName = document.getElementById("first-name");
+    lastName = document.getElementById("last-name");
+    email_p = document.getElementById("email");
+    if (!firstName.value || !lastName.value || !email_p.value) {
+        console.log("No value provided");
+        return;
+    }
+    try {
+        const response = await fetch("/users/"+String(userId), {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                first_name: firstName,
+                last_name:  lastName,
+                email:      email_p,
+                role: "participant"
+            })
+        });
+
+        if(response.ok){
+            confirmMsg.style.display = 'inline';
+            saveProfileBtn.style.display = 'none';
+        }
+    }catch(error){
+        console.error(error);
+    }
+    
+  });
+
+  confirmNo.addEventListener('click', () => {
+    confirmMsg.style.display = 'none';
+    saveProfileBtn.style.display = 'inline';
+  });
+
+  confirmYes.addEventListener('click', () => {
+    // TODO: replace alert with actual API call to update user info once backend is ready
+    profileInputs.forEach(input => input.setAttribute('readonly', true));
+    confirmMsg.style.display = 'none';
+    editProfileBtn.style.display = 'inline';
+    alert('Changes saved!');
+  });
+
+  // Default Preferences — Edit / Save
+  const editPrefsBtn = document.getElementById('edit-prefs-btn');
+  const savePrefsBtn = document.getElementById('save-prefs-btn');
+  const confirmPrefsMsg = document.getElementById('confirm-prefs-msg');
+  const confirmPrefsYes = document.getElementById('confirm-prefs-yes');
+  const confirmPrefsNo = document.getElementById('confirm-prefs-no');
+  const prefsInputs = document.querySelectorAll('#default-preferences input');
+
+  editPrefsBtn.addEventListener('click', () => {
+    prefsInputs.forEach(input => input.removeAttribute('readonly'));
+    editPrefsBtn.style.display = 'none';
+    savePrefsBtn.style.display = 'inline';
+  });
+
+  savePrefsBtn.addEventListener('click', () => {
+    confirmPrefsMsg.style.display = 'inline';
+    savePrefsBtn.style.display = 'none';
+  });
+
+  confirmPrefsNo.addEventListener('click', () => {
+    confirmPrefsMsg.style.display = 'none';
+    savePrefsBtn.style.display = 'inline';
+  });
+
+  confirmPrefsYes.addEventListener('click', () => {
+    // TODO: replace alert with actual API call to update preferences once backend is ready
+    prefsInputs.forEach(input => input.setAttribute('readonly', true));
+    confirmPrefsMsg.style.display = 'none';
+    editPrefsBtn.style.display = 'inline';
+    alert('Preferences saved!');
+  });
 }
