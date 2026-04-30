@@ -62,17 +62,26 @@ async function loadProfile(){
   });
 
   saveProfileBtn.addEventListener('click', async function() {
-    firstName = document.getElementById("first-name").value.trim();
-    lastName = document.getElementById("last-name").value.trim();
-    email_p = document.getElementById("email").value.trim();
-    console.log(firstName);
-    console.log(lastName);
-    console.log(email_p);
+    const firstName = document.getElementById("first-name").value.trim();
+    const lastName = document.getElementById("last-name").value.trim();
+    const email_p = document.getElementById("email").value.trim();
     if (!firstName || !lastName || !email_p) {
         console.log("No value provided");
         return;
     }
-    try {
+    confirmMsg.style.display = 'inline';
+    saveProfileBtn.style.display = 'none';
+    
+  });
+
+  confirmNo.addEventListener('click', async function() {
+    confirmMsg.style.display = 'none';
+    saveProfileBtn.style.display = 'inline';
+  });
+
+  confirmYes.addEventListener('click', async function() {
+    // TODO: replace alert with actual API call to update user info once backend is ready
+     try {
         const response = await fetch("/users/"+String(userId), {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
@@ -85,26 +94,19 @@ async function loadProfile(){
         });
 
         if(response.ok){
-            confirmMsg.style.display = 'inline';
-            saveProfileBtn.style.display = 'none';
+            profileInputs.forEach(input => input.setAttribute('readonly', true));
+            confirmMsg.style.display = 'none';
+            editProfileBtn.style.display = 'inline';
+            alert('Changes saved!'+response);
+        }
+        if(!response.ok){
+            alert('Something went wrong'+response.error);
         }
     }catch(error){
         console.error(error);
+        
     }
     
-  });
-
-  confirmNo.addEventListener('click', async function() {
-    confirmMsg.style.display = 'none';
-    saveProfileBtn.style.display = 'inline';
-  });
-
-  confirmYes.addEventListener('click', async function() {
-    // TODO: replace alert with actual API call to update user info once backend is ready
-    profileInputs.forEach(input => input.setAttribute('readonly', true));
-    confirmMsg.style.display = 'none';
-    editProfileBtn.style.display = 'inline';
-    alert('Changes saved!');
   });
 
     // Tab switching
