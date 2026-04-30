@@ -124,7 +124,7 @@ async function loadProfile(){
 
   
 
-  // Default Preferences — Edit / Save
+  /*// Default Preferences — Edit / Save
   const editPrefsBtn = document.getElementById('edit-prefs-btn');
   const savePrefsBtn = document.getElementById('save-prefs-btn');
   const confirmPrefsMsg = document.getElementById('confirm-prefs-msg');
@@ -154,4 +154,4 @@ async function loadProfile(){
     confirmPrefsMsg.style.display = 'none';
     editPrefsBtn.style.display = 'inline';
     alert('Preferences saved!');
-  });
+  });*/
