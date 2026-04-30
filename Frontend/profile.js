@@ -261,12 +261,12 @@ async function loadDeleteButton(){
             });
             const deleteres = await response.json();
 
-            if(deleteres.ok){
+            if(deleteres.message==="User deleted"){
                 alert('Account Successfully deleted');
                 //window.location.href = "./login.html";
             }
-            if(!deleteres.ok){
-                console.log(deleteres)
+            else{
+                console.log(deleteres);
                 alert('Trouble deleting your account');
             }
 
