@@ -202,10 +202,10 @@ async function loadDefault(){
     });
 
     confirmPrefsYes.addEventListener('click', async function() {
-        diet_input = document.getElementById("dietary");
-        medical_input = document.getElementById("medical");
-        eName = document.getElementById("emergency-name");
-        ePhone = document.getElementById("emergency-phone");
+        diet_input = document.getElementById("dietary").value;
+        medical_input = document.getElementById("medical").value;
+        eName = document.getElementById("emergency-name").value;
+        ePhone = document.getElementById("emergency-phone").value;
         try {
            const response = await fetch("/users/" + String(userId) + "/sensitive", {
                 method: "PUT",
