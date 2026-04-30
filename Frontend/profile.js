@@ -8,6 +8,7 @@ console.log("User ID:", userId);
 document.addEventListener("DOMContentLoaded", () => {
     loadProfile();
     loadDefault();
+    loadDeleteButton();
 });
 
 async function loadProfile(){
@@ -235,6 +236,44 @@ async function loadDefault(){
        
     });
 
+}
+
+async function loadDeleteButton(){
+    const deleteBtn = document.getElementById("delete-account-btn");
+    const confirmDeleteBox = document.getElementById("confirm-delete-account");
+    const confirmDeleteYes = document.getElementById("confirm-delete-yes");
+    const confirmDeleteNo = document.getElementById("confirm-delete-no");
+
+    deleteBtn.addEventListener('click', async function(){
+        deleteBtn.style.display = "none";
+        confirmDeleteBox.style.display = "inline";
+    });
+
+    confirmDeleteNo.addEventListener('click', async function (){
+        deleteBtn.style.display = "inline";
+        confirmDeleteBox.style.display = "none";
+    });
+
+    confirmDeleteYes.addEventListener('click', async function() {
+        try{
+            const response = await fetch("/users/" + String(userId),{
+                method:  "DELETE"
+            });
+            const deleteres = await response.json();
+
+            if(deleteres.ok){
+                alert('Account Successfully deleted');
+                window.location.href = "./login.html";
+            }
+            if(!deleteres.ok){
+                alert('Trouble deleting your account');
+            }
+
+        }catch(error){
+            console.error(error);
+            alert('Something went wrong'+response.error);
+        }
+    });
 }
   
 
