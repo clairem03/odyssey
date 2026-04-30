@@ -144,7 +144,10 @@ async function loadDefault(){
         const response_s = await fetch("/users/" + String(userId)+"/sensitive");
         const sensitive = await response_s.json();
 
-        let diet_restrict, medicalInfo, emergency_name, emergency_phone_num = '';
+       let  diet_restrict = '', 
+            medicalInfo = '', 
+            emergency_name = '', 
+            emergency_phone_num = '';
         if (!sensitive || Object.keys(sensitive).length === 0) {
             console.log("No sensitive info found");
         } else {
