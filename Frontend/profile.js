@@ -32,15 +32,15 @@ async function loadProfile(){
         profile_change.innerHTML = `
             <div>
                 <label>First Name</label>
-                <input type="text" id="first-name" value="${profile.first_name}" />
+                <input type="text" id="first-name" value="${profile.first_name}" readonly/>
             </div>
             <div>
                 <label>Last Name</label>
-                <input type="text" id="last-name" value="${profile.last_name}" />
+                <input type="text" id="last-name" value="${profile.last_name}" readonly />
             </div>
             <div>
                 <label>Email</label>
-                <input type="text" id="email" value="${profile.email}" />
+                <input type="text" id="email" value="${profile.email}" readonly/>
             </div>
         `;
     } catch (err) {
