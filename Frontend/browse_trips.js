@@ -111,22 +111,19 @@ async function loadPrograms(){
             }
             //^^does not added card to trip grid if user is already register for trip
 
-           
-
             //^^code to bring user to the trip's homepage to register 
-
-
-
 
         });
 
         subtitle.innerHTML = `Spring 2026 · ${available_trips} ${available_trips === 1 ? "trip" : "trips"} available`;
-        // adds how many available trips there are 
-
-        
+        // adds how many available trips there are    
     
     } catch (error) {
         console.error("Error loading programs:", error);
     }
 };
+
+
+
+
 

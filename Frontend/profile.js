@@ -1,171 +1,288 @@
-// profile javascript - loads user info + sensitive info,
-// and saves both with one Save button.
+//profile javascript
 
 const userId = localStorage.getItem("userId");
+//^^id of user that is logged in, global variable
+
 console.log("User ID:", userId);
 
-// Hold onto the user's current role so PUT /users/:id doesn't NULL it out.
-// The backend's updateUser overwrites all four columns (first_name, last_name,
-// email, role) on every call — if we don't send role, it becomes NULL.
-let currentRole = null;
-
 document.addEventListener("DOMContentLoaded", () => {
-    // Home link based on role (matches pattern used on other pages)
-    const role = localStorage.getItem("role");
-    const homeLink = document.getElementById("home-link");
-    if (homeLink) {
-        homeLink.href = role === "admin" ? "organization_home.html" : "home_traveler.html";
-    }
-
-    if (!userId) {
-        showStatus("Not logged in. Please log in again.", true);
-        return;
-    }
-
     loadProfile();
-
-    document.getElementById("save-profile-btn")
-            .addEventListener("click", saveProfile);
+    loadDefault();
+    loadDeleteButton();
 });
 
-async function loadProfile() {
+async function loadProfile(){
+    // TODO: once backend is confirmed working, this function will overwrite the hardcoded
+    // values in #ur-profile (sidebar) and #change-profile (personal info form).
+    // At that point, remove the hardcoded HTML in those two sections of profile.html.
+    
     try {
-        // Fetch basic user info and sensitive info in parallel.
-        // Both endpoints require auth (JWT cookie), so credentials must be included.
-        const [userRes, sensitiveRes] = await Promise.all([
-            fetch(`/users/${userId}`,           { credentials: "include" }),
-            fetch(`/users/${userId}/sensitive`, { credentials: "include" })
-        ]);
+        const response = await fetch("/users/" + String(userId));
+        const profile = await response.json();
 
-        if (!userRes.ok) {
-            showStatus("Could not load your profile.", true);
-            return;
-        }
+        /*to display user information on the sidebar to the left */
+        const profile_sidebar = document.getElementById("ur-profile");
 
-        const profile = await userRes.json();
-        // Sensitive may legitimately not exist yet for a new user — tolerate that.
-        const sensitive = sensitiveRes.ok ? await sensitiveRes.json() : {};
+        profile_sidebar.innerHTML = `
+            <p class="profile-name">${profile.first_name} ${profile.last_name}</p>
+            <p class="profile-email">${profile.email}</p>
+        `;
 
-        currentRole = profile.role || "participant";
+        /*To display what user information is already saved*/
+        const profile_change = document.getElementById("change-profile");
 
-        // Sidebar
-        const fullName = `${profile.first_name || ""} ${profile.last_name || ""}`.trim();
-        document.getElementById("sidebar-name").textContent = fullName || "—";
-        document.getElementById("sidebar-email").textContent = profile.email || "";
-
-        // Personal info inputs
-        setValue("first-name", profile.first_name);
-        setValue("last-name",  profile.last_name);
-        setValue("email",      profile.email);
-
-        // Default trip preferences (sensitive info)
-        setValue("dietary",  sensitive.dietary_restrictions);
-        setValue("medical",  sensitive.medical_information);
-        setValue("ec-name",  sensitive.emergencycontact_name);
-        setValue("ec-phone", sensitive.emergencycontact_phonenumber);
-
+        profile_change.innerHTML = `
+            <div>
+                <label>First Name</label>
+                <input type="text" id="first-name" value="${profile.first_name}" readonly/>
+            </div>
+            <div>
+                <label>Last Name</label>
+                <input type="text" id="last-name" value="${profile.last_name}" readonly />
+            </div>
+            <div>
+                <label>Email</label>
+                <input type="text" id="email" value="${profile.email}" readonly/>
+            </div>
+        `;
     } catch (err) {
-        console.error(err);
-        showStatus("Could not reach the server.", true);
+        console.error("Failed to load profile:", err);
     }
-}
 
-async function saveProfile() {
-    const saveBtn = document.getElementById("save-profile-btn");
+    // Personal Info — Edit / Save
+  const editProfileBtn = document.getElementById('edit-profile-btn');
+  const saveProfileBtn = document.getElementById('save-profile-btn');
+  const noFillMsg = document.getElementById('no-fill-msg');
+  const confirmMsg = document.getElementById('confirm-msg');
+  const confirmYes = document.getElementById('confirm-yes');
+  const confirmNo = document.getElementById('confirm-no');
+  const profileInputs = document.querySelectorAll('#change-profile input');
 
-    // Read values
-    const first_name = getValue("first-name").trim();
-    const last_name  = getValue("last-name").trim();
-    const email      = getValue("email").trim();
+  let firstName, lastName, email_p;
 
-    const dietary  = getValue("dietary");
-    const medical  = getValue("medical");
-    const ec_name  = getValue("ec-name");
-    const ec_phone = getValue("ec-phone");
+  editProfileBtn.addEventListener('click', async function() {
+    profileInputs.forEach(input => input.removeAttribute('readonly'));
+    editProfileBtn.style.display = 'none';
+    saveProfileBtn.style.display = 'inline';
+  });
 
-    // Basic validation
-    if (!first_name || !last_name || !email) {
-        showStatus("First name, last name, and email are required.", true);
+
+  saveProfileBtn.addEventListener('click', async function() {
+    firstName = document.getElementById("first-name").value.trim();
+    lastName = document.getElementById("last-name").value.trim();
+    email_p = document.getElementById("email").value.trim();
+    if (!firstName || !lastName || !email_p) {
+        noFillMsg.style.display = 'inline'
         return;
     }
-    if (!email.includes("@") || !email.includes(".")) {
-        showStatus("Please enter a valid email address.", true);
-        return;
-    }
+    confirmMsg.style.display = 'inline';
+    saveProfileBtn.style.display = 'none';
+    noFillMsg.style.display = 'none';
+    
+  });
 
-    saveBtn.disabled = true;
-    saveBtn.textContent = "Saving...";
+  confirmNo.addEventListener('click', async function() {
+    confirmMsg.style.display = 'none';
+    saveProfileBtn.style.display = 'inline';
+  });
 
+  confirmYes.addEventListener('click', async function() {
+    
     try {
-        // Fire both PUTs in parallel
-        const [userRes, sensitiveRes] = await Promise.all([
-            fetch(`/users/${userId}`, {
-                method: "PUT",
-                credentials: "include",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    first_name,
-                    last_name,
-                    email,
-                    role: currentRole  // include existing role so backend doesn't NULL it
-                })
-            }),
-            fetch(`/users/${userId}/sensitive`, {
-                method: "PUT",
-                credentials: "include",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    dietary_restrictions:        dietary,
-                    medical_information:         medical,
-                    emergencycontact_name:       ec_name,
-                    emergencycontact_phonenumber: ec_phone
-                })
+        const response = await fetch("/users/"+String(userId), {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                first_name: firstName,
+                last_name:  lastName,
+                email:      email_p,
+                role: "participant"
             })
-        ]);
+        });
 
-        const userOk      = userRes.ok;
-        const sensitiveOk = sensitiveRes.ok;
+        if(response.ok){
+            profileInputs.forEach(input => input.setAttribute('readonly', true));
+            confirmMsg.style.display = 'none';
+            editProfileBtn.style.display = 'inline';
+            alert('Changes saved!');
+            loadProfile();
+        }
+        if(!response.ok){
+            alert('Something went wrong'+response.error);
+        }
+    }catch(error){
+        console.error(error);
+        
+    }
+    
+  });
 
-        if (userOk && sensitiveOk) {
-            // Update sidebar to reflect any name/email change
-            document.getElementById("sidebar-name").textContent  = `${first_name} ${last_name}`;
-            document.getElementById("sidebar-email").textContent = email;
-            showStatus("Profile saved successfully.", false);
-        } else if (userOk && !sensitiveOk) {
-            showStatus("Personal info saved, but trip preferences failed to save.", true);
-        } else if (!userOk && sensitiveOk) {
-            showStatus("Trip preferences saved, but personal info failed to save.", true);
+    // Tab switching
+    const tabLinks = document.querySelectorAll('.tab-link');
+    const tabSections = document.querySelectorAll('.profile-tab');
+
+    tabLinks.forEach(link => {
+        link.addEventListener('click', () => {
+        tabLinks.forEach(l => l.classList.remove('active'));
+        tabSections.forEach(s => s.style.display = 'none');
+        link.classList.add('active');
+        document.getElementById(link.dataset.tab).style.display = 'block';
+        });
+    });
+
+  
+  
+}
+
+async function loadDefault(){
+    try{
+        const response_s = await fetch("/users/" + String(userId)+"/sensitive");
+        const sensitive = await response_s.json();
+
+       let  diet_restrict = '', 
+            medicalInfo = '', 
+            emergency_name = '', 
+            emergency_phone_num = '';
+        if (!sensitive || Object.keys(sensitive).length === 0) {
+            console.log("No sensitive info found");
         } else {
-            showStatus("Failed to save profile changes.", true);
+            diet_restrict = sensitive.dietary_restrictions;
+            medicalInfo = sensitive.medical_info;
+            emergency_name = sensitive.emergency_contact_name;
+            emergency_phone_num = sensitive.emergency_contact_phone;
+
         }
 
-    } catch (err) {
-        console.error(err);
-        showStatus("Could not reach the server.", true);
-    } finally {
-        saveBtn.disabled = false;
-        saveBtn.textContent = "Save Changes";
+        const default_change = document.getElementById("change-default");
+
+        default_change.innerHTML = `
+             <div>
+                <label>Dietary Restrictions</label>
+                <input type="text" id="dietary" value="${diet_restrict}" readonly />
+            </div>
+            <div>
+                <label>Medical Considerations</label>
+                <input type="text" id="medical" value="${medicalInfo}" readonly />
+            </div>
+            <div>
+                <label>Emergency Contact Name</label>
+                <input type="text" id="emergency-name" value="${emergency_name}" readonly />
+            </div>
+            <div>
+                <label>Emergency Contact Phone</label>
+                <input type="text" id="emergency-phone" value="${emergency_phone_num}" readonly />
+            </div>
+        `;
+        
+
+    }catch(error){
+        console.log(error);
     }
+    // Default Preferences — Edit / Save
+    const editPrefsBtn = document.getElementById('edit-prefs-btn');
+    const savePrefsBtn = document.getElementById('save-prefs-btn');
+    const confirmPrefsMsg = document.getElementById('confirm-prefs-msg');
+    const confirmPrefsYes = document.getElementById('confirm-prefs-yes');
+    const confirmPrefsNo = document.getElementById('confirm-prefs-no');
+    const prefsInputs = document.querySelectorAll('#default-preferences input');
+
+    let diet_input, medical_input, eName, ePhone;
+
+    editPrefsBtn.addEventListener('click', async function() {
+        prefsInputs.forEach(input => input.removeAttribute('readonly'));
+        editPrefsBtn.style.display = 'none';
+        savePrefsBtn.style.display = 'inline';
+    });
+    savePrefsBtn.addEventListener('click', async function() {
+        confirmPrefsMsg.style.display = 'inline';
+        savePrefsBtn.style.display = 'none';
+    });
+    confirmPrefsNo.addEventListener('click', async function() {
+        confirmPrefsMsg.style.display = 'none';
+        savePrefsBtn.style.display = 'inline';
+    });
+
+    confirmPrefsYes.addEventListener('click', async function() {
+        diet_input = document.getElementById("dietary").value;
+        medical_input = document.getElementById("medical").value;
+        eName = document.getElementById("emergency-name").value;
+        ePhone = document.getElementById("emergency-phone").value;
+        try {
+           const response = await fetch("/users/" + String(userId) + "/sensitive", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    dietary_restrictions: diet_input,
+                    medical_info: medical_input,
+                    emergency_contact_name: eName,
+                    emergency_contact_phone: ePhone
+                })
+            });
+
+            if(response.ok){
+                prefsInputs.forEach(input => input.setAttribute('readonly', true));
+                confirmPrefsMsg.style.display = 'none';
+                editPrefsBtn.style.display = 'inline';
+                alert('Preferences saved!');
+                loadDefault();
+            }
+            if(!response.ok){
+                alert('Something went wrong'+response.error);
+            }
+        }catch(error){
+            console.error(error);
+            alert('Something went wrong'+response.error);
+        }
+       
+    });
+
 }
 
-// ---- helpers ----
+async function loadDeleteButton(){
+    const deleteBtn = document.getElementById("delete-account-btn");
+    const confirmDeleteBox = document.getElementById("confirm-delete-account");
+    const confirmDeleteYes = document.getElementById("confirm-delete-yes");
+    const confirmDeleteNo = document.getElementById("confirm-delete-no");
 
-function setValue(id, val) {
-    const el = document.getElementById(id);
-    if (el) el.value = val == null ? "" : val;
-}
+    deleteBtn.addEventListener('click', async function(){
+        deleteBtn.style.display = "none";
+        confirmDeleteBox.style.display = "inline";
+    });
 
-function getValue(id) {
-    const el = document.getElementById(id);
-    return el ? el.value : "";
-}
+    confirmDeleteNo.addEventListener('click', async function (){
+        deleteBtn.style.display = "inline";
+        confirmDeleteBox.style.display = "none";
+    });
 
-function showStatus(msg, isError) {
-    const el = document.getElementById("save-status");
-    if (!el) return;
-    el.textContent = msg;
-    el.style.color = isError ? "#b23b3b" : "#2e7d32";
-    if (!isError) {
-        setTimeout(() => { el.textContent = ""; }, 3500);
-    }
+    confirmDeleteYes.addEventListener('click', async function() {
+        try{
+            const response = await fetch("/users/" + String(userId),{
+                method:  "DELETE"
+            });
+            const deleteres = await response.json();
+
+            if(deleteres.message==="User deleted"){
+                alert('Account Successfully deleted');
+                window.location.href = "./login.html";
+            }
+            else{
+                console.log(deleteres);
+                alert('Trouble deleting your account');
+            }
+
+        }catch(error){
+            console.error(error);
+            alert('Something went wrong'+response.error);
+        }
+    });
 }
+  
+
+  
+
+  
+ 
+
+  
+
+  
