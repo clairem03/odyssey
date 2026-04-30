@@ -86,8 +86,8 @@ async function loadProfile(){
   });
 
   confirmYes.addEventListener('click', async function() {
-    // TODO: replace alert with actual API call to update user info once backend is ready
-     try {
+    
+    try {
         const response = await fetch("/users/"+String(userId), {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
@@ -129,13 +129,7 @@ async function loadProfile(){
         });
     });
 
-  // Default Preferences — Edit / Save
-  const editPrefsBtn = document.getElementById('edit-prefs-btn');
-  const savePrefsBtn = document.getElementById('save-prefs-btn');
-  const confirmPrefsMsg = document.getElementById('confirm-prefs-msg');
-  const confirmPrefsYes = document.getElementById('confirm-prefs-yes');
-  const confirmPrefsNo = document.getElementById('confirm-prefs-no');
-  const prefsInputs = document.querySelectorAll('#default-preferences input');
+  
   
 }
 
@@ -183,33 +177,72 @@ async function loadDefault(){
     }catch(error){
         console.log(error);
     }
+    // Default Preferences — Edit / Save
+    const editPrefsBtn = document.getElementById('edit-prefs-btn');
+    const savePrefsBtn = document.getElementById('save-prefs-btn');
+    const confirmPrefsMsg = document.getElementById('confirm-prefs-msg');
+    const confirmPrefsYes = document.getElementById('confirm-prefs-yes');
+    const confirmPrefsNo = document.getElementById('confirm-prefs-no');
+    const prefsInputs = document.querySelectorAll('#default-preferences input');
+
+    let diet_input, medical_input, eName, ePhone;
+
+    editPrefsBtn.addEventListener('click', async function() {
+        prefsInputs.forEach(input => input.removeAttribute('readonly'));
+        editPrefsBtn.style.display = 'none';
+        savePrefsBtn.style.display = 'inline';
+    });
+    savePrefsBtn.addEventListener('click', async function() {
+        confirmPrefsMsg.style.display = 'inline';
+        savePrefsBtn.style.display = 'none';
+    });
+    confirmPrefsNo.addEventListener('click', async function() {
+        confirmPrefsMsg.style.display = 'none';
+        savePrefsBtn.style.display = 'inline';
+    });
+
+    confirmPrefsYes.addEventListener('click', async function() {
+        diet_input = document.getElementById("dietary");
+        medical_input = document.getElementById("medical");
+        eName = document.getElementById("emergency-name");
+        ePhone = document.getElementById("emergency-phone");
+        try {
+            const response = await fetch("/users/" + String(userId)+"/sensitive" {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    dietary_restrictions: diet_input,
+                    medical_information: medical_input,
+                    emergencycontact_name: eName,
+                    emergencycontact_phonenumber: ePhone
+                })
+            });
+
+            if(response.ok){
+                prefsInputs.forEach(input => input.setAttribute('readonly', true));
+                confirmPrefsMsg.style.display = 'none';
+                editPrefsBtn.style.display = 'inline';
+                alert('Preferences saved!');
+                loadDefault();
+            }
+            if(!response.ok){
+                alert('Something went wrong'+response.error);
+            }
+        }catch(error){
+            console.error(error);
+            alert('Something went wrong'+response.error);
+        }
+       
+    });
 
 }
   
 
   
 
-  /*
-  editPrefsBtn.addEventListener('click', async function() {
-    prefsInputs.forEach(input => input.removeAttribute('readonly'));
-    editPrefsBtn.style.display = 'none';
-    savePrefsBtn.style.display = 'inline';
-  });
+  
+ 
 
-  savePrefsBtn.addEventListener('click', async function() {
-    confirmPrefsMsg.style.display = 'inline';
-    savePrefsBtn.style.display = 'none';
-  });
+  
 
-  confirmPrefsNo.addEventListener('click', async function() {
-    confirmPrefsMsg.style.display = 'none';
-    savePrefsBtn.style.display = 'inline';
-  });
-
-  confirmPrefsYes.addEventListener('click', async function() {
-    // TODO: replace alert with actual API call to update preferences once backend is ready
-    prefsInputs.forEach(input => input.setAttribute('readonly', true));
-    confirmPrefsMsg.style.display = 'none';
-    editPrefsBtn.style.display = 'inline';
-    alert('Preferences saved!');
-  });*/
+  
