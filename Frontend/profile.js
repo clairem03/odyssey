@@ -70,16 +70,16 @@ const tabLinks = document.querySelectorAll('.tab-link');
   const confirmNo = document.getElementById('confirm-no');
   const profileInputs = document.querySelectorAll('#change-profile input');
 
-  editProfileBtn.addEventListener('click', () => {
+  editProfileBtn.addEventListener('click', async function() {
     profileInputs.forEach(input => input.removeAttribute('readonly'));
     editProfileBtn.style.display = 'none';
     saveProfileBtn.style.display = 'inline';
   });
 
-  saveProfileBtn.addEventListener('click', () => {
-    firstName = document.getElementById("first-name");
-    lastName = document.getElementById("last-name");
-    email_p = document.getElementById("email");
+  saveProfileBtn.addEventListener('click', async function() {
+    firstName = document.getElementById("first-name").value.trim();
+    lastName = document.getElementById("last-name").value.trim();
+    email_p = document.getElementById("email").value.trim();
     if (!firstName.value || !lastName.value || !email_p.value) {
         console.log("No value provided");
         return;
@@ -106,12 +106,12 @@ const tabLinks = document.querySelectorAll('.tab-link');
     
   });
 
-  confirmNo.addEventListener('click', () => {
+  confirmNo.addEventListener('click', async function() {
     confirmMsg.style.display = 'none';
     saveProfileBtn.style.display = 'inline';
   });
 
-  confirmYes.addEventListener('click', () => {
+  confirmYes.addEventListener('click', async function() {
     // TODO: replace alert with actual API call to update user info once backend is ready
     profileInputs.forEach(input => input.setAttribute('readonly', true));
     confirmMsg.style.display = 'none';
@@ -127,23 +127,23 @@ const tabLinks = document.querySelectorAll('.tab-link');
   const confirmPrefsNo = document.getElementById('confirm-prefs-no');
   const prefsInputs = document.querySelectorAll('#default-preferences input');
 
-  editPrefsBtn.addEventListener('click', () => {
+  editPrefsBtn.addEventListener('click', async function() {
     prefsInputs.forEach(input => input.removeAttribute('readonly'));
     editPrefsBtn.style.display = 'none';
     savePrefsBtn.style.display = 'inline';
   });
 
-  savePrefsBtn.addEventListener('click', () => {
+  savePrefsBtn.addEventListener('click', async function() {
     confirmPrefsMsg.style.display = 'inline';
     savePrefsBtn.style.display = 'none';
   });
 
-  confirmPrefsNo.addEventListener('click', () => {
+  confirmPrefsNo.addEventListener('click', async function() {
     confirmPrefsMsg.style.display = 'none';
     savePrefsBtn.style.display = 'inline';
   });
 
-  confirmPrefsYes.addEventListener('click', () => {
+  confirmPrefsYes.addEventListener('click', async function() {
     // TODO: replace alert with actual API call to update preferences once backend is ready
     prefsInputs.forEach(input => input.setAttribute('readonly', true));
     confirmPrefsMsg.style.display = 'none';
