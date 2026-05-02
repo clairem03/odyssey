@@ -15,7 +15,18 @@ document.addEventListener("DOMContentLoaded", () => {
     loadRegTrip();
 });
 
+document.addEventListener("DOMContentLoaded", () => {
+  const role = localStorage.getItem("role");
+  const homeLink = document.getElementById("home-link");
 
+  if (!homeLink) return;
+
+  if (role === "organization") {
+    homeLink.href = "organization_home.html";
+  } else {
+    homeLink.href = "home_traveler.html";
+  }
+});
 
 async function loadtriphomeWreg(){
     try{
