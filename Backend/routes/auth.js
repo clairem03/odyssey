@@ -64,6 +64,7 @@ router.post('/login', async (req, res) => {
     }
 
     const token = signToken(user);
+    pool.query('DELETE FROM token_blocklist WHERE expires_at < NOW()');
     // FUTURE FIX - at the moment we're using HTTP instead of HTTPS so the JWT is plain text
     // In production we will look to use HTTPS
     res.cookie('token', token, { httpOnly: true, secure: false, sameSite: 'strict' });
@@ -75,7 +76,19 @@ router.post('/login', async (req, res) => {
 });
 
 // Logout
-router.post('/logout', (req, res) => {
+router.post('/logout', async (req, res) => {
+  const token = req.cookies.token;
+  if (token) {
+    try {
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      await pool.query(
+        'INSERT INTO token_blocklist (token, expires_at) VALUES ($1, to_timestamp($2)) ON CONFLICT DO NOTHING',
+        [token, decoded.exp]
+      );
+    } catch {
+      // token already invalid, nothing to blocklist
+    }
+  }
   res.clearCookie('token');
   res.json({ message: 'Logged out' });
 });
