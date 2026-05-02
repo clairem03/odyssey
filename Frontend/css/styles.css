@@ -20,6 +20,7 @@ a { text-decoration: none; color: inherit; }
 
 .top-nav {
   display: flex;
+  align-items:center;
   gap: 28px;
   margin-left: auto;
   margin-right: auto;
