@@ -6,9 +6,11 @@ const userId = localStorage.getItem("userId");
 console.log("User ID:", userId);
 
 document.addEventListener("DOMContentLoaded", () => {
+    checkAuth();
     loadProfile();
     loadDefault();
     loadDeleteButton();
+    loadLogoutButton();
 });
 
 async function loadProfile(){
@@ -276,6 +278,46 @@ async function loadDeleteButton(){
         }
     });
 }
+
+async function loadLogoutButton(){
+    const logoutBtn = document.getElementById("logout-btn");
+    const confirmLogout = document.getElementById("confirm-logout-account");
+    const confirmLogoutYes = document.getElementById("confirm-logout-yes");
+    const confirmLogoutNo = document.getElementById("confirm-logout-no");
+
+    logoutBtn.addEventListener('click', async function(){
+        logoutBtn.style.display = "none";
+        confirmLogout.style.display = "inline";
+
+    });
+
+    confirmLogoutNo.addEventListener('click', async function(){
+        logoutBtn.style.display = "inline";
+        confirmLogout.style.display = "none";
+    });
+    
+    confirmLogoutYes.addEventListener('click', async function (){
+        try{
+            const reponse = await fetch("/users/logout",{
+                method: "POST",
+                credentials: "include"
+            });
+            const logoutresponse = await reponse.json();
+
+            if (logoutresponse.message=="Logged out"){
+                window.location.href="./login.html";
+            }else{
+                alert("trouble logging out");
+            }
+            
+        }catch(error){
+            alert(error);
+            console.log(error);
+        }
+    });
+}
+
+
   
 
   

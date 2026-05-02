@@ -32,7 +32,7 @@ exports.getFullRegistrations = async (req, res) => {
   try {
     let query = `
       SELECT
-        r.registration_id,
+        r.registration_id ,
         r.user_id,
         r.program_id,
         r.registration_date,
