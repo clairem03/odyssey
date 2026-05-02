@@ -27,6 +27,7 @@ document.addEventListener("DOMContentLoaded", () => {
     homeLink.href = "organization_home.html";
   } else {
     homeLink.href = "home_traveler.html";
+    topNavBar.styles.display = "inline"
   }
 });
 
