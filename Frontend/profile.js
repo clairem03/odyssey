@@ -296,7 +296,12 @@ async function loadLogoutButton(){
     });
     
     confirmLogoutYes.addEventListener('click', async function (){
-        alert('Logout');x
+        try{
+            window.location.href("./login.html");
+        }catch(error){
+            alert(error);
+            console.log(error);
+        }
     });
 }
   
