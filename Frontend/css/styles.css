@@ -22,8 +22,8 @@ a { text-decoration: none; color: inherit; }
   display: flex;
   align-items:center;
   gap: 28px;
-  margin-left: 40px;
-  margin-right:50px;
+  margin-left: 400px;
+  
 }
 
 .top-nav a {
