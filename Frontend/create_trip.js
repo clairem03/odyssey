@@ -39,7 +39,7 @@ create_trip_btn.addEventListener("click", async function(e){
         const text = await response.json();
 
         if (response.ok) {
-            window.location.href="/browse_trips.html";
+            window.location.href="/organization_home.html";
             console.log(text);
         } else {
             
