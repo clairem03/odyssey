@@ -137,7 +137,7 @@ register_btn.addEventListener("click", async function () {
                 window.location.href = "/organization_home.html";
             } else if(role==="admin") {
                 window.location.href = "/home_traveler.html"
-            }else if(role==="participant") {
+            }else {
                 window.location.href = "/home_traveler.html";
             }
         }, REDIRECT_DELAY_MS);
