@@ -133,9 +133,11 @@ register_btn.addEventListener("click", async function () {
 
         setTimeout(() => {
             const role = localStorage.getItem("role");
-            if (role === "admin") {
+            if (role === "organization") {
                 window.location.href = "/organization_home.html";
-            } else {
+            } else if(role==="admin") {
+                window.location.href = "/home_traveler.html"
+            }else if(role==="participant") {
                 window.location.href = "/home_traveler.html";
             }
         }, REDIRECT_DELAY_MS);
