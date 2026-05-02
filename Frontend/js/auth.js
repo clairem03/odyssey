@@ -7,6 +7,10 @@ async function checkAuth() {
   return res.json();
 }
 
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) checkAuth();
+});
+
 async function checkOrg() {
   const data = await checkAuth();
   if (!data) return;
