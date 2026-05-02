@@ -38,19 +38,20 @@ exports.getFullRegistrations = async (req, res) => {
         r.registration_date,
         r.status,
         r.paid,
-        r.dietary_restrictions,
-        r.medical_information,
-        r.emergencycontact_name,
-        r.emergencycontact_phonenumber,
         r.waiver,
         u.first_name,
         u.last_name,
         u.email,
         p.program_name,
-        p.description
+        p.description,
+        s.dietary_restrictions,
+        s.medical_information,
+        s.emergency_contact_name,
+        s.emergency_contact_phone
       FROM registrations r
       JOIN users u ON u.user_id = r.user_id
       JOIN programs p ON p.program_id = r.program_id
+      LEFT JOIN user_sensitive_info s ON s.user_id = r.user_id
     `;
 
     const values = [];
