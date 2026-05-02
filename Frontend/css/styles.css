@@ -22,7 +22,7 @@ a { text-decoration: none; color: inherit; }
   display: flex;
   align-items:center;
   gap: 28px;
-  margin-left: auto;
+  margin-left: 40px;
   margin-right: auto;
 }
 
@@ -49,9 +49,7 @@ a { text-decoration: none; color: inherit; }
   font-weight: 700;
   
 }
-div .profile-header{
-  margin-left: 40px;
-}
+
 
 /* ============================================================
    LOGIN 
