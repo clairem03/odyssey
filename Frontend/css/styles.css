@@ -47,6 +47,9 @@ a { text-decoration: none; color: inherit; }
   place-items: center;
   font-size: 13px;
   font-weight: 700;
+  
+}
+.profile-header{
   padding-left: 40px;
 }
 
