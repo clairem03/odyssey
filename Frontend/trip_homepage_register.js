@@ -9,24 +9,13 @@ console.log("Trip ID:", programId);
 const userId = localStorage.getItem("userId");
 //^^id of user that is logged in, global variable
 
-const trip_reg_btn = document.getElementById("home-reg-btn");
 
 document.addEventListener("DOMContentLoaded", () => {
     loadtriphomeWreg();
+    loadRegTrip();
 });
 
-document.addEventListener("DOMContentLoaded", () => {
-  const role = localStorage.getItem("role");
-  const homeLink = document.getElementById("home-link");
 
-  if (!homeLink) return;
-
-  if (role === "admin") {
-    homeLink.href = "organization_home.html";
-  } else {
-    homeLink.href = "home_traveler.html";
-  }
-});
 
 async function loadtriphomeWreg(){
     try{
@@ -96,6 +85,11 @@ async function loadtriphomeWreg(){
           <div class="about-box">
            ${trip.description}
           </div>
+
+          <h2 class="trip-h2">Itinerary</h2>
+          <div class="about-box">
+            ${trip.itinerary}
+          </div>
         `
 
     }catch (error) {
@@ -103,36 +97,64 @@ async function loadtriphomeWreg(){
     }
 };
 
-trip_reg_btn.addEventListener("click", async function(e){
-  try {
-        const response = await fetch("/registrations", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                user_id: userId,
-                program_id: programId,
-                status: "active"
-            })
-        });
+async function loadRegTrip(){
+  const reg_info_container = document.getElementById("trip-reg-info");
 
-        const text = await response.json();
+  reg_info_container.innerHTML=`
+        <h2 class="form-title">Register for This Trip</h2>
 
-        if (response.ok) {
-           
-            console.log(text);
-             window.location.href = `trip_homepage.html?id=${programId}`;
-        } else {
+        <label>Dietary Restrictions</label>
+        <input type="text" placeholder="None / Vegetarian / Vegan / GF..." />
+
+        <label>Medical Considerations</label>
+        <input type="text" placeholder="Any conditions we should know..."/>
+
+        <label>Emergency Contact Name</label>
+        <input type="text" placeholder="Full name" />
+
+        <label>Emergency Contact Phone</label>
+        <input type="text" placeholder="(555) 000-0000" />
+
+        <div class="waiver-row">
+          <input type="checkbox" id="waiver" />
+          <label for="waiver">I agree to the waiver</label>
+        </div>
+  `
+  const trip_reg_btn = document.getElementById("home-reg-btn");
+
+      trip_reg_btn.addEventListener("click", async function(e){
+      try {
+            const response = await fetch("/registrations", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    user_id: userId,
+                    program_id: programId,
+                    status: "active"
+                })
+            });
+
+            const text = await response.json();
+
+            if (response.ok) {
+              
+                console.log(text);
+                window.location.href = `trip_homepage.html?id=${programId}`;
+            } else {
+                
+                console.log(response.status);
+            }
+        }catch (error) {
+            console.error(error);
             
-            console.log(response.status);
         }
-    }catch (error) {
-        console.error(error);
-        
-    }
-        
-});
+            
+    });
+
+
+};
 
 function formatDateRange(startDate, endDate) {
     const start = new Date(startDate);
@@ -154,3 +176,4 @@ function formatDateRange(startDate, endDate) {
         return `${startMonth} ${startDay} – ${endMonth} ${endDay}`;
     }
 };
+

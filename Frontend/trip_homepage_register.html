@@ -12,7 +12,7 @@
 <header class="app-header">
   <div class="brand" style="display:flex;align-items:center;gap:8px;"><img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;"><span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span></div>
   <nav class="top-nav">
-    <a id="home-link" href="#">Home</a>
+    <a id="home-link" href="home_traveler.html">Home</a>
     <a href="browse_trips.html" class="active">Browse Trips</a>
     <a href="my_trips.html">My Trips</a>
     <a href="profile.html">Profile</a>
@@ -29,8 +29,11 @@
     </div>
       
 
-    <div class="trip-right">
-      <h2 class="form-title">Register for This Trip</h2>
+    <div class="trip-right" >
+      <div id="trip-reg-info">
+
+      </div>
+      <!--<h2 class="form-title">Register for This Trip</h2>
 
       <label>Dietary Restrictions</label>
       <input type="text" placeholder="None / Vegetarian / Vegan / GF..." />
@@ -48,8 +51,20 @@
         <input type="checkbox" id="waiver" />
         <label for="waiver">I agree to the waiver</label>
       </div>
-
+    -->
+      <div class="save-row" style="margin-top:14px; display:flex; gap:10px; align-items:center;">
+        <button class="primary-btn" id="edit-reg-btn">Edit</button>
+        <button class="primary-btn" id="save-reg-btn" style="display:none;">Save Changes</button>
+        <span id="confirm-change-msg" style="display:none; font-size:13px; color:#2e7d32;">Are you sure?
+          <button class="btn" id="confirm-change-yes">Yes, save</button>
+          <button class="btn" id="confirm-change-no">Cancel</button>
+        </span>
+      </div>
       <button class="primary-btn full-width" id="home-reg-btn">Confirm Registration</button>
+      <span id="confirm-reg-msg" style="display:none; font-size:13px; color:#2e7d32;">Are you sure you want to register for this trip?
+          <button class="btn" id="confirm-reg-yes">Yes, save</button>
+          <button class="btn" id="confirm-reg-no">Cancel</button>
+        </span>
 
     </div>
   </div>
