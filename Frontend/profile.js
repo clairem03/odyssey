@@ -297,7 +297,11 @@ async function loadLogoutButton(){
     
     confirmLogoutYes.addEventListener('click', async function (){
         try{
-            window.location.href="./login.html";
+            const reponse = await fetch("/logout",{
+                method: "POST",
+                credentials: "include"
+            });
+            
         }catch(error){
             alert(error);
             console.log(error);
