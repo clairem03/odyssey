@@ -297,7 +297,7 @@ async function loadLogoutButton(){
     
     confirmLogoutYes.addEventListener('click', async function (){
         try{
-            window.location.href("./login.html");
+            window.location.href="./login.html";
         }catch(error){
             alert(error);
             console.log(error);
