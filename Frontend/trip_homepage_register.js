@@ -23,11 +23,11 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!homeLink) return;
 
   if (role === "organization") {
-    topNavBar.styles.display = "none"
+    topNavBar.style.display = "none"
     homeLink.href = "organization_home.html";
   } else {
     homeLink.href = "home_traveler.html";
-    topNavBar.styles.display = "inline"
+    
   }
 });
 
