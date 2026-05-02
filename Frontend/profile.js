@@ -9,6 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
     loadProfile();
     loadDefault();
     loadDeleteButton();
+    loadLogoutButton();
 });
 
 async function loadProfile(){
@@ -274,6 +275,28 @@ async function loadDeleteButton(){
             console.error(error);
             alert('Something went wrong'+response.error);
         }
+    });
+}
+
+async function loadLogoutButton(){
+    const logoutBtn = document.getElementById("logout-btn");
+    const confirmLogout = document.getElementById("confirm-logout-account");
+    const confirmLogoutYes = document.getElementById("confirm-logout-yes");
+    const confirmLogoutNo = document.getElementById("confirm-logout-no");
+
+    logoutBtn.addEventListener('click', async function(){
+        logoutBtn.style.display = "none";
+        confirmLogout.style.display = "inline";
+
+    });
+
+    confirmLogoutNo.addEventListener('click', async function(){
+        logoutBtn.style.display = "inline";
+        confirmLogout.style.display = "none";
+    });
+    
+    confirmLogoutYes.addEventListener('click', async function (){
+        alert('Logout');x
     });
 }
   
