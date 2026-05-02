@@ -18,10 +18,12 @@ document.addEventListener("DOMContentLoaded", () => {
 document.addEventListener("DOMContentLoaded", () => {
   const role = localStorage.getItem("role");
   const homeLink = document.getElementById("home-link");
+  const topNavBar = document.getElementById("topNav");
 
   if (!homeLink) return;
 
   if (role === "organization") {
+    topNavBar.styles.display = "none"
     homeLink.href = "organization_home.html";
   } else {
     homeLink.href = "home_traveler.html";
