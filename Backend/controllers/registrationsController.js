@@ -43,7 +43,7 @@ exports.getFullRegistrations = async (req, res) => {
         u.last_name,
         u.email,
         p.program_name,
-        p.description,
+        p.description
       FROM registrations r
       JOIN users u ON u.user_id = r.user_id
       JOIN programs p ON p.program_id = r.program_id
