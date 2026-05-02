@@ -301,6 +301,13 @@ async function loadLogoutButton(){
                 method: "POST",
                 credentials: "include"
             });
+            const logoutresponse = await reponse.json();
+
+            if (logoutresponse.message=="Logged out"){
+                window.location.href("./login.html")
+            }else{
+                alert("trouble logging out");
+            }
             
         }catch(error){
             alert(error);
