@@ -23,6 +23,7 @@ a { text-decoration: none; color: inherit; }
   align-items:center;
   gap: 28px;
   margin-left: 40px;
+  margin-right:50px;
 }
 
 .top-nav a {
@@ -46,7 +47,9 @@ a { text-decoration: none; color: inherit; }
   place-items: center;
   font-size: 13px;
   font-weight: 700;
-  
+}
+.profile-header{
+  margin-left:auto;
 }
 
 
