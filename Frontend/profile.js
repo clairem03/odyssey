@@ -6,6 +6,7 @@ const userId = localStorage.getItem("userId");
 console.log("User ID:", userId);
 
 document.addEventListener("DOMContentLoaded", () => {
+    checkAuth();
     loadProfile();
     loadDefault();
     loadDeleteButton();
@@ -315,6 +316,8 @@ async function loadLogoutButton(){
         }
     });
 }
+
+
   
 
   
