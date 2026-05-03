@@ -112,29 +112,21 @@ async function loadtriphomeWreg(){
 };
 
 async function loadRegTrip(){
-  const reg_info_container = document.getElementById("trip-reg-info");
+  try{
+    const response_reg_info = await fetch("/users/"+String(userId)+"/sensitive");
+    const reg_info = await response_reg_info.json();
+    
+    const input_dietRestrict = document.getElementById("input-diet-restrict");
+    const input_medicalInfo = document.getElementById("input-medical-info");
+    const input_emergencyName = document.getElementById("input-emergency-name");
+    const input_emergencyPhone = document.getElementById("input-emergency-phone");
 
-  reg_info_container.innerHTML=`
-        <h2 class="form-title">Register for This Trip</h2>
+    input_dietRestrict.value = reg_info.dietary_restrictions;
+    input_medicalInfo.value = reg_info.medical_info;
+    input_emergencyName.value = reg_info.emergency_contact_name;
+    input_emergencyPhone.value = reg_info.emergency_contact_phone;
 
-        <label>Dietary Restrictions</label>
-        <input type="text" placeholder="None / Vegetarian / Vegan / GF..." />
-
-        <label>Medical Considerations</label>
-        <input type="text" placeholder="Any conditions we should know..."/>
-
-        <label>Emergency Contact Name</label>
-        <input type="text" placeholder="Full name" />
-
-        <label>Emergency Contact Phone</label>
-        <input type="text" placeholder="(555) 000-0000" />
-
-        <div class="waiver-row">
-          <input type="checkbox" id="waiver" />
-          <label for="waiver">I agree to the waiver</label>
-        </div>
-  `
-  const trip_reg_btn = document.getElementById("home-reg-btn");
+    const trip_reg_btn = document.getElementById("home-reg-btn");
 
       trip_reg_btn.addEventListener("click", async function(e){
       try {
@@ -166,7 +158,9 @@ async function loadRegTrip(){
         }
             
     });
-
+  }catch(error){
+    console.log(error);
+  }
 
 };
 
