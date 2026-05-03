@@ -142,10 +142,10 @@ async function loadDefault(){
         const sensitive = await response_s.json();
 
        
-        let   diet_restrict = sensitive.dietary_restrictions || " ";
-        let   medicalInfo = sensitive.medical_info || " ";
-        let   emergency_name = sensitive.emergency_contact_name || " ";
-        let   emergency_phone_num = sensitive.emergency_contact_phone || " ";
+        let   diet_restrict = sensitive.dietary_restrictions ?? "";
+        let   medicalInfo = sensitive.medical_info ?? "";
+        let   emergency_name = sensitive.emergency_contact_name ?? "";
+        let   emergency_phone_num = sensitive.emergency_contact_phone ?? "";
 
         
 
