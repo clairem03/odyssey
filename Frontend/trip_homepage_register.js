@@ -121,10 +121,10 @@ async function loadRegTrip(){
     const input_emergencyName = document.getElementById("input-emergency-name");
     const input_emergencyPhone = document.getElementById("input-emergency-phone");
 
-    input_dietRestrict.value = reg_info.dietary_restrictions || " ";
-    input_medicalInfo.value = reg_info.medical_info || " ";
-    input_emergencyName.value = reg_info.emergency_contact_name || " ";
-    input_emergencyPhone.value = reg_info.emergency_contact_phone || " ";
+    input_dietRestrict.value = reg_info.dietary_restrictions ?? "";
+    input_medicalInfo.value = reg_info.medical_info ?? "";
+    input_emergencyName.value = reg_info.emergency_contact_name ?? "";
+    input_emergencyPhone.value = reg_info.emergency_contact_phone ?? "";
 
     console.log(reg_info.dietary_restrictions)
     console.log(input_dietRestrict.value);
