@@ -696,3 +696,27 @@ input[readonly] {
       }
       .leader-actions { width: 100%; }
     }
+
+    /* ============================================================
+      Rooster
+    ============================================================ */
+     table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 10px;
+      border: 1px solid #ddd;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background-color: #f4f4f4;
+      font-weight: bold;
+    }
+
+    tr:nth-child(even) {
+      background-color: #fafafa;
+    }
