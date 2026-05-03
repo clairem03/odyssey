@@ -154,9 +154,9 @@ async function loadRegTrip(){
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             dietary_restrictions: input_dietRestrict.value,
-            medical_info: input_medicalInfo,
-            emergency_contact_name: input_emergencyName,
-            emergency_contact_phone: input_emergencyPhone
+            medical_info: input_medicalInfo.value,
+            emergency_contact_name: input_emergencyName.value,
+            emergency_contact_phone: input_emergencyPhone.value
           })
         });
         

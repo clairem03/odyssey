@@ -26,7 +26,7 @@ async function loadOrgPrograms(){
                 </div>
 
                 <div>
-                    <a class="btn">View Roster</a>
+                    <a class="btn" href= "trip_roster.html?id=${program.program_id}&name=${program.program_name}"">View Roster</a>
                     <a href="trip_detail.html?id=${program.program_id}" class="btn">Edit</a>
                 </div>
                 

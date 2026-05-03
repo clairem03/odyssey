@@ -1,0 +1,45 @@
+const params = new URLSearchParams(window.location.search);
+const programId = params.get("id");
+console.log("Trip ID:", programId);
+const programName = params.get("name");
+console.log(programName);
+
+document.addEventListener("DOMContentLoaded", ()=>{
+    loadRegistrations();
+});
+
+async function loadRegistrations(){
+    const response = await fetch("/registrations/full");
+    const registrations = await response.json();
+
+    let trip_title = document.getElementById("trip-title");
+    trip_title.innerHTML = ` ${programName}`;
+    
+    let table_container = document.getElementById("rosterBody")
+
+     for (const registration of registrations){
+        const r_pid = registration.program_id; 
+        if ((Number(programId) === Number(r_pid))&&(registration.status==="active")) {
+            let reg_user = registration.user_id;
+            let u_response = await fetch("/users/"+String(reg_user));
+            let user = await u_response.json();
+            let s_response = await fetch("/users/"+String(reg_user)+"/sensitive");
+            let user_info = await s_response.json();
+
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${user.first_name ?? ""}</td>
+                <td>${user.last_name ?? ""}</td>
+                <td>${user.email ?? ""}</td>
+                <td>${user_info.dietary_restrictions ?? ""}</td>
+                <td>${user_info.medical_information ?? ""}</td>
+                <td>${user_info.emergency_contact_name ?? ""}</td>
+                <td>${user_info.emergency_contact_phone ?? ""}</td>
+            `;
+
+            table_container.appendChild(row);
+
+        }
+     }
+};
