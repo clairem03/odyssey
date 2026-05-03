@@ -41,7 +41,7 @@ async function loadRegistrations(){
 
             const button = row.querySelector("button");
 
-            button.addEventListener("click", () => {
+            button.addEventListener("click", async() => {
                 try{
                 
                     const res = await fetch(`/registrations/${registration.registration_id}`, {
