@@ -29,6 +29,7 @@ async function loadRegistrations(){
             const row = document.createElement("tr");
 
             row.innerHTML = `
+                <td><button class="btn">Delete Registered User</button></td>
                 <td>${user.first_name ?? ""}</td>
                 <td>${user.last_name ?? ""}</td>
                 <td>${user.email ?? ""}</td>
@@ -37,6 +38,25 @@ async function loadRegistrations(){
                 <td>${user_info.emergency_contact_name ?? ""}</td>
                 <td>${user_info.emergency_contact_phone ?? ""}</td>
             `;
+
+            const button = card.querySelector("button");
+
+            button.addEventListener("click", () => {
+                try{
+                
+                    const res = await fetch(`/registrations/${registration.registration_id}`, {
+                        method: "DELETE"
+                    });
+                    if (res.ok) {
+                        loadRegistrations();
+                    } else {
+                        alert("Failed to remove participant.");
+                    }
+   
+                }catch(error){
+                    console.log(error);
+                }
+            });
 
             table_container.appendChild(row);
 
