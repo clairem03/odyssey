@@ -135,7 +135,7 @@ async function loadRegTrip(){
     const regChange = document.querySelectorAll("#trip-reg-info input");
     const editRegBtn = document.getElementById("edit-reg-btn");
     const saveRegBtn = document.getElementById("save-reg-btn");
-    const noFillMsg = document.getElementById("no-fill-msg");
+    
     const trip_reg_btn = document.getElementById("home-reg-btn");
     const confirm_reg_msg = document.getElementById("confirm-reg-msg");
     const confirmRegYes = document.getElementById("confirm-reg-yes");
@@ -148,10 +148,6 @@ async function loadRegTrip(){
     });
 
     saveRegBtn.addEventListener('click', async function() {
-      if (!input_dietRestrict.value || !input_medicalInfo.value || !input_emergencyName.value || !input_emergencyPhone.value) {
-          noFillMsg.style.display = 'inline'
-          return;
-      }
       try{
         const response = await fetch("/users/" + String(userId) + "/sensitive", {
           method: "PUT",
@@ -168,7 +164,7 @@ async function loadRegTrip(){
           alert("Changes saved"); 
           saveRegBtn.style.display="none";
           editRegBtn.style.display="inline";
-          noFillMsg.style.display = 'none';
+          
         }
         if(!response.ok){
                 alert('Something went wrong'+response.error);
