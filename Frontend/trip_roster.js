@@ -16,6 +16,7 @@ async function loadRegistrations(){
     trip_title.innerHTML = ` ${programName}`;
     
     let table_container = document.getElementById("rosterBody")
+    table_container.innerHTML = ` `
 
      for (const registration of registrations){
         const r_pid = registration.program_id; 
