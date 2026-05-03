@@ -39,7 +39,7 @@ async function loadRegistrations(){
                 <td>${user_info.emergency_contact_phone ?? ""}</td>
             `;
 
-            const button = card.querySelector("button");
+            const button = row.querySelector("button");
 
             button.addEventListener("click", () => {
                 try{
