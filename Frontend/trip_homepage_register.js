@@ -148,11 +148,13 @@ async function loadRegTrip(){
     });
 
     saveRegBtn.addEventListener('click', async function() {
-      if (!input_dietRestrict || !input_medicalInfo || !input_emergencyName || !input_emergencyPhone) {
+      if (!input_dietRestrict.value || !input_medicalInfo.value || !input_emergencyName.value || !input_emergencyPhone.value) {
           noFillMsg.style.display = 'inline'
           return;
       }
       alert("Changes saved"); 
+      saveRegBtn.style.display="none";
+      editRegBtn.style.display="inline";
       noFillMsg.style.display = 'none';
     
     });
