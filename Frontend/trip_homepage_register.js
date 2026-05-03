@@ -19,14 +19,17 @@ document.addEventListener("DOMContentLoaded", () => {
   const role = localStorage.getItem("role");
   const homeLink = document.getElementById("home-link");
   const topNavBar = document.getElementById("topNav");
+  const profileLink = document.getElementById("profile-link");
 
   if (!homeLink) return;
 
   if (role === "organization") {
     topNavBar.style.display = "none"
     homeLink.href = "organization_home.html";
+    profileLink.href = "organization_profile.html"
   } else {
     homeLink.href = "home_traveler.html";
+    profileLink.href = "profile.html"
     
   }
 });
@@ -129,9 +132,42 @@ async function loadRegTrip(){
     console.log(reg_info.dietary_restrictions)
     console.log(input_dietRestrict.value);
 
+    const regChange = document.querySelectorAll("#trip-reg-info input");
+    const editRegBtn = document.getElementById("edit-reg-btn");
+    const saveRegBtn = document.getElementById("save-reg-btn");
+    const noFillMsg = document.getElementById("no-fill-msg");
     const trip_reg_btn = document.getElementById("home-reg-btn");
+    const confirm_reg_msg = document.getElementById("confirm-reg-msg");
+    const confirmRegYes = document.getElementById("confirm-reg-yes");
+    const confirmRegNo = document.getElementById("confirm-reg-no");
 
-      trip_reg_btn.addEventListener("click", async function(e){
+    editRegBtn.addEventListener('click', async function() {
+      regChange.forEach(input => input.removeAttribute('readonly'));
+      editRegBtn.style.display = 'none';
+      saveRegBtn.style.display = 'inline';
+    });
+
+    saveRegBtn.addEventListener('click', async function() {
+      if (!input_dietRestrict || !input_medicalInfo || !input_emergencyName || !input_emergencyPhone) {
+          noFillMsg.style.display = 'inline'
+          return;
+      }
+      alert("Changes saved"); 
+      noFillMsg.style.display = 'none';
+    
+    });
+    trip_reg_btn.addEventListener('click', async function(){
+      trip_reg_btn.style.display = "none"
+      confirm_reg_msg.style.display = "inline"
+
+    } );
+
+    confirmRegNo.addEventListener('click', async function() {
+      confirm_reg_msg.style.display = "none";
+      trip_reg_btn.style.display = "inline";
+    });
+
+    confirmRegYes.addEventListener("click", async function(e){
       try {
             const response = await fetch("/registrations", {
                 method: "POST",

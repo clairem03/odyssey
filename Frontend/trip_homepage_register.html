@@ -21,7 +21,7 @@
     <a href="browse_trips.html" class="active">Browse Trips</a>
     <a href="my_trips.html">My Trips</a>
   </nav>
- <a href="/profile.html" class="avatar" title="Profile" style="text-decoration:none;margin-left:auto;">JS</a>
+ <a id="profile-link" href="/profile.html" class="avatar" title="Profile" style="text-decoration:none;margin-left:auto;">JS</a>
 </header>
 
 <main>
@@ -58,10 +58,7 @@
       <div class="save-row" style="margin-top:14px; margin-bottom: 14px; display:flex; gap:10px; align-items:center;">
         <button class="primary-btn" id="edit-reg-btn">Edit</button>
         <button class="primary-btn" id="save-reg-btn" style="display:none;">Save Changes</button>
-        <span id="confirm-change-msg" style="display:none; font-size:13px; color:#2e7d32;">Are you sure?
-          <button class="btn" id="confirm-change-yes">Yes, save</button>
-          <button class="btn" id="confirm-change-no">Cancel</button>
-        </span>
+        <span id="no-fill-msg" style="display:none; font-size:13px; color:#c45b5b;">Please fill all fields</span>
       </div>
       <button class="primary-btn full-width" id="home-reg-btn">Confirm Registration</button>
       <span id="confirm-reg-msg" style="display:none; font-size:13px; color:#2e7d32;">Are you sure you want to register for this trip?
