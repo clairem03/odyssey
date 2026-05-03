@@ -152,10 +152,32 @@ async function loadRegTrip(){
           noFillMsg.style.display = 'inline'
           return;
       }
-      alert("Changes saved"); 
-      saveRegBtn.style.display="none";
-      editRegBtn.style.display="inline";
-      noFillMsg.style.display = 'none';
+      try{
+        const response = await fetch("/users/" + String(userId) + "/sensitive", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            dietary_restrictions: input_dietRestrict.value,
+            medical_info: input_medicalInfo,
+            emergency_contact_name: input_emergencyName,
+            emergency_contact_phone: input_emergencyPhone
+          })
+        });
+        
+        if(response.ok){
+          alert("Changes saved"); 
+          saveRegBtn.style.display="none";
+          editRegBtn.style.display="inline";
+          noFillMsg.style.display = 'none';
+        }
+        if(!response.ok){
+                alert('Something went wrong'+response.error);
+        }
+
+      }catch(error){
+        console.log(error);
+      }
+     
     
     });
     trip_reg_btn.addEventListener('click', async function(){
