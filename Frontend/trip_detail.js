@@ -143,7 +143,7 @@ function wireButtons() {
     });
     document.getElementById("cancel-trip-btn").addEventListener("click", cancelTrip);
     document.getElementById("view-as-traveler-btn").addEventListener("click", () => {
-        window.open(`trip_homepage_register.html?id=${programId}`, "_blank");
+        window.location.href=`trip_homepage_register.html?id=${programId}`;
     });
 }
 
