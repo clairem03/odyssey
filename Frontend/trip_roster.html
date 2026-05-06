@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recreation Programn - Trip Roster</title>
+    <link rel="stylesheet" href="css/styles.css">
+
+    <script src="./js/auth.js"> </script>
+    <script> checkAuth(); </script>
+    <script> checkOrg();</script>
+    <script src="./trip_roster.js"> </script>
+</head>
+<body>
+    <header class="app-header">
+
+        <a href="organization_home.html" class="brand" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;">
+            <img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;">
+            <span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span>
+        </a>
+        <div class="profile-header"><a href="organization_profile.html" class="avatar" title="Profile" style="text-decoration:none;margin-left:auto;">JS</a></div>
+    
+    </header>
+
+    <main class="page">
+         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <a href="organization_home.html" style="font-size:13px;color:#666;">← Back to Organization Home</a>
+        </div>
+        <h1 class="page-title">Trip Roster</h1>
+        <p class="page-subtitle">Organization Leader · View Registrations</p>
+
+        <section class="about-box" >
+            <h1 class="page-title" id="trip-title">Trip Roster</h1>
+            <table id="rosterTable">
+                <thead>
+                <tr>
+                    <th>    </th>
+                    <th>First Name</th>
+                    <th>Last Name</th>
+                    <th>Email</th>
+                    <th>Dietary Restrictions</th>
+                    <th>Medical Information</th>
+                    <th>Emergency Contact Name</th>
+                    <th>Emergency Contact Phone</th>
+                </tr>
+                </thead>
+                <tbody id="rosterBody">
+               
+                </tbody>
+            </table>
+        </section>
+        
+    </main>
+    
+</body>
+</html>

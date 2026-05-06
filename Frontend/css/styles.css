@@ -20,9 +20,10 @@ a { text-decoration: none; color: inherit; }
 
 .top-nav {
   display: flex;
+  align-items:center;
   gap: 28px;
-  margin-left: auto;
-  margin-right: auto;
+  margin-left: 400px;
+  
 }
 
 .top-nav a {
@@ -47,6 +48,10 @@ a { text-decoration: none; color: inherit; }
   font-size: 13px;
   font-weight: 700;
 }
+.profile-header{
+  margin-left:auto;
+}
+
 
 /* ============================================================
    LOGIN 
@@ -267,12 +272,18 @@ textarea {
    TRIP DETAIL 
 ============================================================ */
 .trip-hero {
+  width: 100%;
   height: 180px;
-  background: #eee;
-  border-bottom: 1px solid #ddd;
-  place-items: center;
-  color: #666;
   overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.trip-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;   /* 🔥 this is the key */
 }
 
 .trip-content {
@@ -690,4 +701,28 @@ input[readonly] {
         align-items: flex-start;
       }
       .leader-actions { width: 100%; }
+    }
+
+    /* ============================================================
+      Rooster
+    ============================================================ */
+     table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 10px;
+      border: 1px solid #ddd;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background-color: #f4f4f4;
+      font-weight: bold;
+    }
+
+    tr:nth-child(even) {
+      background-color: #fafafa;
     }

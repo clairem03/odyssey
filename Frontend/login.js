@@ -133,10 +133,15 @@ register_btn.addEventListener("click", async function () {
 
         setTimeout(() => {
             const role = localStorage.getItem("role");
-            if (role === "admin") {
+            if (role === "organization") {
                 window.location.href = "/organization_home.html";
-            } else {
+                console.log("org")
+            } else if(role==="admin") {
+                window.location.href = "/home_traveler.html"
+                console.log("admin")
+            }else {
                 window.location.href = "/home_traveler.html";
+                console.log("else");
             }
         }, REDIRECT_DELAY_MS);
 
@@ -192,10 +197,16 @@ login_btn.addEventListener("click", async function () {
         showBanner("Logged in successfully. Redirecting...", "success");
 
         setTimeout(() => {
-            if (data.user.role === "admin") {
+            const role = localStorage.getItem("role");
+            if (role === "organization") {
                 window.location.href = "/organization_home.html";
-            } else {
+                console.log("org")
+            } else if(role==="admin") {
+                window.location.href = "/home_traveler.html"
+                console.log("admin")
+            }else {
                 window.location.href = "/home_traveler.html";
+                console.log("else");
             }
         }, REDIRECT_DELAY_MS);
 

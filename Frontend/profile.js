@@ -141,19 +141,13 @@ async function loadDefault(){
         const response_s = await fetch("/users/" + String(userId)+"/sensitive");
         const sensitive = await response_s.json();
 
-       let  diet_restrict = '', 
-            medicalInfo = '', 
-            emergency_name = '', 
-            emergency_phone_num = '';
-        if (!sensitive || Object.keys(sensitive).length === 0) {
-            console.log("No sensitive info found");
-        } else {
-            diet_restrict = sensitive.dietary_restrictions;
-            medicalInfo = sensitive.medical_info;
-            emergency_name = sensitive.emergency_contact_name;
-            emergency_phone_num = sensitive.emergency_contact_phone;
+       
+        let   diet_restrict = sensitive.dietary_restrictions ?? "";
+        let   medicalInfo = sensitive.medical_info ?? "";
+        let   emergency_name = sensitive.emergency_contact_name ?? "";
+        let   emergency_phone_num = sensitive.emergency_contact_phone ?? "";
 
-        }
+        
 
         const default_change = document.getElementById("change-default");
 

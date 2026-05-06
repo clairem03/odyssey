@@ -119,7 +119,7 @@ async function removeRegistration(registrationId) {
     if (!confirm("Remove this participant from the trip?")) return;
 
     try {
-        const res = await fetch(`${API_BASE}/registrations/${registrationId}`, {
+        const res = await fetch(`/registrations/${registrationId}`, {
             method: "DELETE"
         });
         if (res.ok) {
