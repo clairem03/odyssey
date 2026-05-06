@@ -23,7 +23,7 @@ async function loadRegistrations(){
         const r_pid = registration.program_id; 
         if ((Number(programId) === Number(r_pid))&&(registration.status==="active")) {
             let reg_user = registration.user_id;
-            const u_response = await fetch(`/users/${userId}`, {
+            const u_response = await fetch(`/users/${reg_user}`, {
                 credentials: "include"
             });
             if (!u_response.ok) {
