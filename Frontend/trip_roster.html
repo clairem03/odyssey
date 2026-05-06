@@ -49,9 +49,16 @@
         
     </main>
     
-    <script src="./js/auth.js"> </script>
-    
-    <script> checkOrg();</script>
-    <script src="./trip_roster.js"> </script>
+    <script src="./js/auth.js"></script>
+
+    <script>
+        (async () => {
+        await checkOrg();
+
+        const script = document.createElement("script");
+        script.src = "./trip_roster.js";
+        document.body.appendChild(script);
+        })();
+    </script>
 </body>
 </html>

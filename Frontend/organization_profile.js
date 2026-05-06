@@ -48,7 +48,7 @@ async function loadProfile() {
         const profile = await userRes.json();
         const orgInfo = orgRes.ok ? await orgRes.json() : {};
 
-        currentRole = profile.role || "admin";
+        currentRole = profile.role || "organizer";
 
         // Sidebar
         const fullName = `${profile.first_name || ""} ${profile.last_name || ""}`.trim();
