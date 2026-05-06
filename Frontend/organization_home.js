@@ -1,5 +1,8 @@
 document.addEventListener("DOMContentLoaded", () => {
     loadOrgPrograms();
+    console.log("userId:", localStorage.getItem("userId"));
+    console.log("role:", localStorage.getItem("role"));
+    console.log("token:", localStorage.getItem("token"));
 });
 
 async function loadOrgPrograms(){

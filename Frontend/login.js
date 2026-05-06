@@ -126,7 +126,7 @@ register_btn.addEventListener("click", async function () {
         // Expected response shape: { user: { id, email, role } }
         if (data.user && data.user.id) {
             localStorage.setItem("userId", data.user.id);
-            localStorage.setItem("role",   data.user.role || "participant");
+            localStorage.setItem("role",   data.user.role);
         }
 
         showBanner("Account created. Welcome to Odyssey!", "success");
@@ -192,7 +192,7 @@ login_btn.addEventListener("click", async function () {
         // Success — store user info and redirect
         // Expected response shape: { user: { id, email, role } }
         localStorage.setItem("userId", data.user.id);
-        localStorage.setItem("role",   data.user.role || "participant");
+        localStorage.setItem("role",   data.user.role);
 
         showBanner("Logged in successfully. Redirecting...", "success");
 
