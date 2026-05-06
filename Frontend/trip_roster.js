@@ -23,13 +23,23 @@ async function loadRegistrations(){
         const r_pid = registration.program_id; 
         if ((Number(programId) === Number(r_pid))&&(registration.status==="active")) {
             let reg_user = registration.user_id;
-            const response = await fetch(`/users/${userId}`, {
+            const u_response = await fetch(`/users/${userId}`, {
                 credentials: "include"
             });
+            if (!u_response.ok) {
+                const text = await response.text();
+                console.error("Server error:", response.status, text);
+                return;
+            }
             let user = await u_response.json();
              let s_response = await fetch(`/users/${reg_user}/sensitive`, {
                 credentials: "include"
             });
+            if (!s_response.ok) {
+                const text = await s_response.text();
+                console.error("Sensitive info fetch failed:", s_response.status, text);
+                return;
+            }
             let user_info = await s_response.json();
 
             const row = document.createElement("tr");
