@@ -11,7 +11,8 @@ console.log("Trip ID:", programId);
 // snapshot of the program so "Revert" can restore the form
 let originalProgram = null;
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+    await checkOrg();
     if (!programId) {
         showStatus("No trip id in URL. Go back to Organization Home and click a trip.", true);
         return;

@@ -4,7 +4,8 @@ console.log("Trip ID:", programId);
 const programName = params.get("name");
 console.log(programName);
 
-document.addEventListener("DOMContentLoaded", ()=>{
+document.addEventListener("DOMContentLoaded", async ()=>{
+    await checkOrg();
     loadRegistrations();
 });
 

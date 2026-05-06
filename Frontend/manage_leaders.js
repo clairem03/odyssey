@@ -80,7 +80,8 @@ let searchFilter = "";
 // ============================================================
 // INIT
 // ============================================================
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+    await checkOrg();
     renderAll();
     wireEvents();
 });
