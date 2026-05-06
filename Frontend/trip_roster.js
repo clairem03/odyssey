@@ -23,9 +23,13 @@ async function loadRegistrations(){
         const r_pid = registration.program_id; 
         if ((Number(programId) === Number(r_pid))&&(registration.status==="active")) {
             let reg_user = registration.user_id;
-            let u_response = await fetch("/users/"+String(reg_user));
+            const response = await fetch(`/users/${userId}`, {
+                credentials: "include"
+            });
             let user = await u_response.json();
-            let s_response = await fetch("/users/"+String(reg_user)+"/sensitive");
+             let s_response = await fetch(`/users/${reg_user}/sensitive`, {
+                credentials: "include"
+            });
             let user_info = await s_response.json();
 
             const row = document.createElement("tr");
