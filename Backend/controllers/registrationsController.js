@@ -32,16 +32,12 @@ exports.getFullRegistrations = async (req, res) => {
   try {
     let query = `
       SELECT
-        r.registration_id,
+        r.registration_id ,
         r.user_id,
         r.program_id,
         r.registration_date,
         r.status,
         r.paid,
-        r.dietary_restrictions,
-        r.medical_information,
-        r.emergencycontact_name,
-        r.emergencycontact_phonenumber,
         r.waiver,
         u.first_name,
         u.last_name,

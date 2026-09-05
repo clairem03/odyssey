@@ -16,7 +16,7 @@ create_trip_btn.addEventListener("click", async function(e){
 
 
     try {
-        const response = await fetch("http://sddec26-08.ece.iastate.edu:8082/programs/", {
+        const response = await fetch("/programs/", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -39,7 +39,7 @@ create_trip_btn.addEventListener("click", async function(e){
         const text = await response.json();
 
         if (response.ok) {
-            
+            window.location.href="/organization_home.html";
             console.log(text);
         } else {
             

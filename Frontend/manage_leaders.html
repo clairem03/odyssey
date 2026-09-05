@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Recreation Program — Manage Trip Leaders</title>
+  <link rel="stylesheet" href="css/styles.css">
+
+
+</head>
+<body>
+
+<header class="app-header">
+  <a href="organization_home.html" class="brand" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;">
+    <img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;">
+    <span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span>
+  </a>
+  <a href="organization_profile.html" class="avatar" title="Profile" style="text-decoration:none;margin-left:auto;">JS</a>
+</header>
+
+<main class="page">
+
+  <div style="margin-bottom:8px;">
+    <a href="organization_home.html" style="font-size:13px;color:#666;">← Back to Organization Home</a>
+  </div>
+
+  <h1 class="page-title">Manage Trip Leaders</h1>
+  <p class="page-subtitle">Invite leaders, manage your roster, and assign them to trips</p>
+
+  <!-- Summary stats -->
+  <section class="org-summary-grid" style="margin-top:18px;">
+    <div class="stat-box">
+      <strong>Active Leaders</strong>
+      <p id="stat-active-leaders">0 in your roster</p>
+    </div>
+    <div class="stat-box">
+      <strong>Pending Invitations</strong>
+      <p id="stat-pending">0 awaiting response</p>
+    </div>
+    <div class="stat-box">
+      <strong>Active Assignments</strong>
+      <p id="stat-assignments">0 leader–trip pairings</p>
+    </div>
+  </section>
+
+  <!-- Invite by Email -->
+  <section class="about-box" style="margin-top:24px;">
+    <h2 style="margin-top:0;">Invite a New Trip Leader</h2>
+    <p style="color:#666;font-size:13px;margin-top:0;">
+      Enter an email and (optionally) a name. They'll receive an invitation to join your organization as a trip leader.
+    </p>
+    <div class="invite-form">
+      <div>
+        <label for="invite-first">First Name (optional)</label>
+        <input type="text" id="invite-first" placeholder="Jane">
+      </div>
+      <div>
+        <label for="invite-last">Last Name (optional)</label>
+        <input type="text" id="invite-last" placeholder="Doe">
+      </div>
+      <div>
+        <label for="invite-email">Email</label>
+        <input type="email" id="invite-email" placeholder="jdoe@iastate.edu">
+      </div>
+      <button class="primary-btn" id="invite-btn" type="button">Send Invitation</button>
+    </div>
+    <p id="invite-status" style="margin-top:10px;font-size:13px;"></p>
+  </section>
+
+  <!-- Trip Leader Bank -->
+  <section class="about-box" style="margin-top:24px;">
+    <h2 style="margin-top:0;">Trip Leader Bank</h2>
+    <p style="color:#666;font-size:13px;margin-top:0;">
+      Your organization's pool of past and current trip leaders. Use the search to find someone, then assign them to a trip.
+    </p>
+    <input class="search-bar" id="leader-search" type="text" placeholder="Search by name or email...">
+    <div id="leader-list">
+      <p class="empty-state">Loading leaders...</p>
+    </div>
+  </section>
+
+  <!-- Pending Invitations -->
+  <section class="about-box" style="margin-top:24px;">
+    <h2 style="margin-top:0;">Pending Invitations</h2>
+    <p style="color:#666;font-size:13px;margin-top:0;">
+      Invitations that have been sent but not yet accepted.
+    </p>
+    <div id="pending-list">
+      <p class="empty-state">Loading invitations...</p>
+    </div>
+  </section>
+
+</main>
+
+<!-- Assign to Trip Modal -->
+<div class="modal-overlay" id="assign-modal">
+  <div class="modal-box">
+    <h2 id="modal-title">Assign to Trip</h2>
+    <p class="modal-sub" id="modal-subtitle"></p>
+    <div id="modal-trip-list"></div>
+    <div class="modal-actions">
+      <button class="btn" id="modal-cancel" type="button">Done</button>
+    </div>
+  </div>
+</div>
+
+<script src="./js/auth.js"></script>
+<script> checkAuth(); </script>
+<script src="./manage_leaders.js"></script>
+</body>
+</html>

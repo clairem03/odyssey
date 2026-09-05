@@ -2,7 +2,7 @@
 // Loads a program's full details into an editable form, displays roster,
 // and allows saving updates or cancelling the trip
 
-const API_BASE = "http://sddec26-08.ece.iastate.edu:3000";
+//const API_BASE = "http://sddec26-08.ece.iastate.edu:3000";
 
 const params = new URLSearchParams(window.location.search);
 const programId = params.get("id");
@@ -24,8 +24,8 @@ document.addEventListener("DOMContentLoaded", () => {
 async function loadTripDetails() {
     try {
         const [progRes, regRes] = await Promise.all([
-            fetch(`${API_BASE}/programs/${programId}`),
-            fetch(`${API_BASE}/registrations/full?program_id=${programId}`)
+            fetch(`/programs/${programId}`),
+            fetch(`/registrations/full?program_id=${programId}`)
         ]);
 
         const program = await progRes.json();
@@ -119,7 +119,7 @@ async function removeRegistration(registrationId) {
     if (!confirm("Remove this participant from the trip?")) return;
 
     try {
-        const res = await fetch(`${API_BASE}/registrations/${registrationId}`, {
+        const res = await fetch(`/registrations/${registrationId}`, {
             method: "DELETE"
         });
         if (res.ok) {
@@ -187,7 +187,7 @@ async function saveChanges() {
     }
 
     try {
-        const res = await fetch(`${API_BASE}/programs/${programId}`, {
+        const res = await fetch(`/programs/${programId}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
@@ -219,7 +219,7 @@ async function cancelTrip() {
     if (!confirmed) return;
 
     try {
-        const res = await fetch(`${API_BASE}/programs/${programId}`, {
+        const res = await fetch(`/programs/${programId}`, {
             method: "DELETE"
         });
         if (res.ok) {
