@@ -32,6 +32,9 @@ app.use("/registrations", require("./routes/registrations"));
 app.use("/organizations", require("./routes/organizations"));
 app.use("/", require("./routes/sensitiveInfo"));
 
+// Redirect root to login
+app.get("/", (req, res) => res.redirect("/login.html"));
+
 // Test routes
 app.get("/test", (req, res) => res.send("API working"));
 
