@@ -791,7 +791,318 @@ input[readonly] {
   color: #222;
 }
 
-.brand img { height: 40px; width: auto; display: block; }
+.brand img { height: 44px; width: auto; display: block; }
+
+/* ============================================================
+   BROWSE TRIPS REDESIGN
+============================================================ */
+
+/* Hero */
+.browse-hero {
+  position: relative;
+  height: 420px;
+  background: url("../images/loginbackground.jpeg") center/cover no-repeat;
+  display: flex;
+  align-items: center;
+  padding: 0 48px;
+  overflow: hidden;
+}
+
+.browse-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgba(0,0,0,0.62) 55%, rgba(0,0,0,0.2));
+}
+
+.browse-hero-overlay {
+  position: relative;
+  z-index: 1;
+  max-width: 560px;
+  color: #fff;
+}
+
+.browse-hero-eyebrow {
+  margin: 0 0 10px 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  opacity: 0.8;
+}
+
+.browse-hero-title {
+  margin: 0 0 12px 0;
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.browse-hero-sub {
+  margin: 0 0 22px 0;
+  font-size: 14px;
+  line-height: 1.6;
+  opacity: 0.88;
+}
+
+.browse-search-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.browse-search-wrap {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-radius: 6px;
+  padding: 0 12px;
+  flex: 1;
+  max-width: 420px;
+}
+
+.browse-search-icon {
+  color: #888;
+  flex-shrink: 0;
+  margin-right: 8px;
+}
+
+.browse-search-input {
+  border: none;
+  outline: none;
+  font-size: 13px;
+  padding: 10px 0;
+  width: 100%;
+  color: #222;
+  background: transparent;
+}
+
+.browse-explore-btn {
+  background: #2e7d32;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.browse-explore-btn:hover { background: #1b5e20; }
+
+.filter-toggle-btn {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.4);
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+
+.filter-toggle-btn:hover { background: rgba(255,255,255,0.25); }
+
+/* Section headings below hero */
+.browse-section-title {
+  margin: 28px 0 4px 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.browse-section-sub {
+  margin: 0 0 18px 0;
+  font-size: 13px;
+  color: #666;
+}
+
+/* Trip cards — new style */
+.trip-card-new {
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  cursor: pointer;
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+
+.trip-card-new:hover {
+  box-shadow: 0 6px 24px rgba(0,0,0,0.12);
+  transform: translateY(-2px);
+}
+
+.trip-img-wrap {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+  background: #ccc;
+}
+
+.trip-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.trip-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  border-radius: 4px;
+  padding: 3px 8px;
+}
+
+.trip-badge-open {
+  background: #e67e22;
+  color: #fff;
+}
+
+.trip-badge-full {
+  background: #b23b3b;
+  color: #fff;
+}
+
+.trip-card-body {
+  padding: 12px 14px 14px;
+}
+
+.trip-card-name {
+  margin: 0 0 8px 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #222;
+}
+
+.trip-card-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.trip-card-registered {
+  font-size: 12px;
+  color: #888;
+}
+
+.trip-card-price {
+  font-size: 14px;
+  font-weight: 700;
+  color: #2e7d32;
+}
+
+/* Filter Panel */
+.filter-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.35);
+  z-index: 99;
+}
+
+.filter-backdrop.open { display: block; }
+
+.filter-panel {
+  position: fixed;
+  top: 0;
+  right: -340px;
+  width: 320px;
+  height: 100vh;
+  background: #fff;
+  z-index: 100;
+  box-shadow: -4px 0 20px rgba(0,0,0,0.12);
+  display: flex;
+  flex-direction: column;
+  transition: right 0.25s ease;
+  overflow-y: auto;
+}
+
+.filter-panel.open { right: 0; }
+
+.filter-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid #eee;
+}
+
+.filter-panel-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.filter-panel-close {
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  color: #666;
+  line-height: 1;
+  padding: 4px;
+}
+
+.filter-group {
+  padding: 16px 20px 8px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.filter-group-label {
+  margin: 0 0 10px 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #888;
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-chip {
+  background: #f3f3f3;
+  border: 1px solid #ddd;
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 12px;
+  cursor: pointer;
+  color: #444;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+
+.filter-chip.active {
+  background: #2e7d32;
+  border-color: #2e7d32;
+  color: #fff;
+}
+
+.filter-panel-footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 18px 20px;
+  margin-top: auto;
+  border-top: 1px solid #eee;
+}
+
+.filter-reset-btn {
+  background: none;
+  border: 1px solid #ccc;
+  color: #444;
+}
+
+.filter-reset-btn:hover { background: #f3f3f3; }
 .logo-box img { height: 80px; width: auto; display: block; }
 
 /* ============================================================
