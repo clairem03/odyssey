@@ -2,170 +2,193 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Recreation Program — Profile</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Odyssey — Profile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css" />
 
-  <!--Annie add-->
-  
-  <script src="/js/auth.js"> </script>
-  <script>  </script>
+  <script src="/js/auth.js"></script>
   <script src="profile.js"></script>
-  <!--HTML user profile-->
-  <!--TODO-->
-  <!--......................................-->
 </head>
 <body>
 
 <header class="app-header">
-  <div class="brand" style="display:flex;align-items:center;gap:8px;">
-    <img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;">
-    <span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span>
-  </div>
+  <a href="home_traveler.html" class="brand">
+    <img src="./images/odyssey-logo.png" alt="Odyssey Logo">
+    <span class="brand-name">ODYSSEY</span>
+  </a>
   <nav class="top-nav">
     <a href="home_traveler.html">Home</a>
     <a href="browse_trips.html">Browse Trips</a>
     <a href="my_trips.html">My Trips</a>
   </nav>
-  <a href="/profile.html" class="avatar" title="Profile" style="text-decoration:none;margin-left:auto;">JS</a>
+  <a href="/profile.html" class="avatar avatar-active" title="Profile">JS</a>
 </header>
 
-<main class="profile-layout">
+<main class="page profile-page">
 
-  <aside class="profile-sidebar">
+  <div class="profile-heading">
+    <h1 class="page-title">My Profile</h1>
+    <p class="page-subtitle">Manage your personal details, trip preferences, and account settings.</p>
+  </div>
 
-    <!-- TODO: remove hardcoded name/email below once profile.js is loading from backend -->
-    <div class="profile-user" id="ur-profile">
-      <p class="profile-name">Jane Smith</p>
-      <p class="profile-email">jsmith@university.edu</p>
-    </div>
-    <!-- END TODO -->
+  <div class="profile-layout">
 
-    <nav class="profile-menu">
-      <button class="tab-link active" data-tab="personal-info">Personal Info</button>
-      <a href="my_trips.html">My Trips</a>
-      <button class="tab-link" data-tab="default-preferences">Default Preferences</button>
-      <button class="tab-link" data-tab="account-settings">Account &amp; Security</button>
-    </nav>
-  </aside>
+    <aside class="profile-sidebar">
+      <div class="profile-card">
+        <div class="profile-avatar-lg" id="profile-initials">JS</div>
 
-  <section class="profile-main">
-
-    <div id="personal-info" class="profile-tab">
-      <h2>Personal Information</h2>
-      <hr>
-
-      <!-- TODO: remove hardcoded inputs below once profile.js is confirmed loading from backend -->
-      <!-- profile.js will render these dynamically into #change-profile via innerHTML -->
-      <div class="profile-form" id="change-profile">
-        <!--<div>
-          <label>First Name</label>
-          <input type="text" id="first-name" value="Jane" readonly />
+        <!-- TODO: remove hardcoded name/email below once profile.js is loading from backend -->
+        <div class="profile-user" id="ur-profile">
+          <p class="profile-name">Jane Smith</p>
+          <p class="profile-email">jsmith@university.edu</p>
         </div>
-        <div>
-          <label>Last Name</label>
-          <input type="text" id="last-name" value="Smith" readonly />
-        </div>
-        <div>
-          <label>Email</label>
-          <input type="email" id="email" value="jsmith@university.edu" readonly />
-        </div>-->
+        <!-- END TODO -->
+
+        <span class="role-pill">Traveler</span>
+
+        <nav class="profile-menu">
+          <button class="tab-link active" data-tab="personal-info">Personal info</button>
+          <button class="tab-link" data-tab="default-preferences">Trip preferences</button>
+          <button class="tab-link" data-tab="account-settings">Account &amp; security</button>
+          <a href="my_trips.html" class="profile-menu-link">My trips</a>
+        </nav>
       </div>
-      <!-- END TODO -->
+    </aside>
 
-      <div class="save-row" style="margin-top:14px; display:flex; gap:10px; align-items:center;">
-        <button class="primary-btn" id="edit-profile-btn">Edit</button>
-        <button class="primary-btn" id="save-profile-btn" style="display:none;">Save Changes</button>
-        <span id="no-fill-msg" style="display:none; font-size:13px; color:#c45b5b;">Please fill all fields</span>
-        <span id="confirm-msg" style="display:none; font-size:13px; color:#2e7d32;">Are you sure?
-          <button class="btn" id="confirm-yes">Yes, save</button>
-          <button class="btn" id="confirm-no">Cancel</button>
-        </span>
-      </div>
-    </div>
+    <section class="profile-main">
 
-    <div id="default-preferences" class="profile-tab" style="display:none;">
-      <h2>Default Trip Preferences</h2>
-      <hr>
+      <!-- Personal info -->
+      <div id="personal-info" class="profile-tab">
+        <div class="profile-panel">
+          <div class="panel-head">
+            <h2>Personal information</h2>
+            <p>Your name and university email. Trip leaders use these to reach you.</p>
+          </div>
 
-      <!-- TODO: remove hardcoded values once backend is loading preference data -->
-      <div class="profile-form" id="change-default">
-        <!--<div>
-          <label>Dietary Restrictions</label>
-          <input type="text" id="dietary" value="Vegetarian" readonly />
-        </div>
-        <div>
-          <label>Medical Considerations</label>
-          <input type="text" id="medical" value="Penicillin allergy" readonly />
-        </div>
-        <div>
-          <label>Emergency Contact Name</label>
-          <input type="text" id="emergency-name" value="Robert Smith" readonly />
-        </div>
-        <div>
-          <label>Emergency Contact Phone</label>
-          <input type="text" id="emergency-phone" value="(555) 987-6543" readonly />
-        </div>-->
-      </div>
-      <!-- END TODO -->
+          <!-- profile.js renders label/input pairs into #change-profile via innerHTML -->
+          <div class="profile-form" id="change-profile"></div>
 
-      <div class="save-row" style="margin-top:14px; display:flex; gap:10px; align-items:center;">
-        <button class="primary-btn" id="edit-prefs-btn">Edit</button>
-        <button class="primary-btn" id="save-prefs-btn" style="display:none;">Save Changes</button>
-        <span id="confirm-prefs-msg" style="display:none; font-size:13px; color:#2e7d32;">Are you sure?
-          <button class="btn" id="confirm-prefs-yes">Yes, save</button>
-          <button class="btn" id="confirm-prefs-no">Cancel</button>
-        </span>
-      </div>
-    </div>
-
-    <div id="account-settings" class="profile-tab" style="display:none;">
-      <h2>Account &amp; Security</h2>
-      <hr>
-
-      <h2 style="font-size:16px; margin-bottom:6px;">Change Password</h2>
-      <div class="profile-form">
-        <div>
-          <label>Current Password</label>
-          <input type="password" id="current-password" placeholder="Enter current password" />
-        </div>
-        <div>
-          <label>New Password</label>
-          <input type="password" id="new-password" placeholder="Enter new password" />
+          <div class="save-row">
+            <button class="primary-btn" id="edit-profile-btn">Edit</button>
+            <button class="primary-btn" id="save-profile-btn" style="display:none;">Save changes</button>
+            <span id="no-fill-msg" class="form-msg form-msg-error" style="display:none;">Please fill all fields</span>
+            <span id="confirm-msg" class="form-msg form-msg-confirm" style="display:none;">Save these changes?
+              <button class="btn" id="confirm-yes">Yes, save</button>
+              <button class="btn" id="confirm-no">Cancel</button>
+            </span>
+          </div>
         </div>
       </div>
-      <div class="save-row">
-        <button class="primary-btn" id="save-password-btn">Update Password</button>
+
+      <!-- Trip preferences -->
+      <div id="default-preferences" class="profile-tab" style="display:none;">
+        <div class="profile-panel">
+          <div class="panel-head">
+            <h2>Default trip preferences</h2>
+            <p>These are prefilled on every registration so you don't have to retype them.</p>
+          </div>
+
+          <!-- profile.js renders label/input pairs into #change-default via innerHTML -->
+          <div class="profile-form" id="change-default"></div>
+
+          <div class="save-row">
+            <button class="primary-btn" id="edit-prefs-btn">Edit</button>
+            <button class="primary-btn" id="save-prefs-btn" style="display:none;">Save changes</button>
+            <span id="confirm-prefs-msg" class="form-msg form-msg-confirm" style="display:none;">Save these changes?
+              <button class="btn" id="confirm-prefs-yes">Yes, save</button>
+              <button class="btn" id="confirm-prefs-no">Cancel</button>
+            </span>
+          </div>
+        </div>
       </div>
 
-      <hr style="margin-top:24px;">
+      <!-- Account and security -->
+      <div id="account-settings" class="profile-tab" style="display:none;">
 
-      <h2 style="font-size:16px; margin-bottom:6px;">Delete Account</h2>
-      <p style="font-size:13px; color:#666; margin-bottom:10px;">
-        Deleting your account is permanent and cannot be undone.
-      </p>
-      <button class="btn-danger" id="delete-account-btn" style="width:auto; padding:8px 16px;">Delete My Account</button>
-      <span id="confirm-delete-account" style="display:none; font-size:13px; color:#c45b5b;">Are you sure?
-        <button class="btn" id="confirm-delete-yes">Yes, delete my account</button>
-        <button class="btn" id="confirm-delete-no">Cancel</button>
-      </span>
+        <div class="profile-panel">
+          <div class="panel-head">
+            <h2>Change password</h2>
+            <p>Use at least 8 characters. You'll stay signed in on this device.</p>
+          </div>
+          <div class="profile-form">
+            <div>
+              <label for="current-password">Current password</label>
+              <input type="password" id="current-password" placeholder="Enter current password" />
+            </div>
+            <div>
+              <label for="new-password">New password</label>
+              <input type="password" id="new-password" placeholder="Enter new password" />
+            </div>
+          </div>
+          <div class="save-row">
+            <button class="primary-btn" id="save-password-btn">Update password</button>
+          </div>
+        </div>
 
-      <hr style="margin-top:24px;">
+        <div class="profile-panel">
+          <div class="panel-head">
+            <h2>Log out</h2>
+            <p>Sign out of Odyssey on this device.</p>
+          </div>
+          <div class="save-row">
+            <button class="btn" id="logout-btn">Log out</button>
+            <span id="confirm-logout-account" class="form-msg form-msg-error" style="display:none;">Log out now?
+              <button class="btn" id="confirm-logout-yes">Yes, log out</button>
+              <button class="btn" id="confirm-logout-no">Cancel</button>
+            </span>
+          </div>
+        </div>
 
-      <h2 style="font-size:16px; margin-bottom:6px;">Log Out</h2>
-      <p style="font-size:13px; color:#666; margin-bottom:10px;">
-        Do you want to log out of your account?
-      </p>
-      <button class="btn-danger" id="logout-btn" style="width:auto; padding:8px 16px;">Log Out</button>
-      <span id="confirm-logout-account" style="display:none; font-size:13px; color:try#c45b5b;">Are you sure?
-        <button class="btn" id="confirm-logout-yes">Yes, Logout</button>
-        <button class="btn" id="confirm-logout-no">Cancel</button>
-      </span>
-    </div>
+        <div class="profile-panel profile-panel-danger">
+          <div class="panel-head">
+            <h2>Delete account</h2>
+            <p>This removes your profile and registrations permanently. It cannot be undone.</p>
+          </div>
+          <div class="save-row">
+            <button class="btn-danger" id="delete-account-btn">Delete my account</button>
+            <span id="confirm-delete-account" class="form-msg form-msg-error" style="display:none;">Delete your account?
+              <button class="btn" id="confirm-delete-yes">Yes, delete</button>
+              <button class="btn" id="confirm-delete-no">Cancel</button>
+            </span>
+          </div>
+        </div>
 
-  </section>
+      </div>
+
+    </section>
+  </div>
 
 </main>
 
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="brand brand-light">
+        <img src="./images/odyssey-logo.png" alt="Odyssey Logo">
+        <span class="brand-name">ODYSSEY</span>
+      </div>
+      <p>Iowa State University outdoor recreation platform. Connecting the Cyclone community with Iowa's wild spaces.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Quick links</h4>
+      <a href="browse_trips.html">Explore all trips</a>
+      <a href="my_trips.html">My trips</a>
+      <a href="home_traveler.html">Home</a>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <a href="#">Safety guidelines</a>
+      <a href="#">Refund &amp; cancel policy</a>
+      <a href="#">Contact Adventure Rec</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Odyssey · Iowa State University Recreation Services</span>
+    <span>Privacy Policy · Terms of Use</span>
+  </div>
+</footer>
 
 </body>
 </html>
