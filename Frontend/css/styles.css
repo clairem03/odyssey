@@ -389,7 +389,7 @@ textarea:focus {
   border-radius: 999px;
   padding: 3px 10px;
   font-size: 11px;
-  margin-bottom: 10px;
+  margin-bottom: 0;
 }
 
 .pill-open {
@@ -663,7 +663,7 @@ textarea:focus {
   color: var(--green-dark);
   font-size: 12px;
   font-weight: 600;
-  margin-bottom: 20px;
+  margin-bottom: 0;
 }
 
 .profile-menu {
