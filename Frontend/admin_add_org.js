@@ -54,7 +54,6 @@ document.getElementById('add-form').addEventListener('submit', async (e) => {
         city: document.getElementById('city').value.trim(),
         state: document.getElementById('state').value.trim(),
         zip_code: document.getElementById('zip-code').value.trim(),
-        country: document.getElementById('country').value.trim(),
         is_verified: document.getElementById('is-verified').checked,
         is_active: document.getElementById('is-active').checked,
       }),

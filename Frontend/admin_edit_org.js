@@ -37,7 +37,6 @@ async function loadOrg() {
     document.getElementById('city').value = org.city || '';
     document.getElementById('state').value = org.state || '';
     document.getElementById('zip-code').value = org.zip_code || '';
-    document.getElementById('country').value = org.country || '';
     document.getElementById('is-verified').checked = !!org.is_verified;
     document.getElementById('is-active').checked = org.is_active !== false;
   } catch {
@@ -62,7 +61,6 @@ async function saveOrg() {
     city: document.getElementById('city').value.trim(),
     state: document.getElementById('state').value.trim(),
     zip_code: document.getElementById('zip-code').value.trim(),
-    country: document.getElementById('country').value.trim(),
     is_verified: document.getElementById('is-verified').checked,
     is_active: document.getElementById('is-active').checked,
   };
