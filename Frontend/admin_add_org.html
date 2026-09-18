@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Add Organization</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="./js/auth.js"></script>
+  <script>checkAuth(); checkAdmin();</script>
+  <script src="./admin_add_org.js" defer></script>
+</head>
+<body>
+
+<header class="app-header">
+  <a href="admin_home.html" class="brand" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;">
+    <img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;">
+    <span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span>
+  </a>
+  <div class="profile-header">
+    <span class="avatar" style="margin-left:auto;cursor:default;" title="Admin">A</span>
+  </div>
+</header>
+
+<main class="profile-page" style="max-width:820px;">
+
+  <div class="profile-heading">
+    <a href="admin_home.html" class="btn" style="display:inline-block;margin-bottom:12px;">&larr; Back to Organizations</a>
+    <h1 class="page-title">Add Organization</h1>
+    <p class="page-subtitle">Create a new organization and its login account</p>
+  </div>
+
+  <div id="banner" class="auth-banner" style="display:none;"></div>
+
+  <form id="add-form">
+
+    <!-- Account Setup -->
+    <div class="profile-panel">
+      <div class="panel-head">
+        <h2>Account Setup</h2>
+        <p>A login account will be created with the role <strong>organization</strong> and a temporary password of <strong>password</strong>.</p>
+      </div>
+      <div class="profile-form">
+        <div>
+          <label for="first-name">First Name <span style="color:var(--danger)">*</span></label>
+          <input type="text" id="first-name" placeholder="Jane" required>
+        </div>
+        <div>
+          <label for="last-name">Last Name <span style="color:var(--danger)">*</span></label>
+          <input type="text" id="last-name" placeholder="Doe" required>
+        </div>
+        <div style="grid-column:1/-1;">
+          <label for="login-email">Login Email <span style="color:var(--danger)">*</span></label>
+          <input type="email" id="login-email" placeholder="org@example.com" required>
+        </div>
+      </div>
+    </div>
+
+    <!-- Organization Details -->
+    <div class="profile-panel">
+      <div class="panel-head">
+        <h2>Organization Details</h2>
+      </div>
+      <div class="profile-form">
+        <div style="grid-column:1/-1;">
+          <label for="org-name">Organization Name <span style="color:var(--danger)">*</span></label>
+          <input type="text" id="org-name" placeholder="e.g. Iowa State Recreation" required>
+        </div>
+        <div style="grid-column:1/-1;">
+          <label for="description">Description</label>
+          <textarea id="description" rows="3" placeholder="Brief description of the organization"></textarea>
+        </div>
+        <div>
+          <label for="org-type">Organization Type</label>
+          <input type="text" id="org-type" placeholder="e.g. Nonprofit, University">
+        </div>
+        <div>
+          <label for="founded-date">Founded Date</label>
+          <input type="date" id="founded-date">
+        </div>
+      </div>
+    </div>
+
+    <!-- Contact Information -->
+    <div class="profile-panel">
+      <div class="panel-head">
+        <h2>Contact Information</h2>
+        <p>Public-facing contact details shown to participants.</p>
+      </div>
+      <div class="profile-form">
+        <div>
+          <label for="org-email">Contact Email</label>
+          <input type="email" id="org-email" placeholder="Defaults to login email if blank">
+        </div>
+        <div>
+          <label for="phone">Phone</label>
+          <input type="text" id="phone" placeholder="(515) 000-0000">
+        </div>
+        <div style="grid-column:1/-1;">
+          <label for="website">Website</label>
+          <input type="text" id="website" placeholder="https://organization.org">
+        </div>
+      </div>
+    </div>
+
+    <!-- Address -->
+    <div class="profile-panel">
+      <div class="panel-head">
+        <h2>Address</h2>
+      </div>
+      <div class="profile-form">
+        <div style="grid-column:1/-1;">
+          <label for="address">Street Address</label>
+          <input type="text" id="address" placeholder="123 Main St">
+        </div>
+        <div>
+          <label for="city">City</label>
+          <input type="text" id="city" placeholder="Ames">
+        </div>
+        <div>
+          <label for="state">State</label>
+          <input type="text" id="state" placeholder="IA">
+        </div>
+        <div>
+          <label for="zip-code">ZIP Code</label>
+          <input type="text" id="zip-code" placeholder="50011">
+        </div>
+        <div>
+          <label for="country">Country</label>
+          <input type="text" id="country" placeholder="USA">
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div class="profile-panel">
+      <div class="panel-head">
+        <h2>Settings</h2>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <label class="remember-row" style="margin:0;">
+          <input type="checkbox" id="is-verified" style="width:16px;height:16px;margin:0;accent-color:var(--green);">
+          <span style="font-size:14px;font-weight:400;">Mark as verified</span>
+        </label>
+        <label class="remember-row" style="margin:0;">
+          <input type="checkbox" id="is-active" checked style="width:16px;height:16px;margin:0;accent-color:var(--green);">
+          <span style="font-size:14px;font-weight:400;">Active (visible to participants)</span>
+        </label>
+      </div>
+      <div class="save-row" style="margin-top:24px;">
+        <button type="submit" class="primary-btn" id="submit-btn">Create Organization</button>
+      </div>
+    </div>
+
+  </form>
+
+</main>
+
+</body>
+</html>
