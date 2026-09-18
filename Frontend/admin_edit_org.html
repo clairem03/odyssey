@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Edit Organization</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="./js/auth.js"></script>
+  <script>checkAuth(); checkAdmin();</script>
+  <script src="./admin_edit_org.js" defer></script>
+</head>
+<body>
+
+<header class="app-header">
+  <a href="admin_home.html" class="brand" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;">
+    <img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;">
+    <span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span>
+  </a>
+  <div class="profile-header" style="display:flex;align-items:center;gap:12px;margin-left:auto;">
+    <button class="link-btn" onclick="logout()" style="font-size:13px;color:var(--muted);">Log out</button>
+    <span class="avatar" style="cursor:default;" title="Admin">A</span>
+  </div>
+</header>
+
+<main class="profile-page" style="max-width:820px;">
+
+  <div class="profile-heading">
+    <a href="admin_home.html" class="btn" style="display:inline-block;margin-bottom:12px;">&larr; Back to Organizations</a>
+    <h1 class="page-title" id="org-title">Edit Organization</h1>
+    <p class="page-subtitle">Update organization details</p>
+  </div>
+
+  <div id="banner" class="auth-banner" style="display:none;"></div>
+
+  <!-- Organization Details -->
+  <div class="profile-panel">
+    <div class="panel-head">
+      <h2>Organization Details</h2>
+    </div>
+    <div class="profile-form">
+      <div style="grid-column:1/-1;">
+        <label for="org-name">Organization Name <span style="color:var(--danger)">*</span></label>
+        <input type="text" id="org-name" placeholder="e.g. Iowa State Recreation">
+      </div>
+      <div style="grid-column:1/-1;">
+        <label for="description">Description</label>
+        <textarea id="description" rows="3" placeholder="Brief description of the organization"></textarea>
+      </div>
+      <div>
+        <label for="org-type">Organization Type</label>
+        <input type="text" id="org-type" placeholder="e.g. Nonprofit, University">
+      </div>
+      <div>
+        <label for="founded-date">Founded Date</label>
+        <input type="date" id="founded-date">
+      </div>
+    </div>
+    <div class="save-row" style="margin-top:20px;">
+      <button class="primary-btn" onclick="saveOrg()">Save Changes</button>
+      <span id="save-msg" class="form-msg" style="display:none;"></span>
+    </div>
+  </div>
+
+  <!-- Contact Information -->
+  <div class="profile-panel">
+    <div class="panel-head">
+      <h2>Contact Information</h2>
+    </div>
+    <div class="profile-form">
+      <div>
+        <label for="org-email">Contact Email</label>
+        <input type="email" id="org-email" placeholder="contact@organization.org">
+      </div>
+      <div>
+        <label for="phone">Phone</label>
+        <input type="text" id="phone" placeholder="(515) 000-0000">
+      </div>
+      <div style="grid-column:1/-1;">
+        <label for="website">Website</label>
+        <input type="text" id="website" placeholder="https://organization.org">
+      </div>
+    </div>
+  </div>
+
+  <!-- Address -->
+  <div class="profile-panel">
+    <div class="panel-head">
+      <h2>Address</h2>
+    </div>
+    <div class="profile-form">
+      <div style="grid-column:1/-1;">
+        <label for="address">Street Address</label>
+        <input type="text" id="address" placeholder="123 Main St">
+      </div>
+      <div>
+        <label for="city">City</label>
+        <input type="text" id="city" placeholder="Ames">
+      </div>
+      <div>
+        <label for="state">State</label>
+        <select id="state">
+          <option value="">Select a state</option>
+          <option value="AL">Alabama</option>
+          <option value="AK">Alaska</option>
+          <option value="AZ">Arizona</option>
+          <option value="AR">Arkansas</option>
+          <option value="CA">California</option>
+          <option value="CO">Colorado</option>
+          <option value="CT">Connecticut</option>
+          <option value="DE">Delaware</option>
+          <option value="FL">Florida</option>
+          <option value="GA">Georgia</option>
+          <option value="HI">Hawaii</option>
+          <option value="ID">Idaho</option>
+          <option value="IL">Illinois</option>
+          <option value="IN">Indiana</option>
+          <option value="IA">Iowa</option>
+          <option value="KS">Kansas</option>
+          <option value="KY">Kentucky</option>
+          <option value="LA">Louisiana</option>
+          <option value="ME">Maine</option>
+          <option value="MD">Maryland</option>
+          <option value="MA">Massachusetts</option>
+          <option value="MI">Michigan</option>
+          <option value="MN">Minnesota</option>
+          <option value="MS">Mississippi</option>
+          <option value="MO">Missouri</option>
+          <option value="MT">Montana</option>
+          <option value="NE">Nebraska</option>
+          <option value="NV">Nevada</option>
+          <option value="NH">New Hampshire</option>
+          <option value="NJ">New Jersey</option>
+          <option value="NM">New Mexico</option>
+          <option value="NY">New York</option>
+          <option value="NC">North Carolina</option>
+          <option value="ND">North Dakota</option>
+          <option value="OH">Ohio</option>
+          <option value="OK">Oklahoma</option>
+          <option value="OR">Oregon</option>
+          <option value="PA">Pennsylvania</option>
+          <option value="RI">Rhode Island</option>
+          <option value="SC">South Carolina</option>
+          <option value="SD">South Dakota</option>
+          <option value="TN">Tennessee</option>
+          <option value="TX">Texas</option>
+          <option value="UT">Utah</option>
+          <option value="VT">Vermont</option>
+          <option value="VA">Virginia</option>
+          <option value="WA">Washington</option>
+          <option value="WV">West Virginia</option>
+          <option value="WI">Wisconsin</option>
+          <option value="WY">Wyoming</option>
+          <option value="DC">District of Columbia</option>
+        </select>
+      </div>
+      <div>
+        <label for="zip-code">ZIP Code</label>
+        <input type="text" id="zip-code" placeholder="50011">
+      </div>
+    </div>
+  </div>
+
+  <!-- Account & Settings -->
+  <div class="profile-panel">
+    <div class="panel-head">
+      <h2>Account &amp; Settings</h2>
+      <p>The login email is the email used by this organization to sign in.</p>
+    </div>
+    <div class="profile-form">
+      <div style="grid-column:1/-1;">
+        <label for="account-email">Login Email</label>
+        <input type="email" id="account-email" readonly>
+      </div>
+    </div>
+    <div style="margin-top:18px;display:flex;flex-direction:column;gap:10px;">
+      <label class="remember-row" style="margin:0;">
+        <input type="checkbox" id="is-verified" style="width:16px;height:16px;margin:0;accent-color:var(--green);">
+        <span style="font-size:14px;font-weight:400;">Verified organization</span>
+      </label>
+      <label class="remember-row" style="margin:0;">
+        <input type="checkbox" id="is-active" style="width:16px;height:16px;margin:0;accent-color:var(--green);">
+        <span style="font-size:14px;font-weight:400;">Active (visible to participants)</span>
+      </label>
+    </div>
+    <div class="save-row" style="margin-top:20px;">
+      <button class="primary-btn" onclick="saveOrg()">Save Changes</button>
+    </div>
+  </div>
+
+  <!-- Danger Zone -->
+  <div class="profile-panel profile-panel-danger">
+    <div class="panel-head">
+      <h2>Delete Organization</h2>
+      <p>Permanently remove this organization. This action cannot be undone.</p>
+    </div>
+    <button class="btn-danger" style="width:auto;padding:10px 20px;font-size:14px;" onclick="openDeleteModal()">Delete Organization</button>
+  </div>
+
+</main>
+
+<!-- Delete confirmation modal -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal-box">
+    <h2>Delete Organization</h2>
+    <p class="modal-sub">Are you sure you want to permanently delete this organization? This cannot be undone. Type <strong>confirm</strong> below to proceed.</p>
+    <label style="display:block;margin-bottom:6px;font-size:13px;font-weight:500;">Type "confirm" to delete</label>
+    <input type="text" id="confirm-input" placeholder='confirm' style="width:100%;margin-top:0;">
+    <div class="modal-actions">
+      <button class="btn" onclick="closeDeleteModal()">Cancel</button>
+      <button class="btn-danger" id="confirm-delete-btn" style="width:auto;padding:8px 18px;font-size:14px;" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

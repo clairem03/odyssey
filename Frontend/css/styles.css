@@ -239,7 +239,8 @@ input[type="email"],
 input[type="password"],
 input[type="number"],
 input[type="date"],
-textarea {
+textarea,
+select {
   width: 100%;
   margin-top: 6px;
   padding: 10px 12px;
@@ -251,7 +252,8 @@ textarea {
 }
 
 input:focus,
-textarea:focus {
+textarea:focus,
+select:focus {
   outline: none;
   border-color: var(--green);
   box-shadow: 0 0 0 3px var(--green-soft);
@@ -389,7 +391,7 @@ textarea:focus {
   border-radius: 999px;
   padding: 3px 10px;
   font-size: 11px;
-  margin-bottom: 10px;
+  margin-bottom: 0;
 }
 
 .pill-open {
@@ -663,7 +665,7 @@ textarea:focus {
   color: var(--green-dark);
   font-size: 12px;
   font-weight: 600;
-  margin-bottom: 20px;
+  margin-bottom: 0;
 }
 
 .profile-menu {
