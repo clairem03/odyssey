@@ -26,3 +26,12 @@ async function checkAdmin() {
     window.location.href = '/login.html';
   }
 }
+
+async function logout() {
+  try {
+    await fetch('/users/logout', { method: 'POST', credentials: 'include' });
+  } catch {}
+  localStorage.removeItem('userId');
+  localStorage.removeItem('role');
+  window.location.href = '/login.html?logout=1';
+}

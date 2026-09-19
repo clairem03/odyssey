@@ -10,6 +10,7 @@ const adminOrOrg = (req, res, next) => {
 };
 
 // Admin only
+router.get("/", authMiddleware, adminMiddleware, orgController.getAllOrganizations);
 router.post("/", authMiddleware, adminMiddleware, orgController.createOrganization);
 
 // Admin or organization

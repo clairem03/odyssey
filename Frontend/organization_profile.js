@@ -25,6 +25,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     loadProfile();
     loadDashboardStats();
+    loadLogoutButton();
 
     document.getElementById("save-profile-btn")
             .addEventListener("click", saveProfile);
@@ -178,6 +179,38 @@ async function saveProfile() {
         saveBtn.disabled = false;
         saveBtn.textContent = "Save Changes";
     }
+}
+
+function loadLogoutButton() {
+    const logoutBtn        = document.getElementById("logout-btn");
+    const confirmLogout    = document.getElementById("confirm-logout-account");
+    const confirmLogoutYes = document.getElementById("confirm-logout-yes");
+    const confirmLogoutNo  = document.getElementById("confirm-logout-no");
+
+    logoutBtn.addEventListener("click", () => {
+        logoutBtn.style.display  = "none";
+        confirmLogout.style.display = "inline";
+    });
+
+    confirmLogoutNo.addEventListener("click", () => {
+        logoutBtn.style.display  = "inline";
+        confirmLogout.style.display = "none";
+    });
+
+    confirmLogoutYes.addEventListener("click", async () => {
+        try {
+            const res  = await fetch("/users/logout", { method: "POST" });
+            const data = await res.json();
+            if (data.message === "Logged out") {
+                window.location.href = "./login.html";
+            } else {
+                alert("Trouble logging out.");
+            }
+        } catch (err) {
+            alert(err);
+            console.error(err);
+        }
+    });
 }
 
 // ---- helpers ----

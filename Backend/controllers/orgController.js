@@ -1,5 +1,15 @@
 const pool = require("../db");
 
+exports.getAllOrganizations = async (req, res) => {
+  try {
+    const result = await pool.query("SELECT * FROM organizations ORDER BY created_at DESC");
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to fetch organizations");
+  }
+};
+
 exports.createOrganization = async (req, res) => { // Adjust this to put / reput all the current info of the org table
   const {contact_email, name, description, organization_type, founded_date, email, phone, website, address, city, state, zip_code, country, is_verified, is_active} = req.body;
   if (!name?.trim()) {

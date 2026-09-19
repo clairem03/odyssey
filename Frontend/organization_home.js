@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 async function loadOrgPrograms(){
      try{
-        const response = await fetch("/programs/");
+        const response = await fetch("/programs/mine")
         const programs = await response.json();
         const reg_response = await fetch("/registrations/");
         const registrations = await reg_response.json();

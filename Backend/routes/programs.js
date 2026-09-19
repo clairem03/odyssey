@@ -7,6 +7,7 @@ const orgMiddleware = require("../middleware/organization");
 
 
 router.get("/", programController.getAllPrograms);
+router.get("/mine", authMiddleware, orgMiddleware, programController.getOrgPrograms);
 router.get("/:id", programController.getProgramById);
 router.post("/", authMiddleware, orgMiddleware, programController.createProgram);
 router.put("/:id", authMiddleware, orgMiddleware, programController.updateProgram);

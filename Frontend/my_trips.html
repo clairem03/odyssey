@@ -2,84 +2,84 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Recreation Program — My Trips</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Odyssey — My Trips</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 
-  
   <script src="my_trips.js"></script>
-  <script src="./js/auth.js"> </script>
+  <script src="./js/auth.js"></script>
   <script> checkAuth(); </script>
- 
 </head>
 <body>
 
 <header class="app-header">
-  <div class="brand" style="display:flex;align-items:center;gap:8px;"><img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;"><span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span></div>
+  <a id="home-link" href="#" class="brand">
+    <img src="./images/odyssey-logo.png" alt="Odyssey Logo">
+    <span class="brand-name">ODYSSEY</span>
+  </a>
   <nav class="top-nav">
-    <a id="home-link" href="#">Home</a>
+    <a id="home-link-nav" href="#">Home</a>
     <a href="browse_trips.html">Browse Trips</a>
     <a href="my_trips.html" class="active">My Trips</a>
   </nav>
-  <a href="/profile.html" class="avatar" title="Profile" style="text-decoration:none;margin-left:auto;">JS</a>
+  <a href="/profile.html" class="avatar" title="Profile">JS</a>
 </header>
 
-<main class="page">
-  <h1 class="page-title">Registered Trips</h1>
-  <p class="page-subtitle" id="my-trips-sub">3 trips schedueled</p>
+<main class="page my-trips-page">
 
-  <section class="trip-grid" id="my-trip-grid">
-    <!-- Trip Card 1
-    <article class="trip-card">
-      <div class="trip-image">Image</div>
+  <div class="my-trips-head">
+    <h1 class="page-title">My Trips</h1>
+    <p class="page-subtitle" id="my-trips-sub">Loading your trips...</p>
+  </div>
 
-      <div class="trip-body">
-        <span class="pill pill-open">Upcoming</span>
+  <div class="my-trips-tabs" role="tablist">
+    <button class="my-trips-tab active" type="button" data-filter="all">All <span class="tab-count" id="count-all"></span></button>
+    <button class="my-trips-tab" type="button" data-filter="upcoming">Upcoming <span class="tab-count" id="count-upcoming"></span></button>
+    <button class="my-trips-tab" type="button" data-filter="past">Past <span class="tab-count" id="count-past"></span></button>
+  </div>
 
-          <h2 class="trip-title">Cascade Peak Hike</h2>
-          <p class="trip-meta">May 16-18 · Intermediate · Hike</p>
+  <section class="my-trips-grid" id="my-trip-grid"></section>
 
-          <div class="trip-footer">
-          <span class="trip-price">$45 paid</span>
-          <a href="trip_homepage.html" class="btn btn-primary">View Trip</a>
-        </div>
+  <div class="my-trips-empty" id="my-trips-empty" style="display:none;">
+    <div class="my-trips-empty-icon">
+      <img src="./images/odyssey-logo.png" alt="">
     </div>
-    </article>
-
-    Trip Card 2
-    <article class="trip-card">
-      <div class="trip-image">Image</div>
-      <div class="trip-body">
-        <span class="pill pill-open">Upcoming</span>
-
-          <h2 class="trip-title">River Kayak Weekend</h2>
-          <p class="trip-meta">April 5-6 · Beginner · Kayaking</p>
-
-          <div class="trip-footer">
-          <span class="trip-price">$55 unpaid</span>
-          <a href="trip_homepage.html" class="btn btn-primary">View Trip</a>
-        </div>
-    </div>
-    </article>
-
-    Trip Card 3
-    <article class="trip-card">
-      <div class="trip-image">Image</div>
-      <div class="trip-body">
-        <span class="pill pill-full">Past</span>
-
-          <h2 class="trip-title">Desert Basecamp</h2>
-          <p class="trip-meta">March 7-9 · Beginner · Camping</p>
-
-          <div class="trip-footer">
-            <span class="trip-price">$60 paid</span>
-            <a href="trip_homepage.html" class="btn btn">View Summary</a>
-      </div>
-    </div>
-    </article>-->
-
-  </section>
+    <h2 id="empty-title">No trips yet</h2>
+    <p id="empty-text">Browse upcoming adventures to find your next expedition.</p>
+    <a href="browse_trips.html" class="primary-btn my-trips-empty-btn">Explore trips</a>
+  </div>
 
 </main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="brand brand-light">
+        <img src="./images/odyssey-logo.png" alt="Odyssey Logo">
+        <span class="brand-name">ODYSSEY</span>
+      </div>
+      <p>Iowa State University outdoor recreation platform. Connecting the Cyclone community with Iowa's wild spaces.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Quick links</h4>
+      <a href="browse_trips.html">Explore all trips</a>
+      <a href="my_trips.html">My trips</a>
+      <a href="/profile.html">Profile</a>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <a href="#">Safety guidelines</a>
+      <a href="#">Refund &amp; cancel policy</a>
+      <a href="#">Contact Adventure Rec</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Odyssey · Iowa State University Recreation Services</span>
+    <span>Privacy Policy · Terms of Use</span>
+  </div>
+</footer>
 
 </body>
 </html>
