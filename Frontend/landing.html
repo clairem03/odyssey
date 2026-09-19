@@ -17,16 +17,11 @@
     <span class="brand-name">ODYSSEY</span>
   </a>
 
-  <!-- Logged out (default) -->
-  <div class="landing-actions" id="actions-guest">
+  <div class="landing-actions">
     <a href="login.html" class="landing-link">Log in</a>
     <a href="login.html?tab=register" class="primary-btn">Create account</a>
   </div>
 
-  <!-- Logged in (landing.js swaps this in if a session exists) -->
-  <div class="landing-actions" id="actions-user" hidden>
-    <a href="home_traveler.html" class="primary-btn js-home-link">Go to my home</a>
-  </div>
 </header>
 
 <!-- Hero -->
@@ -34,13 +29,9 @@
   <div class="landing-hero-content">
     <h1>Every Adventure Rec trip, one place to sign up.</h1>
     <p>Odyssey is where Iowa State students find ISU Adventure Rec trips, register, and keep track of waivers, payments, and trip details before heading out.</p>
-    <div class="landing-hero-ctas" id="hero-guest">
+    <div class="landing-hero-ctas">
       <a href="login.html?tab=register" class="primary-btn landing-btn-lg">Create account</a>
       <a href="login.html" class="landing-btn-ghost landing-btn-lg">Log in</a>
-    </div>
-    <div class="landing-hero-ctas" id="hero-user" hidden>
-      <a href="home_traveler.html" class="primary-btn landing-btn-lg js-home-link">Go to my home</a>
-      <a href="browse_trips.html" class="landing-btn-ghost landing-btn-lg">Browse trips</a>
     </div>
   </div>
 </section>
@@ -65,6 +56,36 @@
     <li>
       <h3>Adventure Rec staff</h3>
       <p>Create and edit trips, assign leaders, and keep an eye on every program from one dashboard.</p>
+    </li>
+  </ul>
+</section>
+
+<!-- Activities -->
+<section class="landing-activities">
+  <div class="landing-activities-head">
+    <h2>What kind of trips run through Odyssey</h2>
+    <p>The exact lineup changes every semester, but most Adventure Rec trips fall into one of these.</p>
+  </div>
+  <ul class="activity-list">
+    <li>
+      <h3>Hiking</h3>
+      <p>Day hikes and trail trips at state parks and natural areas around the Midwest.</p>
+    </li>
+    <li>
+      <h3>Climbing</h3>
+      <p>Outdoor climbing trips and skill clinics for first-timers and regulars alike.</p>
+    </li>
+    <li>
+      <h3>Camping</h3>
+      <p>Weekend trips off campus with tents, campfires, and a group to share it with.</p>
+    </li>
+    <li>
+      <h3>Backpacking</h3>
+      <p>Multi-day trips where you carry what you need and camp somewhere new each night.</p>
+    </li>
+    <li>
+      <h3>Kayaking</h3>
+      <p>Paddling trips and clinics on lakes and rivers, from calm water to longer routes.</p>
     </li>
   </ul>
 </section>
@@ -100,7 +121,7 @@
       </ol>
     </div>
 
-    <a href="login.html?tab=register" class="landing-btn-light landing-btn-lg" id="trail-cta">Create account</a>
+    <a href="login.html?tab=register" class="landing-btn-light landing-btn-lg">Create account</a>
   </div>
 </section>
 
@@ -109,11 +130,72 @@
   <div class="landing-upcoming-head">
     <div>
       <h2>Coming up at Adventure Rec</h2>
-      <p id="upcoming-sub">Create an account to register for any of these.</p>
+      <p>A few trips open for registration right now. Log in or create an account to sign up.</p>
     </div>
-    <a href="login.html?tab=register" class="landing-link" id="upcoming-all">See all trips</a>
   </div>
   <div class="trip-grid" id="upcoming-grid"></div>
+</section>
+
+<!-- What you get with an account -->
+<section class="landing-account">
+  <div class="landing-account-text">
+    <h2>What's waiting once you sign in</h2>
+    <p>Your account keeps everything about your trips in one spot, so you're not digging through emails the week before you leave.</p>
+  </div>
+  <dl class="account-features">
+    <div>
+      <dt>Browse and filter trips</dt>
+      <dd>Search by activity, trip length, or price and see which trips still have room.</dd>
+    </div>
+    <div>
+      <dt>My Trips</dt>
+      <dd>Your upcoming and past trips in one list, with dates and whether you've paid yet.</dd>
+    </div>
+    <div>
+      <dt>Register or leave a trip</dt>
+      <dd>Grab a spot when a trip opens, or free it up for someone else if your plans change.</dd>
+    </div>
+    <div>
+      <dt>Your profile</dt>
+      <dd>Keep your contact info current so trip leaders can reach you before the trip.</dd>
+    </div>
+  </dl>
+</section>
+
+<!-- FAQ -->
+<section class="landing-faq">
+  <h2>Common questions</h2>
+  <details>
+    <summary>Who can sign up?</summary>
+    <p>Iowa State students and other eligible participants. Create your account with your university email so trip leaders can verify who's registered.</p>
+  </details>
+  <details>
+    <summary>Do I need outdoor experience?</summary>
+    <p>No. Trips are built for a range of skill levels, and each trip page describes what to expect so you can pick one that fits.</p>
+  </details>
+  <details>
+    <summary>What happens if a trip is full?</summary>
+    <p>Once a trip hits its participant limit, registration closes and the trip is marked as full. Check back, since spots open up when people leave a trip.</p>
+  </details>
+  <details>
+    <summary>Can I cancel after registering?</summary>
+    <p>Yes. You can leave a trip from your account, which opens your spot back up for someone else.</p>
+  </details>
+  <details>
+    <summary>How do I know what's left to do before a trip?</summary>
+    <p>My Trips shows each trip you're registered for and flags anything still outstanding, like payment.</p>
+  </details>
+</section>
+
+<!-- Closing -->
+<section class="landing-closing">
+  <div class="landing-closing-inner">
+    <h2>Ready to get outside?</h2>
+    <div class="landing-hero-ctas">
+      <a href="login.html?tab=register" class="landing-btn-light landing-btn-lg">Create account</a>
+      <a href="login.html" class="landing-btn-ghost landing-btn-lg">Log in</a>
+    </div>
+  </div>
 </section>
 
 <!-- Footer -->
@@ -130,10 +212,6 @@
       <h4>Get started</h4>
       <a href="login.html?tab=register">Create account</a>
       <a href="login.html">Log in</a>
-    </div>
-    <div class="footer-col">
-      <h4>Adventure Rec</h4>
-      <a href="https://recservices.iastate.edu/" target="_blank" rel="noopener">Recreation Services</a>
     </div>
   </div>
   <div class="footer-bottom">

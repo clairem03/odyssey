@@ -1,51 +1,17 @@
 // js for the public landing page
 //
-// Behaviors:
-//  - If a session already exists (userId in localStorage), swap the
-//    "Log in / Create account" buttons for a "Go to my home" button
-//  - Load a preview of up to 3 upcoming trips from /programs/
-//  - If that request fails (auth required, server down, no trips),
-//    the section just stays hidden. Nothing else on the page depends on it.
+// Every button on this page goes to login.html or login.html?tab=register.
+// The only other thing this file does is load a read-only preview of up to
+// 3 upcoming trips from /programs/. Cards are not clickable, so nobody can
+// reach a trip page without logging in first.
+// If the request fails (auth required, server down, no future trips),
+// the section just stays hidden.
 
 const PREVIEW_COUNT = 3;
 const FALLBACK_IMG = "./images/loginbackground.jpeg";
 
-document.addEventListener("DOMContentLoaded", () => {
-    setupSessionButtons();
-    loadUpcomingTrips();
-});
+document.addEventListener("DOMContentLoaded", loadUpcomingTrips);
 
-
-// ---------- session-aware buttons ----------
-function homeForRole(role) {
-    // same routing as login.js
-    if (role === "organization") return "/organization_home.html";
-    if (role === "admin") return "/admin_home.html";
-    return "/home_traveler.html";
-}
-
-function setupSessionButtons() {
-    const userId = localStorage.getItem("userId");
-    if (!userId) return;
-
-    const home = homeForRole(localStorage.getItem("role"));
-    document.querySelectorAll(".js-home-link").forEach(a => { a.href = home; });
-
-    document.getElementById("actions-guest").hidden = true;
-    document.getElementById("actions-user").hidden = false;
-    document.getElementById("hero-guest").hidden = true;
-    document.getElementById("hero-user").hidden = false;
-
-    const trailCta = document.getElementById("trail-cta");
-    trailCta.textContent = "Browse trips";
-    trailCta.href = "browse_trips.html";
-
-    document.getElementById("upcoming-sub").textContent = "Open a trip to see details and register.";
-    document.getElementById("upcoming-all").href = "browse_trips.html";
-}
-
-
-// ---------- upcoming trips preview ----------
 async function loadUpcomingTrips() {
     try {
         const res = await fetch("/programs/");
@@ -74,17 +40,11 @@ async function loadUpcomingTrips() {
 
 function renderTrips(programs) {
     const grid = document.getElementById("upcoming-grid");
-    const loggedIn = !!localStorage.getItem("userId");
     grid.innerHTML = "";
 
     programs.forEach(program => {
-        const link = loggedIn
-            ? `trip_homepage_register.html?id=${encodeURIComponent(program.program_id)}`
-            : "login.html?tab=register";
-
-        const card = document.createElement("a");
+        const card = document.createElement("article");
         card.className = "trip-card-new landing-trip-card";
-        card.href = link;
         card.innerHTML = `
             <div class="trip-img-wrap">
                 <img class="trip-img" src="${escapeHtml(program.image_url || FALLBACK_IMG)}" alt="" />
