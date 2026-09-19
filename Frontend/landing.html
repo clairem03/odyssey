@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Odyssey | ISU Adventure Rec Trips</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="landing-body">
+
+<!-- Header -->
+<header class="app-header landing-header">
+  <a href="landing.html" class="brand">
+    <img src="./images/odyssey-logo.png" alt="Odyssey Logo">
+    <span class="brand-name">ODYSSEY</span>
+  </a>
+
+  <!-- Logged out (default) -->
+  <div class="landing-actions" id="actions-guest">
+    <a href="login.html" class="landing-link">Log in</a>
+    <a href="login.html?tab=register" class="primary-btn">Create account</a>
+  </div>
+
+  <!-- Logged in (landing.js swaps this in if a session exists) -->
+  <div class="landing-actions" id="actions-user" hidden>
+    <a href="home_traveler.html" class="primary-btn js-home-link">Go to my home</a>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="landing-hero">
+  <div class="landing-hero-content">
+    <h1>Every Adventure Rec trip, one place to sign up.</h1>
+    <p>Odyssey is where Iowa State students find ISU Adventure Rec trips, register, and keep track of waivers, payments, and trip details before heading out.</p>
+    <div class="landing-hero-ctas" id="hero-guest">
+      <a href="login.html?tab=register" class="primary-btn landing-btn-lg">Create account</a>
+      <a href="login.html" class="landing-btn-ghost landing-btn-lg">Log in</a>
+    </div>
+    <div class="landing-hero-ctas" id="hero-user" hidden>
+      <a href="home_traveler.html" class="primary-btn landing-btn-lg js-home-link">Go to my home</a>
+      <a href="browse_trips.html" class="landing-btn-ghost landing-btn-lg">Browse trips</a>
+    </div>
+  </div>
+</section>
+
+<!-- About + roles -->
+<section class="landing-about">
+  <div class="landing-about-text">
+    <h2>Trips used to live in spreadsheets.</h2>
+    <p>Registration, waivers, and rosters were tracked by hand across a handful of different tools. Odyssey puts it all on one site, so you always know what you signed up for and what's left to do.</p>
+    <p>Weekend camping trips, climbing and paddling clinics, and longer backcountry expeditions are all run by Adventure Rec and led by trained student staff.</p>
+  </div>
+
+  <ul class="landing-roles">
+    <li>
+      <h3>Travelers</h3>
+      <p>Browse upcoming trips, register in a few clicks, and see exactly which steps are still left before you go.</p>
+    </li>
+    <li>
+      <h3>Trip leaders</h3>
+      <p>See the trips you're assigned to, pull up your roster, and get traveler info without chasing down a spreadsheet.</p>
+    </li>
+    <li>
+      <h3>Adventure Rec staff</h3>
+      <p>Create and edit trips, assign leaders, and keep an eye on every program from one dashboard.</p>
+    </li>
+  </ul>
+</section>
+
+<!-- How it works: the trail -->
+<section class="landing-trail">
+  <div class="landing-trail-inner">
+    <h2>How signing up works</h2>
+
+    <div class="trail">
+      <div class="trail-map" aria-hidden="true">
+        <svg viewBox="0 0 100 160" preserveAspectRatio="none">
+          <polyline points="16.667,140 50,80 83.333,20" vector-effect="non-scaling-stroke" />
+        </svg>
+        <span class="trail-dot" style="--x:16.667%; --y:140px;"></span>
+        <span class="trail-dot" style="--x:50%; --y:80px;"></span>
+        <span class="trail-dot" style="--x:83.333%; --y:20px;"></span>
+      </div>
+
+      <ol class="trail-steps">
+        <li>
+          <h3>Create your account</h3>
+          <p>Sign up with your @iastate.edu email so trip leaders can verify who's coming.</p>
+        </li>
+        <li>
+          <h3>Find a trip and register</h3>
+          <p>Filter by activity, length, or price, then save your spot before the trip fills up.</p>
+        </li>
+        <li>
+          <h3>Finish up and head out</h3>
+          <p>Complete your waiver and payment, then check My Trips for dates, gear, and meeting details.</p>
+        </li>
+      </ol>
+    </div>
+
+    <a href="login.html?tab=register" class="landing-btn-light landing-btn-lg" id="trail-cta">Create account</a>
+  </div>
+</section>
+
+<!-- Upcoming trips (landing.js fills this in, stays hidden if the request fails) -->
+<section class="landing-upcoming" id="upcoming" hidden>
+  <div class="landing-upcoming-head">
+    <div>
+      <h2>Coming up at Adventure Rec</h2>
+      <p id="upcoming-sub">Create an account to register for any of these.</p>
+    </div>
+    <a href="login.html?tab=register" class="landing-link" id="upcoming-all">See all trips</a>
+  </div>
+  <div class="trip-grid" id="upcoming-grid"></div>
+</section>
+
+<!-- Footer -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a href="landing.html" class="brand brand-light">
+        <img src="./images/odyssey-logo.png" alt="Odyssey Logo">
+        <span class="brand-name">ODYSSEY</span>
+      </a>
+      <p>Trip registration and management for ISU Adventure Rec, part of Iowa State University Recreation Services.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Get started</h4>
+      <a href="login.html?tab=register">Create account</a>
+      <a href="login.html">Log in</a>
+    </div>
+    <div class="footer-col">
+      <h4>Adventure Rec</h4>
+      <a href="https://recservices.iastate.edu/" target="_blank" rel="noopener">Recreation Services</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2026 Iowa State University Recreation Services</span>
+    <span>Built by senior design team sddec26-08</span>
+  </div>
+</footer>
+
+<script src="./landing.js"></script>
+</body>
+</html>
