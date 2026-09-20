@@ -39,6 +39,7 @@
 | GET | /registrations/full | Anyone | Get registrations joined with user and program data |
 | GET | /registrations/:id | Anyone | Get registration by ID |
 | POST | /registrations | Authenticated | Create a registration |
+| POST | /registrations/pay | Authenticated (owner) | Pay several of your own unpaid registrations at once (`registration_ids`); all-or-nothing, skeleton with no real charge |
 | PUT | /registrations/:id | Authenticated | Update a registration |
 | DELETE | /registrations/:id | Authenticated | Delete a registration |
 

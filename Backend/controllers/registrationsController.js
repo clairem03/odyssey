@@ -105,6 +105,39 @@ exports.createRegistration = async (req, res) => {
   }
 };
 
+// SKELETON: no real payment, just marks the caller's own unpaid registration as paid.
+// ponytail: swap the UPDATE for a payment-provider call (e.g. Stripe) when the backend is chosen.
+// Body: { registration_ids: [1, 2, ...] }. All-or-nothing: if any id is missing, not the caller's, or already paid, nothing is updated.
+exports.payRegistrations = async (req, res) => {
+  const ids = req.body.registration_ids;
+  if (!Array.isArray(ids) || ids.length === 0 || !ids.every(Number.isInteger)) {
+    return res.status(400).json({ message: "registration_ids must be a non-empty array of integers" });
+  }
+  const unique = [...new Set(ids)];
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const result = await client.query(
+      `UPDATE registrations SET paid = true
+       WHERE registration_id = ANY($1::int[]) AND user_id = $2 AND paid IS NOT TRUE
+       RETURNING registration_id`,
+      [unique, req.user.id]
+    );
+    if (result.rowCount !== unique.length) {
+      await client.query("ROLLBACK");
+      return res.status(409).json({ message: "Some registrations were not found, not yours, or already paid. Nothing was paid." });
+    }
+    await client.query("COMMIT");
+    res.json({ paid: result.rows.map((r) => r.registration_id) });
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() => {});
+    console.error(err);
+    res.status(500).json({ message: "Failed to process payment" });
+  } finally {
+    client.release();
+  }
+};
+
 exports.updateRegistration = async (req, res) => {
   const { id } = req.params;
   const { user_id, program_id, status } = req.body;
