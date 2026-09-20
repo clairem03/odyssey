@@ -138,7 +138,7 @@ register_btn.addEventListener("click", async function () {
             } else if (role === "admin") {
                 window.location.href = "/admin_home.html";
             } else {
-                window.location.href = "/home_traveler.html";
+                window.location.href = "/browse_trips.html";
             }
         }, REDIRECT_DELAY_MS);
 
@@ -200,7 +200,7 @@ login_btn.addEventListener("click", async function () {
             } else if (role === "admin") {
                 window.location.href = "/admin_home.html";
             } else {
-                window.location.href = "/home_traveler.html";
+                window.location.href = "/browse_trips.html";
             }
         }, REDIRECT_DELAY_MS);
 
