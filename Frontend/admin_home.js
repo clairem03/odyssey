@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', loadOrganizations);
 async function loadOrganizations() {
   const container = document.getElementById('org-list');
   try {
-    const res = await fetch('/api/organizations', { credentials: 'include' });
+    const res = await fetch('/organizations', { credentials: 'include' });
     if (!res.ok) throw new Error('Failed to load');
     const orgs = await res.json();
 
