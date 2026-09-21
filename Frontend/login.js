@@ -68,6 +68,11 @@ registerTab.onclick = () => {
 // ---------- on page load: handle ?logout=1 ----------
 document.addEventListener("DOMContentLoaded", () => {
     const params = new URLSearchParams(window.location.search);
+
+    // landing page "Create account" links use ?tab=register to open the signup form
+    if (params.get("tab") === "register") {
+        registerTab.click();
+    }
     if (params.get("logout") === "1") {
         showBanner("You've been logged out.", "info");
         // clean the query param from the URL so a refresh doesn't reshow it
