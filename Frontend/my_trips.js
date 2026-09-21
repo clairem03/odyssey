@@ -74,6 +74,12 @@ async function loadMyRegistrations(){
                     paid_class = "mt-unpaid";
                 };
 
+                // Purpose: let travelers reach the payment cart (paymentpage.html) from an unpaid trip.
+                // Change: for unpaid, upcoming trips the "Unpaid" pill becomes a link to the cart; other cards are unchanged.
+                const paid_pill = (registration.paid==false && status_key !== "past")
+                    ? `<a class="${paid_class}" href="paymentpage.html" title="Go to cart">${paid} →</a>`
+                    : `<span class="${paid_class}">${paid}</span>`;
+
                 card.dataset.status = status_key;
 
                 const cost = Number(prog.cost).toFixed(2);
@@ -90,7 +96,7 @@ async function loadMyRegistrations(){
                         </div>
                     </div>
                     <div class="mt-card-footer">
-                        <span class="mt-cost">$${cost} <span class="${paid_class}">${paid}</span></span>
+                        <span class="mt-cost">$${cost} ${paid_pill}</span>
                         <button class="btn mt-card-btn" type="button">${button_text}</button>
                     </div>
                 `;

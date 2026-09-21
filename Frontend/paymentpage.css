@@ -1,9 +1,12 @@
 /* Payment page — extra styles only; layout, buttons, pills and stat boxes come from styles.css */
 
 /* page purpose: heading + 3-step progress */
-.pay-head { padding: 24px 40px 0; }
-.pay-title { margin: 0; font-size: 26px; font-weight: 700; }
-.pay-sub { margin: 4px 0 16px; color: #666; font-size: 14px; }
+/* same centered container as the My Trips page */
+.pay-page { max-width: 1100px; margin: 0 auto; padding: 40px 40px 64px; min-height: 60vh; }
+.pay-page .trip-content { padding: 0; margin-top: 24px; }
+.pay-head { padding: 0; }
+.pay-title { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.3px; }
+.pay-sub { margin: 8px 0 20px; color: var(--muted); font-size: 14px; }
 
 .pay-steps { display: flex; gap: 12px; list-style: none; margin: 0; padding: 0; counter-reset: step; }
 .pay-steps li {
@@ -57,3 +60,11 @@
 .modal[hidden] { display: none; }
 .modal-box { background: #fff; border-radius: 6px; padding: 20px; width: 440px; max-width: 92vw; }
 .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+.modal-actions .btn, .modal-actions .primary-btn { padding: 10px 16px; font-size: 13px; }
+
+/* narrow screens: stack the cart list above the order summary (the theme's 2-column grid does not collapse on its own) */
+@media (max-width: 900px) {
+  .pay-page { padding: 24px 20px 48px; }
+  .pay-page .trip-content { grid-template-columns: 1fr; gap: 20px; }
+  .pay-page .trip-right { max-width: none; }
+}

@@ -1,25 +1,33 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>Recreation Program — Cart</title>
-  <link rel="stylesheet" href="css/styles.css" />
-  <link rel="stylesheet" href="paymentpage.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Odyssey — Cart</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="paymentpage.css">
+
+  <script src="./js/auth.js"></script>
+  <script> checkAuth(); </script>
 </head>
 <body>
 
 <header class="app-header">
-  <div class="brand" style="display:flex;align-items:center;gap:8px;"><img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;"><span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span></div>
+  <a id="home-link" href="#" class="brand">
+    <img src="./images/odyssey-logo.png" alt="Odyssey Logo">
+    <span class="brand-name">ODYSSEY</span>
+  </a>
   <nav class="top-nav">
-    <a id="home-link" href="#">Home</a>
+    <a id="home-link-nav" href="#">Home</a>
     <a href="browse_trips.html">Browse Trips</a>
     <a href="my_trips.html" class="active">My Trips</a>
-    <a href="profile.html">Profile</a>
   </nav>
-  <div class="avatar">JS</div>
+  <a href="/profile.html" class="avatar" title="Profile">JS</a>
 </header>
 
-<main>
+<main class="page pay-page">
   <div class="pay-head">
     <h1 class="pay-title">Your Cart</h1>
     <p class="pay-sub">Review your trips, then check out to confirm your spots.</p>
@@ -55,11 +63,39 @@
     <p class="pay-note">Demo payment — no real charge is made.</p>
     <p class="pay-message" id="checkout-message"></p>
     <div class="modal-actions">
-      <button class="btn btn-outline" id="checkout-cancel">Back to cart</button>
+      <button class="btn" id="checkout-cancel">Back to cart</button>
       <button class="primary-btn" id="checkout-confirm">Confirm</button>
     </div>
   </div>
 </div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="brand brand-light">
+        <img src="./images/odyssey-logo.png" alt="Odyssey Logo">
+        <span class="brand-name">ODYSSEY</span>
+      </div>
+      <p>Iowa State University outdoor recreation platform. Connecting the Cyclone community with Iowa's wild spaces.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Quick links</h4>
+      <a href="browse_trips.html">Explore all trips</a>
+      <a href="my_trips.html">My trips</a>
+      <a href="/profile.html">Profile</a>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <a href="#">Safety guidelines</a>
+      <a href="#">Refund &amp; cancel policy</a>
+      <a href="#">Contact Adventure Rec</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Odyssey · Iowa State University Recreation Services</span>
+    <span>Privacy Policy · Terms of Use</span>
+  </div>
+</footer>
 
 <script src="paymentpage.js"></script>
 </body>

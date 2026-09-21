@@ -15,8 +15,12 @@ let paidItems = [];  // paid during this visit
 let onClick = () => {};
 
 document.addEventListener("DOMContentLoaded", () => {
+  // logo link and the Home nav link both go to the role's home page (same as the other pages)
+  const homeHref = localStorage.getItem("role") === "admin" ? "organization_home.html" : "home_traveler.html";
   const homeLink = document.getElementById("home-link");
-  homeLink.href = localStorage.getItem("role") === "admin" ? "organization_home.html" : "home_traveler.html";
+  const homeNav = document.getElementById("home-link-nav");
+  if (homeLink) homeLink.href = homeHref;
+  if (homeNav) homeNav.href = homeHref;
   if (userId) loadCart();
 });
 
