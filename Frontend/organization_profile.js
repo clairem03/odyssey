@@ -10,14 +10,14 @@ console.log("User ID:", userId);
 // (same gotcha as profile.js - backend overwrites all four columns).
 let currentRole = null;
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
     // If a non-admin somehow lands here, send them to the regular profile page
     // const role = localStorage.getItem("role");
     // if (role !== "admin") {
     //     window.location.href = "profile.html";
     //     return;
     // }
-
+    await checkOrg();
     if (!userId) {
         showStatus("Not logged in. Please log in again.", true);
         return;
@@ -49,7 +49,7 @@ async function loadProfile() {
         const profile = await userRes.json();
         const orgInfo = orgRes.ok ? await orgRes.json() : {};
 
-        currentRole = profile.role || "admin";
+        currentRole = profile.role || "organizer";
 
         // Sidebar
         const fullName = `${profile.first_name || ""} ${profile.last_name || ""}`.trim();

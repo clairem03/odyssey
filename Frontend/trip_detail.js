@@ -11,7 +11,8 @@ console.log("Trip ID:", programId);
 // snapshot of the program so "Revert" can restore the form
 let originalProgram = null;
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+    await checkOrg();
     if (!programId) {
         showStatus("No trip id in URL. Go back to Organization Home and click a trip.", true);
         return;
@@ -143,7 +144,7 @@ function wireButtons() {
     });
     document.getElementById("cancel-trip-btn").addEventListener("click", cancelTrip);
     document.getElementById("view-as-traveler-btn").addEventListener("click", () => {
-        window.open(`trip_homepage_register.html?id=${programId}`, "_blank");
+        window.location.href=`trip_homepage_register.html?id=${programId}`;
     });
 }
 

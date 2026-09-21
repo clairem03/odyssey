@@ -131,7 +131,7 @@ register_btn.addEventListener("click", async function () {
         // Expected response shape: { user: { id, email, role } }
         if (data.user && data.user.id) {
             localStorage.setItem("userId", data.user.id);
-            localStorage.setItem("role",   data.user.role || "participant");
+            localStorage.setItem("role",   data.user.role);
         }
 
         showBanner("Account created. Welcome to Odyssey!", "success");
@@ -143,7 +143,7 @@ register_btn.addEventListener("click", async function () {
             } else if (role === "admin") {
                 window.location.href = "/admin_home.html";
             } else {
-                window.location.href = "/home_traveler.html";
+                window.location.href = "/browse_trips.html";
             }
         }, REDIRECT_DELAY_MS);
 
@@ -194,7 +194,7 @@ login_btn.addEventListener("click", async function () {
         // Success — store user info and redirect
         // Expected response shape: { user: { id, email, role } }
         localStorage.setItem("userId", data.user.id);
-        localStorage.setItem("role",   data.user.role || "participant");
+        localStorage.setItem("role",   data.user.role);
 
         showBanner("Logged in successfully. Redirecting...", "success");
 
@@ -205,7 +205,7 @@ login_btn.addEventListener("click", async function () {
             } else if (role === "admin") {
                 window.location.href = "/admin_home.html";
             } else {
-                window.location.href = "/home_traveler.html";
+                window.location.href = "/browse_trips.html";
             }
         }, REDIRECT_DELAY_MS);
 
