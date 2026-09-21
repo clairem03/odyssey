@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recreation Program — Cart</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="paymentpage.css" />
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand" style="display:flex;align-items:center;gap:8px;"><img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;"><span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span></div>
+  <nav class="top-nav">
+    <a id="home-link" href="#">Home</a>
+    <a href="browse_trips.html">Browse Trips</a>
+    <a href="my_trips.html" class="active">My Trips</a>
+    <a href="profile.html">Profile</a>
+  </nav>
+  <div class="avatar">JS</div>
+</header>
+
+<main>
+  <div class="pay-head">
+    <h1 class="pay-title">Your Cart</h1>
+    <p class="pay-sub">Review your trips, then check out to confirm your spots.</p>
+    <ol class="pay-steps" id="pay-steps">
+      <li>Cart</li>
+      <li>Checkout</li>
+      <li>Done</li>
+    </ol>
+  </div>
+
+  <div class="trip-content">
+
+    <div class="trip-left" id="cart-list">Loading…</div>
+
+    <div class="trip-right pay-due">
+      <h2 class="form-title" id="summary-title">Order Summary</h2>
+      <div id="cart-lines"></div>
+      <div class="pay-amount" id="pay-total">$0</div>
+
+      <button class="primary-btn full-width" id="pay-btn" disabled>Proceed to Checkout</button>
+      <p class="pay-message" id="pay-message"></p>
+    </div>
+
+  </div>
+</main>
+
+<!-- final calculation popup -->
+<div class="modal" id="checkout-modal" hidden>
+  <div class="modal-box">
+    <h2 class="form-title">Checkout</h2>
+    <div id="checkout-lines"></div>
+    <div class="pay-row pay-total"><span>Total</span><span id="checkout-total">$0</span></div>
+    <p class="pay-note">Demo payment — no real charge is made.</p>
+    <p class="pay-message" id="checkout-message"></p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="checkout-cancel">Back to cart</button>
+      <button class="primary-btn" id="checkout-confirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script src="paymentpage.js"></script>
+</body>
+</html>
