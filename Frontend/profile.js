@@ -7,11 +7,37 @@ console.log("User ID:", userId);
 
 document.addEventListener("DOMContentLoaded", () => {
     checkAuth();
+    loadUserAvatar();
     loadProfile();
     loadDefault();
     loadDeleteButton();
     loadLogoutButton();
 });
+
+async function loadUserAvatar() {
+    try {
+        const response = await fetch("/users/me", {
+            method: "GET",
+            credentials: "include"
+        });
+
+        if (!response.ok) {
+            throw new Error("Could not get logged-in user");
+        }
+
+        const user = await response.json();
+        console.log("user data:", user);
+
+        const initials =
+            user.first_name.charAt(1).toUpperCase() +
+            user.last_name.charAt(1).toUpperCase();
+
+        document.getElementById("profile-avatar").textContent = initials;
+
+    } catch (error) {
+        console.error("Error loading user:", error);
+    }
+}
 
 async function loadProfile(){
     // TODO: once backend is confirmed working, this function will overwrite the hardcoded
