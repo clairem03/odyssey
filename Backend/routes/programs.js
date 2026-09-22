@@ -13,5 +13,6 @@ router.post("/", authMiddleware, orgMiddleware, programController.createProgram)
 router.put("/:id", authMiddleware, orgMiddleware, programController.updateProgram);
 router.delete("/:id", authMiddleware, orgMiddleware, programController.deleteProgram);
 router.get("/:id/leaders", authMiddleware, orgMiddleware, programController.getLeaders);
+router.post("/:id/leaders", authMiddleware, orgMiddleware, programController.addLeader); 
 
 module.exports = router;
