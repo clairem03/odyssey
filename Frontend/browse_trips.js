@@ -11,35 +11,11 @@ document.addEventListener("DOMContentLoaded", () => {
         homeLink.href = role === "admin" ? "organization_home.html" : "home_traveler.html";
     }
 
-    loadUserAvatar();
+    
     loadPrograms();
     initFilterPanel();
     initSearch();
 });
-
-async function loadUserAvatar() {
-    try {
-        const response = await fetch("/users/" +String(userId), {
-            method: "GET",
-            credentials: "include"
-        });
-
-        if (!response.ok) {
-            throw new Error("Could not get logged-in user");
-        }
-
-        const user = await response.json();
-
-        const initials =
-            user.first_name.charAt(0).toUpperCase() +
-            user.last_name.charAt(0).toUpperCase();
-
-        document.getElementById("profile-avatar").textContent = initials;
-
-    } catch (error) {
-        console.error("Error loading user:", error);
-    }
-}
 
 
 
