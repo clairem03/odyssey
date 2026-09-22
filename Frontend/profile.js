@@ -22,6 +22,13 @@ async function loadProfile(){
         const response = await fetch("/users/" + String(userId));
         const profile = await response.json();
 
+        const initials = ((profile.first_name?.[0] ?? '') + (profile.last_name?.[0] ?? '')).toUpperCase();
+        if (initials) {
+            document.querySelectorAll('.avatar').forEach(el => { el.textContent = initials; });
+            const profileInitials = document.getElementById('profile-initials');
+            if (profileInitials) profileInitials.textContent = initials;
+        }
+
         /*to display user information on the sidebar to the left */
         const profile_sidebar = document.getElementById("ur-profile");
 
