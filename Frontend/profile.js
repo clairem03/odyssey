@@ -15,10 +15,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 async function loadProfile(){
-    // TODO: once backend is confirmed working, this function will overwrite the hardcoded
-    // values in #ur-profile (sidebar) and #change-profile (personal info form).
-    // At that point, remove the hardcoded HTML in those two sections of profile.html.
-    
     try {
         const response = await fetch("/users/" + String(userId));
         const profile = await response.json();
