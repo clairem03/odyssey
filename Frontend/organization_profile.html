@@ -34,21 +34,38 @@
       </div>
 
       <span class="role-pill">Organization Leader</span>
-    </div>
-    
 
-    <nav class="profile-menu">
-      <a href="#" class="active">Personal Info</a>
-      <a href="#">Account &amp; Security</a>
-    </nav>
+      <nav class="profile-menu">
+        <button class="tab-link active" data-tab="personal-info">Personal info</button>
+        <button class="tab-link" data-tab="account-settings">Account &amp; security</button>
+      </nav>
+    </div>
   </aside>
 
   <section class="profile-main">
 
-    <h2>Personal Information</h2>
-    <hr>
+    <div id="personal-info" class="profile-tab">
+        <div class="profile-panel">
+          <div class="panel-head">
+            <h2>Personal information</h2>
+          </div>
 
-    <div class="profile-form">
+          <!-- profile.js renders label/input pairs into #change-profile via innerHTML -->
+          <div class="profile-form" id="change-profile"></div>
+
+          <div class="save-row">
+            <button class="primary-btn" id="edit-profile-btn">Edit</button>
+            <button class="primary-btn" id="save-profile-btn" style="display:none;">Save changes</button>
+            <span id="no-fill-msg" class="form-msg form-msg-error" style="display:none;">Please fill all fields</span>
+            <span id="confirm-msg" class="form-msg form-msg-confirm" style="display:none;">Save these changes?
+              <button class="btn" id="confirm-yes">Yes, save</button>
+              <button class="btn" id="confirm-no">Cancel</button>
+            </span>
+          </div>
+        </div>
+    </div>
+
+    <!--<div class="profile-form">
       <div>
         <label for="first-name">First Name</label>
         <input type="text" id="first-name" />
@@ -65,7 +82,7 @@
         <label for="staff-id">Staff ID</label>
         <input type="text" id="staff-id" readonly title="Staff ID is not editable" />
       </div>
-    </div>
+    </div>-->
 
     <h2 style="margin-top:22px;">Organization Information</h2>
     <hr>
