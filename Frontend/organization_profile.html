@@ -19,17 +19,24 @@
     <img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;">
     <span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span>
   </a>
-  <a href="organization_profile.html" class="avatar" title="Profile" style="text-decoration:none;margin-left:auto;">JS</a>
+  <a href="organization_profile.html" id="profile-avatar" class="avatar" title="Profile" style="text-decoration:none;margin-left:auto;"></a>
+  
 </header>
 
 <main class="profile-layout">
 
   <aside class="profile-sidebar">
-    <div class="profile-user" id="ur-profile">
-      <p class="profile-name" id="sidebar-name">—</p>
-      <p class="profile-email" id="sidebar-email">—</p>
-      <p class="profile-role" id="sidebar-role" style="font-size:12px;color:#666;margin-top:4px;">Organization Leader</p>
+    <div class="profile-card">
+      <div class="profile-avatar-lg" id="profile-initials"></div>
+      
+      <div class="profile-user" id="ur-profile">
+        <p class="profile-name" id="sidebar-name">—</p>
+        <p class="profile-email" id="sidebar-email">—</p>
+      </div>
+
+      <span class="role-pill">Organization Leader</span>
     </div>
+    
 
     <nav class="profile-menu">
       <a href="#" class="active">Personal Info</a>
