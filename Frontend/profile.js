@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 async function loadUserAvatar() {
     try {
-        const response = await fetch("/users/me", {
+        const response = await fetch("/users/"+String(userId), {
             method: "GET",
             credentials: "include"
         });
@@ -29,8 +29,8 @@ async function loadUserAvatar() {
         console.log("user data:", user);
 
         const initials =
-            user.first_name.charAt(1).toUpperCase() +
-            user.last_name.charAt(1).toUpperCase();
+            user.first_name.charAt(0).toUpperCase() +
+            user.last_name.charAt(0).toUpperCase();
 
         document.getElementById("profile-avatar").textContent = initials;
 
