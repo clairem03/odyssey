@@ -24,4 +24,4 @@ async function loadUserAvatar() {
     }
 }
 
-loadCurrentUser();
+loadUserAvatar();
