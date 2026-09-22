@@ -37,6 +37,7 @@
 
       <nav class="profile-menu">
         <button class="tab-link active" data-tab="personal-info">Personal info</button>
+        <button class="tab-link" data-tab="org-info">Organization info</button>
         <button class="tab-link" data-tab="account-settings">Account &amp; security</button>
       </nav>
     </div>
@@ -84,52 +85,63 @@
       </div>
     </div>-->
 
-    <h2 style="margin-top:22px;">Organization Information</h2>
-    <hr>
+    <div id="org-info" class="profile-tab" style="display:none;">
+      <div class="profile-panel">
+        <div class="profile-head">
+          <h2 >Organization Information</h2>
+        </div>
 
-    <div class="profile-form">
-      <div>
-        <label for="org-title">Position / Title</label>
-        <input type="text" id="org-title" placeholder="e.g., Adventure Rec Director" />
-      </div>
-      <div>
-        <label for="org-department">Department</label>
-        <input type="text" id="org-department" placeholder="e.g., Recreation Services" />
-      </div>
-      <div>
-        <label for="org-phone">Office Phone</label>
-        <input type="text" id="org-phone" placeholder="(555) 000-0000" />
-      </div>
-      <div>
-        <label for="org-location">Office Location</label>
-        <input type="text" id="org-location" placeholder="Building, Room #" />
+         <div class="profile-form">
+          <div>
+            <label for="org-title">Position / Title</label>
+            <input type="text" id="org-title" placeholder="e.g., Adventure Rec Director" />
+          </div>
+          <div>
+            <label for="org-department">Department</label>
+            <input type="text" id="org-department" placeholder="e.g., Recreation Services" />
+          </div>
+          <div>
+            <label for="org-phone">Office Phone</label>
+            <input type="text" id="org-phone" placeholder="(555) 000-0000" />
+          </div>
+          <div>
+            <label for="org-location">Office Location</label>
+            <input type="text" id="org-location" placeholder="Building, Room #" />
+          </div>
+        </div>
+
       </div>
     </div>
 
-    <h2 style="margin-top:22px;">At a Glance</h2>
-    <hr>
+    <div id="program-stats" class="profile-tab" style="display:none;">
+      <div class="profile-panel">
+        <div class="panel-head">
+          <h2>Program Statistics</h2>
+          <p>At a glance, see how your organization is doing.</p>
+        </div>
 
-    <section class="org-summary-grid" style="margin-top:12px;">
-      <div class="stat-box">
-        <strong>Trips Created</strong>
-        <p id="stat-trips-created">—</p>
-      </div>
-      <div class="stat-box">
-        <strong>Active Trips</strong>
-        <p id="stat-active-trips">—</p>
-      </div>
-      <div class="stat-box">
-        <strong>Total Registrations</strong>
-        <p id="stat-total-regs">—</p>
-      </div>
-    </section>
+        <div class="org-summary-grid" style="margin-top:12px;">
+          <div class="stat-box">
+            <strong>Trips Created</strong>
+            <p id="stat-trips-created">—</p>
+          </div>
+          <div class="stat-box">
+            <strong>Active Trips</strong>
+            <p id="stat-active-trips">—</p>
+          </div>
+          <div class="stat-box">
+            <strong>Total Registrations</strong>
+            <p id="stat-total-regs">—</p>
+          </div>
+        </div>
 
-    <div class="save-row">
-      <button class="primary-btn" id="save-profile-btn" type="button">Save Changes</button>
-      <p id="save-status" style="margin-top:10px;font-size:13px;"></p>
+      </div>
     </div>
+   
 
-    <hr style="margin-top:24px;">
+    
+
+    
 
     <h2 style="font-size:16px; margin-bottom:6px;">Log Out</h2>
     <p style="font-size:13px; color:#666; margin-bottom:10px;">
