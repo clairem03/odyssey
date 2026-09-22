@@ -33,6 +33,7 @@ async function loadUserAvatar() {
             user.last_name.charAt(0).toUpperCase();
 
         document.getElementById("profile-avatar").textContent = initials;
+        document.getElementById("profile-initials").textContent=initials;
 
     } catch (error) {
         console.error("Error loading user:", error);
