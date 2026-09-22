@@ -12,7 +12,9 @@ console.log("User ID:", userId);
 
 const leave_trip_btn = document.getElementById("leave-trip-btn");
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+    const auth = await checkAuth();
+    if (!auth) return;
     loadTripHomePage();
 });
 

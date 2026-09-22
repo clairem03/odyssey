@@ -1,4 +1,7 @@
-document.addEventListener('DOMContentLoaded', loadOrganizations);
+document.addEventListener('DOMContentLoaded', async () => {
+  await checkAdmin();
+  loadOrganizations();
+});
 
 async function loadOrganizations() {
   const container = document.getElementById('org-list');

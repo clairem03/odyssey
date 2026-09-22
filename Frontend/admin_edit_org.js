@@ -2,6 +2,7 @@ let orgId = null;
 let accountEmail = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
+  await checkAdmin();
   const params = new URLSearchParams(window.location.search);
   orgId = params.get('id');
   if (!orgId) { window.location.href = '/admin_home.html'; return; }

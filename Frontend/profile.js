@@ -5,8 +5,9 @@ const userId = localStorage.getItem("userId");
 
 console.log("User ID:", userId);
 
-document.addEventListener("DOMContentLoaded", () => {
-    checkAuth();
+document.addEventListener("DOMContentLoaded", async () => {
+    const auth = await checkAuth();
+    if (!auth) return;
     loadProfile();
     loadDefault();
     loadDeleteButton();

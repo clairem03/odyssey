@@ -4,7 +4,10 @@ let allPrograms = [];
 let allRegistrations = [];
 let activeFilters = { activity: "", duration: "", price: "" };
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+    const auth = await checkAuth();
+    if (!auth) return;
+
     const role = localStorage.getItem("role");
     const homeLink = document.getElementById("home-link");
     if (homeLink) {
