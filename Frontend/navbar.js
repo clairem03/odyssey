@@ -1,8 +1,8 @@
-const userId = localStorage.getItem("userId");
+const user_Id = localStorage.getItem("userId");
 
 async function loadUserAvatar() {
     try {
-        const response = await fetch("/users/" +String(userId), {
+        const response = await fetch("/users/" +String(user_Id), {
             method: "GET",
             credentials: "include"
         });
