@@ -6,7 +6,9 @@ const userId = localStorage.getItem("userId");
 console.log("User ID:", userId);
 
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+    const auth = await checkAuth();
+    if (!auth) return;
     setupTabs();
     loadMyRegistrations();
 });
