@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 async function loadUserAvatar() {
     try {
-        const response = await fetch("/users/me", {
+        const response = await fetch("/users/" +String(userId), {
             method: "GET",
             credentials: "include"
         });
