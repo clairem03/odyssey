@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin — Organizations</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="./js/auth.js"></script>
+  <script>checkAuth(); checkAdmin();</script>
+  <script src="./admin_home.js" defer></script>
+</head>
+<body>
+
+<header class="app-header">
+  <a href="admin_home.html" class="brand" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;">
+    <img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;">
+    <span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span>
+  </a>
+  <div class="profile-header" style="display:flex;align-items:center;gap:12px;margin-left:auto;">
+    <button class="link-btn" onclick="logout()" style="font-size:13px;color:var(--muted);">Log out</button>
+    <span class="avatar" style="cursor:default;" title="Admin">A</span>
+  </div>
+</header>
+
+<main class="page">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;">
+    <div>
+      <h1 class="page-title">Organizations</h1>
+      <p class="page-subtitle">Manage all registered organizations</p>
+    </div>
+    <a href="admin_add_org.html" class="primary-btn" style="white-space:nowrap;margin-top:4px;">+ Add Organization</a>
+  </div>
+
+  <div class="profile-panel" style="margin-top:20px;">
+    <div id="org-list">
+      <p class="empty-state">Loading...</p>
+    </div>
+  </div>
+</main>
+
+</body>
+</html>

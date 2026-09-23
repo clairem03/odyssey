@@ -7,6 +7,7 @@ router.get("/full", registrationController.getFullRegistrations);
 router.get("/", registrationController.getAllRegistrations);
 router.get("/:id", registrationController.getRegistrationById);
 router.post("/", authMiddleware, registrationController.createRegistration);
+router.post("/pay", authMiddleware, registrationController.payRegistrations);
 router.put("/:id", authMiddleware, registrationController.updateRegistration);
 router.delete("/:id", authMiddleware, registrationController.deleteRegistration);
 

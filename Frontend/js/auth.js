@@ -7,10 +7,31 @@ async function checkAuth() {
   return res.json();
 }
 
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) checkAuth();
+});
+
+async function checkOrg() {
+  const data = await checkAuth();
+  if (!data) return;
+  if (data.user.role !== 'organization') {
+    window.location.href = '/login.html';
+  }
+}
+
 async function checkAdmin() {
   const data = await checkAuth();
   if (!data) return;
   if (data.user.role !== 'admin') {
-    window.location.href = '/index.html';
+    window.location.href = '/login.html';
   }
+}
+
+async function logout() {
+  try {
+    await fetch('/users/logout', { method: 'POST', credentials: 'include' });
+  } catch {}
+  localStorage.removeItem('userId');
+  localStorage.removeItem('role');
+  window.location.href = '/login.html?logout=1';
 }

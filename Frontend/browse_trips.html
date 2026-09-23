@@ -4,106 +4,93 @@
   <meta charset="UTF-8">
   <title>Recreation Program — Browse Trips</title>
   <link rel="stylesheet" href="css/styles.css">
-
-  <!--Annie add-->
   <script src="browse_trips.js"></script>
-  
-  <!--HTML to show what trips are available to user-->
-  <!--.....................................-->
-
 </head>
 <body>
 
 <header class="app-header">
-  <div class="brand" style="display:flex;align-items:center;gap:8px;"><img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;"><span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span></div>
+  <div class="brand" style="display:flex;align-items:center;gap:8px;">
+    <img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;">
+    <span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span>
+  </div>
   <nav class="top-nav">
-    <a id="home-link" href="#">Home</a>
+    <!--<a id="home-link" href="#">Home</a>-->
     <a href="browse_trips.html" class="active">Browse Trips</a>
     <a href="my_trips.html">My Trips</a>
-    <a href="profile.html">Profile</a>
   </nav>
-  <div class="avatar">JS</div>
+  <a href="/profile.html" class="avatar" title="Profile" style="text-decoration:none;margin-left:auto;">JS</a>
 </header>
 
+<!-- Hero -->
+<section class="browse-hero">
+  <div class="browse-hero-overlay">
+    <p class="browse-hero-eyebrow">UNIVERSITY OUTDOOR RECREATION</p>
+    <h1 class="browse-hero-title">Your Next Adventure Starts Here</h1>
+    <p class="browse-hero-sub">Student-led weekend getaways, epic wilderness expeditions, and local skill clinics designed for all skill levels.</p>
+    <div class="browse-search-row">
+      <div class="browse-search-wrap">
+        <svg class="browse-search-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="search-input" class="browse-search-input" placeholder="Search activities, dates, topics, areas, trips..." />
+      </div>
+      <button class="browse-explore-btn" id="search-btn">Explore</button>
+    </div>
+  </div>
+  <button class="filter-toggle-btn" id="filter-toggle">
+    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+    Filters
+  </button>
+</section>
+
+<!-- Filter Panel -->
+<div class="filter-backdrop" id="filter-backdrop"></div>
+<aside class="filter-panel" id="filter-panel">
+  <div class="filter-panel-head">
+    <span class="filter-panel-title">Filters</span>
+    <button class="filter-panel-close" id="filter-close">✕</button>
+  </div>
+
+  <div class="filter-group">
+    <p class="filter-group-label">ACTIVITY TYPE</p>
+    <div class="filter-chips">
+      <button class="filter-chip active" data-filter="activity" data-value="">All</button>
+      <button class="filter-chip" data-filter="activity" data-value="hiking">Hiking</button>
+      <button class="filter-chip" data-filter="activity" data-value="climbing">Climbing</button>
+      <button class="filter-chip" data-filter="activity" data-value="camping">Camping</button>
+      <button class="filter-chip" data-filter="activity" data-value="backpacking">Backpacking</button>
+      <button class="filter-chip" data-filter="activity" data-value="kayaking">Kayaking</button>
+    </div>
+  </div>
+
+  <div class="filter-group">
+    <p class="filter-group-label">DURATION</p>
+    <div class="filter-chips">
+      <button class="filter-chip active" data-filter="duration" data-value="">All</button>
+      <button class="filter-chip" data-filter="duration" data-value="single">Single Day</button>
+      <button class="filter-chip" data-filter="duration" data-value="weekend">Weekend</button>
+      <button class="filter-chip" data-filter="duration" data-value="multi">Multi-Day</button>
+    </div>
+  </div>
+
+  <div class="filter-group">
+    <p class="filter-group-label">PRICE RANGE</p>
+    <div class="filter-chips">
+      <button class="filter-chip active" data-filter="price" data-value="">All</button>
+      <button class="filter-chip" data-filter="price" data-value="under100">Under $100</button>
+      <button class="filter-chip" data-filter="price" data-value="100to200">$100 – $200</button>
+      <button class="filter-chip" data-filter="price" data-value="over200">$200+</button>
+    </div>
+  </div>
+
+  <div class="filter-panel-footer">
+    <button class="btn filter-reset-btn" id="filter-reset">Reset</button>
+    <button class="btn btn-primary" id="filter-apply">Apply Filters</button>
+  </div>
+</aside>
+
 <main class="page">
-  <h1 class="page-title">Upcoming Trips</h1>
-  
-  <p class="page-subtitle" id="browse-trips-sub">Spring 2026 ·  trips available</p>
-
-  <section class="trip-grid" id="browse-trip-grid">
-     <!--Trip Card 1
-    <article class="trip-card">
-      <div class="trip-image">Image</div>
-
-      <div class="trip-body">
-        <span class="pill pill-open">Open</span>
-
-          <h2 class="trip-title">Cascade Peak Hike</h2>
-          <p class="trip-meta">3-day intermediate · 12 miles</p>
-
-          <p class="trip-spots">Spots: 8 / 14</p>
-
-          <div class="progress-track">
-            <div class="progress-fill" style="width: 57%"></div>
-          </div>
-
-          <div class="trip-footer">
-            <span class="trip-price">$45 / person</span>
-            <a href="trip.html" class="btn btn">View Trip</a>
-            <button class="btn btn-primary">Register</button>
-      </div>
-    </div>
-    </article>
-
-    Trip Card 2
-    <article class="trip-card">
-      <div class="trip-image">Image</div>
-      <div class="trip-body">
-        <span class="pill pill-open">Open</span>
-
-          <h2 class="trip-title">River Kayak Weekend</h2>
-          <p class="trip-meta">2-day beginner · flatwater</p>
-
-          <p class="trip-spots">Spots: 10 / 12</p>
-
-          <div class="progress-track">
-            <div class="progress-fill" style="width: 83%"></div>
-          </div>
-
-          <div class="trip-footer">
-            <span class="trip-price">$30 / person</span>
-            <a href="trip.html" class="btn btn">View Trip</a>
-            <button class="btn btn-primary">Register</button>
-      </div>
-    </div>
-    </article>
-
-    Trip Card 3
-    <article class="trip-card">
-      <div class="trip-image">Image</div>
-      <div class="trip-body">
-        <span class="pill pill-full">Full</span>
-
-          <h2 class="trip-title">Desert Basecamp</h2>
-          <p class="trip-meta">3-day camping · beginner</p>
-
-          <p class="trip-spots">Spots: 16 / 16</p>
-
-          <div class="progress-track">
-            <div class="progress-fill progress-full" style="width: 100%"></div>
-          </div>
-
-          <div class="trip-footer">
-            <span class="trip-price">$60 / person</span>
-            <a href="trip.html" class="btn btn">View Trip</a>
-            <button class="btn btn-outline" disabled>Waitlist</button>
-      </div>
-    </div>
-    </article>-->
-
-  </section>
-  
-
+  <h2 class="browse-section-title">Upcoming Trips</h2>
+  <p class="browse-section-sub" id="browse-trips-sub">Register now. Equipment rentals and transport included.</p>
+  <section class="trip-grid" id="browse-trip-grid"></section>
 </main>
 
 </body>

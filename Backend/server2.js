@@ -9,6 +9,10 @@ const app = express();
 // Middleware
 app.use(express.json());
 app.use(cookieParser());
+app.use((req, res, next) => {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
+  next();
+});
 app.use(express.static(path.join(__dirname, "../Frontend")));
 
 // Logging
@@ -27,6 +31,9 @@ app.use("/programs", require("./routes/programs"));
 app.use("/registrations", require("./routes/registrations"));
 app.use("/organizations", require("./routes/organizations"));
 app.use("/", require("./routes/sensitiveInfo"));
+
+// Redirect root to login
+app.get("/", (req, res) => res.redirect("/login.html"));
 
 // Test routes
 app.get("/test", (req, res) => res.send("API working"));

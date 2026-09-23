@@ -1,10 +1,11 @@
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+    await checkOrg();
     loadOrgPrograms();
 });
 
 async function loadOrgPrograms(){
      try{
-        const response = await fetch("/programs/");
+        const response = await fetch("/programs/mine")
         const programs = await response.json();
         const reg_response = await fetch("/registrations/");
         const registrations = await reg_response.json();
@@ -26,7 +27,7 @@ async function loadOrgPrograms(){
                 </div>
 
                 <div>
-                    <a class="btn">View Roster</a>
+                    <a class="btn" href= "trip_roster.html?id=${program.program_id}&name=${program.program_name}"">View Roster</a>
                     <a href="trip_detail.html?id=${program.program_id}" class="btn">Edit</a>
                 </div>
                 

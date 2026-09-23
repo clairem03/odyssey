@@ -6,18 +6,21 @@
   <link rel="stylesheet" href="css/styles.css" />
 
   
+  
 </head>
 <body>
 
 <header class="app-header">
-  <div class="brand" style="display:flex;align-items:center;gap:8px;"><img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;"><span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span></div>
-  <nav class="top-nav">
-    <a id="home-link" href="#">Home</a>
+ <a id="home-link" href="organization_home.html" class="brand" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;">
+    <img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;">
+    <span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span>
+  </a>
+  <nav id = "topNav"  class="top-nav">
+    <!--<a href="home_traveler.html">Home</a>-->
     <a href="browse_trips.html" class="active">Browse Trips</a>
     <a href="my_trips.html">My Trips</a>
-    <a href="profile.html">Profile</a>
   </nav>
-  <div class="avatar">JS</div>
+ <a id="profile-link" href="/profile.html" class="avatar" title="Profile" style="text-decoration:none;margin-left:auto;">JS</a>
 </header>
 
 <main>
@@ -29,31 +32,43 @@
     </div>
       
 
-    <div class="trip-right">
-      <h2 class="form-title">Register for This Trip</h2>
+    <div class="trip-right" >
+      <div id="trip-reg-info">
+        <h2 class="form-title">Register for This Trip</h2>
 
-      <label>Dietary Restrictions</label>
-      <input type="text" placeholder="None / Vegetarian / Vegan / GF..." />
+        <label>Dietary Restrictions</label>
+        <input id="input-diet-restrict" type="text" placeholder="None / Vegetarian / Vegan / GF..." readonly/>
 
-      <label>Medical Considerations</label>
-      <input type="text" placeholder="Any conditions we should know..."/>
+        <label>Medical Considerations</label>
+        <input id="input-medical-info" type="text" placeholder="Any conditions we should know..." readonly/>
 
-      <label>Emergency Contact Name</label>
-      <input type="text" placeholder="Full name" />
+        <label>Emergency Contact Name</label>
+        <input id="input-emergency-name" type="text" placeholder="Full name" readonly/>
 
-      <label>Emergency Contact Phone</label>
-      <input type="text" placeholder="(555) 000-0000" />
+        <label>Emergency Contact Phone</label>
+        <input id="input-emergency-phone" type="text" placeholder="(555) 000-0000" readonly/>
 
-      <div class="waiver-row">
-        <input type="checkbox" id="waiver" />
-        <label for="waiver">I agree to the waiver</label>
+        <div class="waiver-row">
+          <input type="checkbox" id="waiver" />
+          <label for="waiver">I agree to the waiver</label>
+        </div>
       </div>
-
+      
+      <div class="save-row" style="margin-top:14px; margin-bottom: 14px; display:flex; gap:10px; align-items:center;">
+        <button class="primary-btn" id="edit-reg-btn">Edit</button>
+        <button class="primary-btn" id="save-reg-btn" style="display:none;">Save Changes</button>
+        
+      </div>
       <button class="primary-btn full-width" id="home-reg-btn">Confirm Registration</button>
+      <span id="confirm-reg-msg" style="display:none; font-size:13px; color:#2e7d32;">Are you sure you want to register for this trip?
+          <button class="btn" id="confirm-reg-yes">Yes, save</button>
+          <button class="btn" id="confirm-reg-no">Cancel</button>
+        </span>
 
     </div>
   </div>
 </main>
 <script src="trip_homepage_register.js"></script>
+
 </body>
 </html>

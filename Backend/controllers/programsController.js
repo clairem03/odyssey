@@ -52,6 +52,38 @@ exports.updateProgram = async (req, res) => {
   }
 };
 
+exports.getLeaders = async (req, res) => {
+  const { id } = req.params;
+  try {
+    const result = await pool.query(
+      `SELECT u.user_id, u.first_name, u.last_name, u.email
+       FROM program_leaders pl
+       JOIN users u ON u.user_id = pl.user_id
+       WHERE pl.program_id = $1`,
+      [id]
+    );
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to fetch leaders");
+  }
+};
+
+exports.getOrgPrograms = async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT p.* FROM programs p
+       JOIN organizations o ON o.organization_id = p.organization_id
+       WHERE o.user_id = $1`,
+      [req.user.id]
+    );
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to fetch programs");
+  }
+};
+
 exports.deleteProgram = async (req, res) => {
   const { id } = req.params;
   try {

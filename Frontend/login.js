@@ -68,6 +68,11 @@ registerTab.onclick = () => {
 // ---------- on page load: handle ?logout=1 ----------
 document.addEventListener("DOMContentLoaded", () => {
     const params = new URLSearchParams(window.location.search);
+
+    // landing page "Create account" links use ?tab=register to open the signup form
+    if (params.get("tab") === "register") {
+        registerTab.click();
+    }
     if (params.get("logout") === "1") {
         showBanner("You've been logged out.", "info");
         // clean the query param from the URL so a refresh doesn't reshow it
@@ -126,17 +131,19 @@ register_btn.addEventListener("click", async function () {
         // Expected response shape: { user: { id, email, role } }
         if (data.user && data.user.id) {
             localStorage.setItem("userId", data.user.id);
-            localStorage.setItem("role",   data.user.role || "participant");
+            localStorage.setItem("role",   data.user.role);
         }
 
         showBanner("Account created. Welcome to Odyssey!", "success");
 
         setTimeout(() => {
             const role = localStorage.getItem("role");
-            if (role === "admin") {
+            if (role === "organization") {
                 window.location.href = "/organization_home.html";
+            } else if (role === "admin") {
+                window.location.href = "/admin_home.html";
             } else {
-                window.location.href = "/home_traveler.html";
+                window.location.href = "/browse_trips.html";
             }
         }, REDIRECT_DELAY_MS);
 
@@ -187,15 +194,18 @@ login_btn.addEventListener("click", async function () {
         // Success — store user info and redirect
         // Expected response shape: { user: { id, email, role } }
         localStorage.setItem("userId", data.user.id);
-        localStorage.setItem("role",   data.user.role || "participant");
+        localStorage.setItem("role",   data.user.role);
 
         showBanner("Logged in successfully. Redirecting...", "success");
 
         setTimeout(() => {
-            if (data.user.role === "admin") {
+            const role = localStorage.getItem("role");
+            if (role === "organization") {
                 window.location.href = "/organization_home.html";
+            } else if (role === "admin") {
+                window.location.href = "/admin_home.html";
             } else {
-                window.location.href = "/home_traveler.html";
+                window.location.href = "/browse_trips.html";
             }
         }, REDIRECT_DELAY_MS);
 

@@ -2,133 +2,114 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Recreation Program — Login</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Odyssey — Log in</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css" />
-
-  <style>
-    /* ==============================================
-       Banner styles for login / register feedback
-       ============================================== */
-    .auth-banner {
-      position: relative;
-      padding: 12px 36px 12px 14px;
-      border-radius: 4px;
-      margin-bottom: 16px;
-      font-size: 13px;
-      border: 1px solid;
-      line-height: 1.4;
-    }
-    .auth-banner.success {
-      color: #2e7d32;
-      background: #eaf5ea;
-      border-color: #2e7d32;
-    }
-    .auth-banner.error {
-      color: #b23b3b;
-      background: #f7eaea;
-      border-color: #d08b8b;
-    }
-    .auth-banner.info {
-      color: #555;
-      background: #f3f3f3;
-      border-color: #cfcfcf;
-    }
-    .auth-banner .banner-close {
-      position: absolute;
-      top: 8px;
-      right: 10px;
-      background: none;
-      border: none;
-      font-size: 16px;
-      line-height: 1;
-      cursor: pointer;
-      color: inherit;
-      opacity: 0.7;
-      padding: 2px 6px;
-    }
-    .auth-banner .banner-close:hover { opacity: 1; }
-
-    /* keep the disabled primary button visually distinct */
-    .primary-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-  </style>
 </head>
-<body>
+<body class="login-body">
 
 <div class="login-wrapper">
 
-  <div class="login-left">
-    <div class="logo-box" style="background:transparent;padding:0;width:auto;display:flex;align-items:center;gap:12px;">
-      <img src="./images/odyssey-logo.png" alt="Odyssey" style="height:80px;width:auto;">
-      <span style="font-size:28px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span>
+  <!-- Photo side -->
+  <aside class="login-left">
+    <img class="login-photo" src="./images/loginbackground.jpeg" alt="">
+    <div class="login-left-content">
+      <a href="login.html" class="brand brand-light login-brand">
+        <img src="./images/odyssey-logo.png" alt="Odyssey Logo">
+        <span class="brand-name">ODYSSEY</span>
+      </a>
+      <div class="login-tagline">
+        <h1>Your next adventure starts here.</h1>
+        <p>Student-led trips, skill clinics, and wilderness expeditions through ISU Adventure Rec. Sign in to browse and register.</p>
+      </div>
+      <p class="login-left-foot">Iowa State University Recreation Services</p>
     </div>
-    <div class="image-placeholder" style="border:none;padding:0;overflow:hidden;">
-      <img src="./images/loginbackground.jpeg" alt="" style="width:100%;height:100%;object-fit:cover;">
-    </div>
-  </div>
+  </aside>
 
-  <div class="login-right">
+  <!-- Form side -->
+  <main class="login-right">
+    <div class="login-card">
 
-    <div class="auth-tabs">
-      <button class="tab active" id="login-tab" type="button">Log In</button>
-      <button class="tab" id="register-tab" type="button">Register</button>
-    </div>
-
-    <!-- Banner for success / error / info messages -->
-    <div id="auth-banner" class="auth-banner" style="display:none;" role="alert" aria-live="polite"></div>
-
-    <!-- Login tab -->
-    <form class="login-form" id="log-container">
-      <h2 id="welcome-title">Welcome back</h2>
-      <p class="subtitle">Sign in with your university credentials</p>
-
-      <label>University Email</label>
-      <input type="email" id="email-l" value="student@university.edu" />
-
-      <label>Password</label>
-      <input type="password" id="login-password" value="password" />
-
-      <div class="remember-row">
-        <input type="checkbox" id="remember" />
-        <label for="remember" style="margin:0;">Remember me</label>
+      <div class="auth-tabs" role="tablist">
+        <button class="tab active" id="login-tab" type="button" role="tab">Log in</button>
+        <button class="tab" id="register-tab" type="button" role="tab">Create account</button>
       </div>
 
-      <button class="primary-btn" id="login-btn" type="button">Log in</button>
-    </form>
+      <!-- Banner for success / error / info messages (login.js sets class + text) -->
+      <div id="auth-banner" class="auth-banner" style="display:none;" role="alert" aria-live="polite"></div>
 
-    <!-- Register Tab -->
-    <form class="login-form" id="reg-container">
-      <h2>Welcome</h2>
-      <p class="subtitle">Register with your university credentials</p>
+      <!-- Login -->
+      <form class="login-form" id="log-container">
+        <h2 id="welcome-title">Welcome back</h2>
+        <p class="subtitle">Sign in with your university email.</p>
 
-      <label>First Name</label>
-      <input type="text" id="first-name" value="John">
+        <label for="email-l">University email</label>
+        <input type="email" id="email-l" placeholder="you@iastate.edu" autocomplete="email" />
 
-      <label>Last Name</label>
-      <input type="text" id="last-name" value="Doe">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password" />
 
-      <label>University Email</label>
-      <input type="email" id="email" value="student@university.edu" />
+        <div class="remember-row">
+          <input type="checkbox" id="remember" />
+          <label for="remember">Keep me signed in</label>
+        </div>
 
-      <label>Password</label>
-      <input type="password" id="password" value="password" />
+        <button class="primary-btn full-width" id="login-btn" type="button">Log in</button>
 
-      <div class="remember-row">
-        <input type="checkbox" id="remember-r" />
-        <label for="remember-r" style="margin:0;">Remember me</label>
-      </div>
+        <p class="auth-switch">New to Odyssey? <button type="button" class="link-btn" id="goto-register">Create an account</button></p>
+      </form>
 
-      <button class="primary-btn" id="register-btn" type="button">Register</button>
-    </form>
+      <!-- Register -->
+      <form class="login-form" id="reg-container">
+        <h2>Create your account</h2>
+        <p class="subtitle">Use your university email so trip leaders can verify you.</p>
 
-  </div>
+        <div class="two-col">
+          <div>
+            <label for="first-name">First name</label>
+            <input type="text" id="first-name" placeholder="Jane" autocomplete="given-name">
+          </div>
+          <div>
+            <label for="last-name">Last name</label>
+            <input type="text" id="last-name" placeholder="Smith" autocomplete="family-name">
+          </div>
+        </div>
+
+        <label for="email">University email</label>
+        <input type="email" id="email" placeholder="you@iastate.edu" autocomplete="email" />
+
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="At least 8 characters" autocomplete="new-password" />
+
+        <div class="remember-row">
+          <input type="checkbox" id="remember-r" />
+          <label for="remember-r">Keep me signed in</label>
+        </div>
+
+        <button class="primary-btn full-width" id="register-btn" type="button">Create account</button>
+
+        <p class="auth-switch">Already have an account? <button type="button" class="link-btn" id="goto-login">Log in</button></p>
+      </form>
+
+    </div>
+  </main>
 
 </div>
 
 <script src="./login.js"></script>
 <script src="./js/auth.js"></script>
+<script>
+  // Footer links under each form reuse the existing tab buttons so login.js
+  // keeps owning the toggle logic.
+  document.getElementById('goto-register').addEventListener('click', function () {
+    document.getElementById('register-tab').click();
+  });
+  document.getElementById('goto-login').addEventListener('click', function () {
+    document.getElementById('login-tab').click();
+  });
+</script>
 
 </body>
 </html>

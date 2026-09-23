@@ -1,99 +1,57 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Recreation Program — Create Trip</title>
-    <link rel="stylesheet" href="css/styles.css" />
+<head>
+  <meta charset="UTF-8">
+  <title>Recreation Program — Organization Home</title>
+  <link rel="stylesheet" href="css/styles.css">
 
-    <script src="./js/auth.js"></script>
-    <script>
-      checkAuth();
-    </script>
-    <script src="./organization_home.js"></script>
-  </head>
-  <body>
-    <header class="app-header">
-      <div class="brand" style="display: flex; align-items: center; gap: 8px">
-        <img
-          src="./images/odyssey-logo.png"
-          alt="Odyssey Logo"
-          style="height: 36px; width: auto"
-        /><span
-          style="
-            font-size: 18px;
-            font-weight: 700;
-            color: #2e7d32;
-            letter-spacing: 2px;
-          "
-          >ODYSSEY</span
-        >
-      </div>
-      <nav class="top-nav">
-        <a href="organization_home.html" class="active">Home</a>
-        <a href="create_trip.html">Create Trip</a>
-        <a href="manage_leaders.html">Manage Leaders</a>
-        <a href="profile.html">Profile</a>
-      </nav>
-      <div class="avatar">JS</div>
-    </header>
+  <script src="./js/auth.js"></script>
+  <script>checkAuth();</script>
+  <script src="./organization_home.js"></script>
+</head>
+<body>
 
-    <main class="page">
-      <h1 class="page-title">Organization Home</h1>
-      <p class="page-subtitle">Organization leader dashboard</p>
+<header class="app-header">
+  <a href="organization_home.html" class="brand" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;">
+    <img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;">
+    <span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span>
+  </a>
+  <div class="profile-header"><a href="organization_profile.html" class="avatar" title="Profile" style="text-decoration:none;margin-left:auto;">JS</a></div>
+</header>
 
-      <section class="org-summary-grid">
-        <div class="stat-box">
-          <strong>Active Trips</strong>
-          <p>6 trips currently listed</p>
-        </div>
+<main class="page">
 
-        <div class="stat-box">
-          <strong>Total Registrations</strong>
-          <p>84 students across all trips</p>
-        </div>
-
-        <div class="stat-box">
-          <strong>Forms Pending</strong>
-          <p>12 waiver / registration items need review</p>
-        </div>
-      </section>
-
-      <section class="about-box">
-        <h2>Organization Actions</h2>
-        <div class="action-row">
-          <a href="create_trip.html" class="btn btn-primary">Create New Trip</a>
-          <a href="#" class="btn">View Reports</a>
-          <a href="manage_leaders.html" class="btn">Manage Leaders</a>
-        </div>
-      </section>
-
-      <section class="about-box">
-        <h2>Organization Trips</h2>
-        <div id="org-trips"></div>
-        <!--<div class="org-trip-row">
-      <div>
-        <strong>Cascade Peak Hike</strong>
-        <p>May 16–18 · 14 capacity · 8 registered</p>
-      </div>
-      <a href="trip_detail.html" class="btn">Open</a>
+  <!-- TODO: stats are hardcoded placeholders -->
+  <section class="org-summary-grid">
+    <div class="stat-box">
+      <strong>Active Trips</strong>
+      <p>6 trips currently listed</p>
     </div>
-
-    <div class="org-trip-row">
-      <div>
-        <strong>River Kayak Weekend</strong>
-        <p>May 24–25 · 12 capacity · 10 registered</p>
-      </div>
-      <a href="trip_detail.html" class="btn">Open</a>
+    <div class="stat-box">
+      <strong>Total Registrations</strong>
+      <p>84 students across all trips</p>
     </div>
+    <div class="stat-box">
+      <strong>Forms Pending</strong>
+      <p>12 waiver / registration items need review</p>
+    </div>
+  </section>
 
-    <div class="org-trip-row">
-      <div>
-        <strong>Forest Basecamp</strong>
-        <p>June 7–9 · 18 capacity · 5 registered</p>
-      </div>
-      <a href="trip_detail.html" class="btn">Open</a>
-    </div>-->
-      </section>
-    </main>
-  </body>
+  <section class="about-box">
+    <h2>Organization Actions</h2>
+    <div class="action-row">
+      <a href="create_trip.html" class="btn btn-primary">Create New Trip</a>
+      <a href="#" class="btn">View Reports</a>
+      <a href="manage_leaders.html" class="btn">Manage Leaders</a>
+    </div>
+  </section>
+
+  <section class="about-box">
+    <h2>Organization Trips</h2>
+    <div id="org-trips"></div>
+  </section>
+
+</main>
+
+</body>
 </html>

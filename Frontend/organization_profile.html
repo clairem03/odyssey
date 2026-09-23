@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Recreation Program — Organization Profile</title>
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <script src="./js/auth.js"></script>
+  <script>checkOrg();</script>
+  <script src="./js/auth.js"></script>
+  <script src="./organization_profile.js"></script>
+  
+  
+</head>
+<body>
+
+<header class="app-header">
+  <a href="organization_home.html" class="brand" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;">
+    <img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;">
+    <span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span>
+  </a>
+  <a href="organization_profile.html" class="avatar" title="Profile" style="text-decoration:none;margin-left:auto;">JS</a>
+</header>
+
+<main class="profile-layout">
+
+  <aside class="profile-sidebar">
+    <div class="profile-user" id="ur-profile">
+      <p class="profile-name" id="sidebar-name">—</p>
+      <p class="profile-email" id="sidebar-email">—</p>
+      <p class="profile-role" id="sidebar-role" style="font-size:12px;color:#666;margin-top:4px;">Organization Leader</p>
+    </div>
+
+    <nav class="profile-menu">
+      <a href="#" class="active">Personal Info</a>
+      <a href="#">Account &amp; Security</a>
+    </nav>
+  </aside>
+
+  <section class="profile-main">
+
+    <h2>Personal Information</h2>
+    <hr>
+
+    <div class="profile-form">
+      <div>
+        <label for="first-name">First Name</label>
+        <input type="text" id="first-name" />
+      </div>
+      <div>
+        <label for="last-name">Last Name</label>
+        <input type="text" id="last-name" />
+      </div>
+      <div>
+        <label for="email">Email</label>
+        <input type="email" id="email" />
+      </div>
+      <div>
+        <label for="staff-id">Staff ID</label>
+        <input type="text" id="staff-id" readonly title="Staff ID is not editable" />
+      </div>
+    </div>
+
+    <h2 style="margin-top:22px;">Organization Information</h2>
+    <hr>
+
+    <div class="profile-form">
+      <div>
+        <label for="org-title">Position / Title</label>
+        <input type="text" id="org-title" placeholder="e.g., Adventure Rec Director" />
+      </div>
+      <div>
+        <label for="org-department">Department</label>
+        <input type="text" id="org-department" placeholder="e.g., Recreation Services" />
+      </div>
+      <div>
+        <label for="org-phone">Office Phone</label>
+        <input type="text" id="org-phone" placeholder="(555) 000-0000" />
+      </div>
+      <div>
+        <label for="org-location">Office Location</label>
+        <input type="text" id="org-location" placeholder="Building, Room #" />
+      </div>
+    </div>
+
+    <h2 style="margin-top:22px;">At a Glance</h2>
+    <hr>
+
+    <section class="org-summary-grid" style="margin-top:12px;">
+      <div class="stat-box">
+        <strong>Trips Created</strong>
+        <p id="stat-trips-created">—</p>
+      </div>
+      <div class="stat-box">
+        <strong>Active Trips</strong>
+        <p id="stat-active-trips">—</p>
+      </div>
+      <div class="stat-box">
+        <strong>Total Registrations</strong>
+        <p id="stat-total-regs">—</p>
+      </div>
+    </section>
+
+    <div class="save-row">
+      <button class="primary-btn" id="save-profile-btn" type="button">Save Changes</button>
+      <p id="save-status" style="margin-top:10px;font-size:13px;"></p>
+    </div>
+
+    <hr style="margin-top:24px;">
+
+    <h2 style="font-size:16px; margin-bottom:6px;">Log Out</h2>
+    <p style="font-size:13px; color:#666; margin-bottom:10px;">
+      Do you want to log out of your account?
+    </p>
+    <button class="btn-danger" id="logout-btn" style="width:auto; padding:8px 16px;">Log Out</button>
+    <span id="confirm-logout-account" style="display:none; font-size:13px; color:#c45b5b;">Are you sure?
+      <button class="btn" id="confirm-logout-yes">Yes, Logout</button>
+      <button class="btn" id="confirm-logout-no">Cancel</button>
+    </span>
+
+  </section>
+
+</main>
+
+</body>
+</html>
