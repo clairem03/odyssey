@@ -1428,7 +1428,13 @@ tr:nth-child(even) {
   min-height: 60vh;
 }
 
-.my-trips-head { margin-bottom: 20px; }
+.my-trips-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
 .my-trips-head .page-title { font-size: 30px; letter-spacing: -0.3px; }
 .my-trips-head .page-subtitle { font-size: 14px; margin: 8px 0 0; }
 
@@ -2048,4 +2054,264 @@ tr:nth-child(even) {
 @media (max-width: 560px) {
   .activity-list,
   .account-features { grid-template-columns: 1fr; }
+}
+
+/* my trips calendar */
+.calendar-page {
+  padding: 28px 40px 60px;
+}
+
+.calendar-page .page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 22px;
+}
+.calendar-page .page-head h1 {
+  font-size: 26px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.calendar-page .page-head p {
+  font-size: 13px;
+  color: #666;
+}
+
+.view-toggle {
+  display: flex;
+  gap: 6px;
+  background: #fff;
+  border: 1px solid #e2e2dc;
+  border-radius: 8px;
+  padding: 4px;
+}
+.view-toggle a,
+.view-toggle button {
+  width: 34px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #555;
+}
+.view-toggle .active {
+  background: #2e7d32;
+  color: #fff;
+}
+
+.calendar-page .calendar-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 24px;
+  align-items: start;
+}
+
+.calendar-page .calendar-card {
+  background: #fff;
+  border: 1px solid #e2e2dc;
+  border-radius: 12px;
+  padding: 20px;
+}
+.calendar-page .calendar-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.calendar-page .calendar-nav h2 {
+  font-size: 16px;
+  font-weight: 700;
+}
+.calendar-page .calendar-nav button {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid #e2e2dc;
+  background: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  color: #444;
+}
+.calendar-page .calendar-nav button:hover {
+  background: #f4f4f0;
+}
+
+.calendar-page .weekday-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 4px;
+}
+.calendar-page .weekday-row span {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: #888;
+  padding: 6px 0;
+}
+
+.calendar-page .calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-auto-rows: 92px;
+  border-top: 1px solid #edece5;
+  border-left: 1px solid #edece5;
+}
+.calendar-page .day-cell {
+  position: relative;
+  border-right: 1px solid #edece5;
+  border-bottom: 1px solid #edece5;
+  padding: 6px 8px;
+  font-size: 12px;
+  color: #333;
+}
+.calendar-page .day-cell.other-month {
+  color: #c7c7bd;
+}
+.calendar-page .day-cell .day-num {
+  font-weight: 600;
+}
+.calendar-page .day-cell.other-month .day-num {
+  font-weight: 400;
+}
+
+.calendar-page .event-chip {
+  margin-top: 5px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #2e7d32;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.calendar-page .event-chip:hover {
+  text-decoration: underline;
+}
+.calendar-page .event-bar {
+  margin: 4px -9px 0 -8px;
+  height: 5px;
+  background: #9aa89a;
+  cursor: pointer;
+}
+.calendar-page .event-chip + .event-bar {
+  margin-top: 3px;
+}
+.calendar-page .event-bar.selected {
+  background: #4d7c5f;
+}
+
+.calendar-page .trip-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.calendar-page .selected-trip-card {
+  background: #fff;
+  border: 1px solid #e2e2dc;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.calendar-page .selected-trip-card .trip-photo {
+  height: 130px;
+  background-size: cover;
+  background-position: center;
+}
+.calendar-page .selected-trip-card .trip-body {
+  padding: 14px 16px 18px;
+}
+.calendar-page .selected-trip-card .meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.calendar-page .selected-trip-card .selected-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #2e7d32;
+}
+.calendar-page .badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.calendar-page .badge.registered {
+  background: #e5f2e4;
+  color: #2e7d32;
+}
+.calendar-page .badge.waitlisted {
+  background: #eeeeea;
+  color: #77776d;
+}
+.calendar-page .selected-trip-card h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.calendar-page .selected-trip-card .info-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: #555;
+  margin-bottom: 4px;
+}
+.calendar-page .selected-trip-card hr {
+  border: none;
+  border-top: 1px solid #edece5;
+  margin: 12px 0;
+}
+.calendar-page .view-details-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: #e9f2e8;
+  color: #2e7d32;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 10px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+.calendar-page .view-details-link:hover {
+  background: #dcebda;
+}
+
+.calendar-page .upcoming-panel h4 {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #888;
+  margin-bottom: 10px;
+}
+.calendar-page .upcoming-trip-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  border: 1px solid #e2e2dc;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+.calendar-page .upcoming-trip-item:hover {
+  border-color: #b9c9b8;
+}
+.calendar-page .upcoming-trip-item .name {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.calendar-page .upcoming-trip-item .date {
+  font-size: 11.5px;
+  color: #888;
 }
