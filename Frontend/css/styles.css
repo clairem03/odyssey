@@ -2057,26 +2057,6 @@ tr:nth-child(even) {
 }
 
 /* my trips calendar */
-.calendar-page {
-  padding: 28px 40px 60px;
-}
-
-.calendar-page .page-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  margin-bottom: 22px;
-}
-.calendar-page .page-head h1 {
-  font-size: 26px;
-  font-weight: 700;
-  margin-bottom: 4px;
-}
-.calendar-page .page-head p {
-  font-size: 13px;
-  color: #666;
-}
-
 .view-toggle {
   display: flex;
   gap: 6px;
@@ -2314,4 +2294,57 @@ tr:nth-child(even) {
 .calendar-page .upcoming-trip-item .date {
   font-size: 11.5px;
   color: #888;
+}
+
+/* my trips dashboard + announcements */
+.my-trips-layout {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 32px;
+  align-items: start;
+}
+
+.mt-section { margin-bottom: 36px; }
+.mt-section-title {
+  margin: 0 0 16px;
+  padding-left: 10px;
+  border-left: 3px solid var(--green);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.my-trips-main .my-trips-grid { gap: 16px; }
+
+.mt-badge-right { left: auto; right: 12px; }
+
+.announcements-panel {
+  position: sticky;
+  top: 24px;
+}
+.announcement-item {
+  background: #eef0ea;
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+.announcement-item h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.announcement-item p {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.announcement-date {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+@media (max-width: 900px) {
+  .my-trips-layout { grid-template-columns: 1fr; }
+  .announcements-panel { position: static; }
 }

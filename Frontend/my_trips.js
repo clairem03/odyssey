@@ -9,6 +9,7 @@ console.log("User ID:", userId);
 document.addEventListener("DOMContentLoaded", () => {
     setupTabs();
     loadMyRegistrations();
+    loadAnnouncements();
 });
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -30,7 +31,6 @@ async function loadMyRegistrations(){
         console.log(registrations);
 
         const subtitle = document.getElementById("my-trips-sub");
-        const trip_grid = document.getElementById("my-trip-grid");
 
         let my_trips = 0;
         let upcoming = 0;
@@ -63,6 +63,7 @@ async function loadMyRegistrations(){
                     card.classList.add("mt-card-past");
                     past++;
                 } else {
+                    status_text = `In ${Math.ceil((start - today) / 86400000)} days`;
                     upcoming++;
                 }
                     //^if today's date is past the start date changes trip card accordingly
@@ -82,7 +83,7 @@ async function loadMyRegistrations(){
                 card.innerHTML = `
                     <div class="mt-card-media">
                         <img class="mt-card-img" src="${prog.image_url}" alt="${prog.program_name}">
-                        <span class="mt-badge mt-badge-${status_key}">${status_text}</span>
+                        <span class="mt-badge mt-badge-${status_key} mt-badge-right">${status_text}</span>
                         <div class="mt-card-overlay">
                             ${location}
                             <h2 class="mt-card-title">${prog.program_name}</h2>
@@ -105,7 +106,7 @@ async function loadMyRegistrations(){
                     //^^code to bring user to the trip's homepage
 
                 my_trips++; //to keep track how many trips 
-                trip_grid.appendChild(card);
+                document.getElementById(`${status_key}-grid`).appendChild(card);
             }
         };
 
@@ -135,7 +136,7 @@ function setupTabs(){
 }
 
 function applyFilter(filter){
-    const cards = document.querySelectorAll("#my-trip-grid .mt-card");
+    const cards = document.querySelectorAll(".my-trips-grid .mt-card");
     let visible = 0;
 
     cards.forEach(card => {
@@ -144,8 +145,13 @@ function applyFilter(filter){
         if (show) visible++;
     });
 
+    //hide a section if none of its cards are showing
+    document.querySelectorAll(".mt-section").forEach(section => {
+        const showing = [...section.querySelectorAll(".mt-card")].some(card => card.style.display !== "none");
+        section.style.display = showing ? "" : "none";
+    });
+
     const empty = document.getElementById("my-trips-empty");
-    const grid = document.getElementById("my-trip-grid");
     const title = document.getElementById("empty-title");
     const text = document.getElementById("empty-text");
 
@@ -161,11 +167,26 @@ function applyFilter(filter){
             text.textContent = "Browse upcoming adventures to find your next expedition.";
         }
         empty.style.display = "";
-        grid.style.display = "none";
     } else {
         empty.style.display = "none";
-        grid.style.display = "";
     }
+}
+
+function loadAnnouncements(){
+    // TODO: replace hardcoded announcements with a fetch once there's an announcements endpoint
+    const announcements = [
+        { program_name: "Boundary Waters Canoe Expedition", message: "Blah blah blah blah blah", date: "Oct 1" },
+        { program_name: "Ice Climbing Weekend", message: "Blah blah blah blah blah blah blah", date: "Sep 29" },
+        { program_name: "Winter Survival Skills", message: "Blah blah blah", date: "Sep 25" }
+    ];
+
+    document.getElementById("announcement-list").innerHTML = announcements.map(a => `
+        <div class="announcement-item">
+            <h3>${a.program_name}</h3>
+            <p>${a.message}</p>
+            <span class="announcement-date">${a.date}</span>
+        </div>
+    `).join("");
 }
 
 function formatDateRange(startDate, endDate) {

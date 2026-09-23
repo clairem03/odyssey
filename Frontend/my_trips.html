@@ -59,7 +59,18 @@
     <button class="my-trips-tab" type="button" data-filter="past">Past <span class="tab-count" id="count-past"></span></button>
   </div>
 
-  <section class="my-trips-grid" id="my-trip-grid"></section>
+  <div class="my-trips-layout">
+  <div class="my-trips-main">
+
+  <section class="mt-section" id="upcoming-section">
+    <h2 class="mt-section-title">Upcoming Trips</h2>
+    <div class="my-trips-grid" id="upcoming-grid"></div>
+  </section>
+
+  <section class="mt-section" id="past-section">
+    <h2 class="mt-section-title">Past Trips</h2>
+    <div class="my-trips-grid" id="past-grid"></div>
+  </section>
 
   <div class="my-trips-empty" id="my-trips-empty" style="display:none;">
     <div class="my-trips-empty-icon">
@@ -68,6 +79,13 @@
     <h2 id="empty-title">No trips yet</h2>
     <p id="empty-text">Browse upcoming adventures to find your next expedition.</p>
     <a href="browse_trips.html" class="primary-btn my-trips-empty-btn">Explore trips</a>
+  </div>
+
+  </div>
+  <aside class="announcements-panel">
+    <h2 class="mt-section-title">Announcements</h2>
+    <div id="announcement-list"></div>
+  </aside>
   </div>
 
 </main>
