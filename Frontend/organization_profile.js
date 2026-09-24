@@ -23,6 +23,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         return;
     }
 
+    loadUserAvatar();
     loadProfile();
     loadDashboardStats();
     loadLogoutButton();
@@ -30,6 +31,32 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("save-profile-btn")
             .addEventListener("click", saveProfile);
 });
+
+async function loadUserAvatar() {
+    try {
+        const response = await fetch("/users/"+String(userId), {
+            method: "GET",
+            credentials: "include"
+        });
+
+        if (!response.ok) {
+            throw new Error("Could not get logged-in user");
+        }
+
+        const user = await response.json();
+        console.log("user data:", user);
+
+        const initials =
+            user.first_name.charAt(0).toUpperCase() +
+            user.last_name.charAt(0).toUpperCase();
+
+        document.getElementById("profile-avatar").textContent = initials;
+        document.getElementById("profile-initials").textContent=initials;
+
+    } catch (error) {
+        console.error("Error loading user:", error);
+    }
+}
 
 async function loadProfile() {
     try {
@@ -46,7 +73,22 @@ async function loadProfile() {
             return;
         }
 
+        const profile_change = document.getElementById("change-profile");
         const profile = await userRes.json();
+        profile_change.innerHTML = `
+            <div>
+                <label>First Name</label>
+                <input type="text" id="first-name" value="${profile.first_name}" readonly/>
+            </div>
+            <div>
+                <label>Last Name</label>
+                <input type="text" id="last-name" value="${profile.last_name}" readonly />
+            </div>
+            <div>
+                <label>Email</label>
+                <input type="text" id="email" value="${profile.email}" readonly/>
+            </div>
+        `;
         const orgInfo = orgRes.ok ? await orgRes.json() : {};
 
         currentRole = profile.role || "organizer";
@@ -56,12 +98,7 @@ async function loadProfile() {
         document.getElementById("sidebar-name").textContent  = fullName || "—";
         document.getElementById("sidebar-email").textContent = profile.email || "";
 
-        // Personal info inputs
-        setValue("first-name", profile.first_name);
-        setValue("last-name",  profile.last_name);
-        setValue("email",      profile.email);
-        setValue("staff-id",   profile.user_id);
-
+        
         // Org info inputs
         setValue("org-title",      orgInfo.title);
         setValue("org-department", orgInfo.department);
@@ -72,6 +109,85 @@ async function loadProfile() {
         console.error(err);
         showStatus("Could not reach the server.", true);
     }
+
+    const editProfileBtn = document.getElementById('edit-profile-btn');
+    const saveProfileBtn = document.getElementById('save-profile-btn');
+    const noFillMsg = document.getElementById('no-fill-msg');
+    const confirmMsg = document.getElementById('confirm-msg');
+    const confirmYes = document.getElementById('confirm-yes');
+    const confirmNo = document.getElementById('confirm-no');
+    const profileInputs = document.querySelectorAll('#change-profile input');
+
+    let firstName, lastName, email_p;
+
+    editProfileBtn.addEventListener('click', async function() {
+        profileInputs.forEach(input => input.removeAttribute('readonly'));
+        editProfileBtn.style.display = 'none';
+        saveProfileBtn.style.display = 'inline';
+    });
+
+    saveProfileBtn.addEventListener('click', async function() {
+        firstName = document.getElementById("first-name").value.trim();
+        lastName = document.getElementById("last-name").value.trim();
+        email_p = document.getElementById("email").value.trim();
+        if (!firstName || !lastName || !email_p) {
+            noFillMsg.style.display = 'inline'
+            return;
+        }
+        confirmMsg.style.display = 'inline';
+        saveProfileBtn.style.display = 'none';
+        noFillMsg.style.display = 'none';
+        
+    });
+
+    confirmNo.addEventListener('click', async function() {
+        confirmMsg.style.display = 'none';
+        saveProfileBtn.style.display = 'inline';
+    });
+
+    confirmYes.addEventListener('click', async function() {
+        
+        try {
+            const response = await fetch("/users/"+String(userId), {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    first_name: firstName,
+                    last_name:  lastName,
+                    email:      email_p,
+                    role: "participant"
+                })
+            });
+
+            if(response.ok){
+                profileInputs.forEach(input => input.setAttribute('readonly', true));
+                confirmMsg.style.display = 'none';
+                editProfileBtn.style.display = 'inline';
+                alert('Changes saved!');
+                loadProfile();
+            }
+            if(!response.ok){
+                alert('Something went wrong'+response.error);
+            }
+        }catch(error){
+            console.error(error);
+            
+        }
+        
+    });
+
+    const tabLinks = document.querySelectorAll('.tab-link');
+    const tabSections = document.querySelectorAll('.profile-tab');
+
+    tabLinks.forEach(link => {
+        link.addEventListener('click', () => {
+        tabLinks.forEach(l => l.classList.remove('active'));
+        tabSections.forEach(s => s.style.display = 'none');
+        link.classList.add('active');
+        document.getElementById(link.dataset.tab).style.display = 'block';
+        });
+    });
+
 }
 
 async function loadDashboardStats() {

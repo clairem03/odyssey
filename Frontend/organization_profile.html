@@ -19,30 +19,60 @@
     <img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;">
     <span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span>
   </a>
-  <a href="organization_profile.html" class="avatar" title="Profile" style="text-decoration:none;margin-left:auto;">JS</a>
+  <a href="organization_profile.html" id="profile-avatar" class="avatar" title="Profile" style="text-decoration:none;margin-left:auto;"></a>
+  
 </header>
 
-<main class="profile-layout">
+<main class="page profile-page">
 
-  <aside class="profile-sidebar">
-    <div class="profile-user" id="ur-profile">
-      <p class="profile-name" id="sidebar-name">—</p>
-      <p class="profile-email" id="sidebar-email">—</p>
-      <p class="profile-role" id="sidebar-role" style="font-size:12px;color:#666;margin-top:4px;">Organization Leader</p>
+  <div class="profile-heading">
+    <h1 class="page-title">Organization Profile</h1>
+    <p class="page-subtitle">Manage your organization information, and account settings.</p>
+  </div>
+  <div class="profile-layout">
+    <aside class="profile-sidebar">
+    <div class="profile-card">
+      <div class="profile-avatar-lg" id="profile-initials"></div>
+      <div class="profile-user" id="ur-profile">
+        <p class="profile-name" id="sidebar-name">—</p>
+        <p class="profile-email" id="sidebar-email">—</p>
+      </div>
+
+      <span class="role-pill">Organization Leader</span>
+
+      <nav class="profile-menu">
+        <button class="tab-link active" data-tab="personal-info">Personal info</button>
+        <button class="tab-link" data-tab="org-info">Organization info</button>
+        <button class="tab-link" data-tab="program-stats">Program stats</button>
+        <button class="tab-link" data-tab="account-settings">Account &amp; security</button>
+      </nav>
     </div>
-
-    <nav class="profile-menu">
-      <a href="#" class="active">Personal Info</a>
-      <a href="#">Account &amp; Security</a>
-    </nav>
   </aside>
 
   <section class="profile-main">
 
-    <h2>Personal Information</h2>
-    <hr>
+    <div id="personal-info" class="profile-tab">
+        <div class="profile-panel">
+          <div class="panel-head">
+            <h2>Personal information</h2>
+          </div>
 
-    <div class="profile-form">
+          <!-- profile.js renders label/input pairs into #change-profile via innerHTML -->
+          <div class="profile-form" id="change-profile"></div>
+
+          <div class="save-row">
+            <button class="primary-btn" id="edit-profile-btn">Edit</button>
+            <button class="primary-btn" id="save-profile-btn" style="display:none;">Save changes</button>
+            <span id="no-fill-msg" class="form-msg form-msg-error" style="display:none;">Please fill all fields</span>
+            <span id="confirm-msg" class="form-msg form-msg-confirm" style="display:none;">Save these changes?
+              <button class="btn" id="confirm-yes">Yes, save</button>
+              <button class="btn" id="confirm-no">Cancel</button>
+            </span>
+          </div>
+        </div>
+    </div>
+
+    <!--<div class="profile-form">
       <div>
         <label for="first-name">First Name</label>
         <input type="text" id="first-name" />
@@ -59,67 +89,87 @@
         <label for="staff-id">Staff ID</label>
         <input type="text" id="staff-id" readonly title="Staff ID is not editable" />
       </div>
+    </div>-->
+
+    <div id="org-info" class="profile-tab" style="display:none;">
+      <div class="profile-panel">
+        <div class="profile-head">
+          <h2 >Organization Information</h2>
+        </div>
+
+         <div class="profile-form">
+          <div>
+            <label for="org-title">Position / Title</label>
+            <input type="text" id="org-title" placeholder="e.g., Adventure Rec Director" />
+          </div>
+          <div>
+            <label for="org-department">Department</label>
+            <input type="text" id="org-department" placeholder="e.g., Recreation Services" />
+          </div>
+          <div>
+            <label for="org-phone">Office Phone</label>
+            <input type="text" id="org-phone" placeholder="(555) 000-0000" />
+          </div>
+          <div>
+            <label for="org-location">Office Location</label>
+            <input type="text" id="org-location" placeholder="Building, Room #" />
+          </div>
+        </div>
+
+      </div>
     </div>
 
-    <h2 style="margin-top:22px;">Organization Information</h2>
-    <hr>
+    <div id="program-stats" class="profile-tab" style="display:none;">
+      <div class="profile-panel">
+        <div class="panel-head">
+          <h2>Program Statistics</h2>
+          <p>At a glance, see how your organization is doing.</p>
+        </div>
 
-    <div class="profile-form">
-      <div>
-        <label for="org-title">Position / Title</label>
-        <input type="text" id="org-title" placeholder="e.g., Adventure Rec Director" />
-      </div>
-      <div>
-        <label for="org-department">Department</label>
-        <input type="text" id="org-department" placeholder="e.g., Recreation Services" />
-      </div>
-      <div>
-        <label for="org-phone">Office Phone</label>
-        <input type="text" id="org-phone" placeholder="(555) 000-0000" />
-      </div>
-      <div>
-        <label for="org-location">Office Location</label>
-        <input type="text" id="org-location" placeholder="Building, Room #" />
+        <div class="org-summary-grid" style="margin-top:12px;">
+          <div class="stat-box">
+            <strong>Trips Created</strong>
+            <p id="stat-trips-created">—</p>
+          </div>
+          <div class="stat-box">
+            <strong>Active Trips</strong>
+            <p id="stat-active-trips">—</p>
+          </div>
+          <div class="stat-box">
+            <strong>Total Registrations</strong>
+            <p id="stat-total-regs">—</p>
+          </div>
+        </div>
+
       </div>
     </div>
+   
 
-    <h2 style="margin-top:22px;">At a Glance</h2>
-    <hr>
+    
 
-    <section class="org-summary-grid" style="margin-top:12px;">
-      <div class="stat-box">
-        <strong>Trips Created</strong>
-        <p id="stat-trips-created">—</p>
+    
+    <div id="account-settings" class="profile-tab" style="display:none;"> 
+      <div class="profile-panel">
+        <div class="profile-head">
+          <h2>Account Settings</h2>
+        </div>
+          <h2 style="font-size:16px; margin-bottom:6px;">Log Out</h2>
+          <p style="font-size:13px; color:#666; margin-bottom:10px;">
+            Do you want to log out of your account?
+          </p>
+          <button class="btn-danger" id="logout-btn" style="width:auto; padding:8px 16px;">Log Out</button>
+          <span id="confirm-logout-account" style="display:none; font-size:13px; color:#c45b5b;">Are you sure?
+            <button class="btn" id="confirm-logout-yes">Yes, Logout</button>
+            <button class="btn" id="confirm-logout-no">Cancel</button>
+          </span>
       </div>
-      <div class="stat-box">
-        <strong>Active Trips</strong>
-        <p id="stat-active-trips">—</p>
-      </div>
-      <div class="stat-box">
-        <strong>Total Registrations</strong>
-        <p id="stat-total-regs">—</p>
-      </div>
-    </section>
-
-    <div class="save-row">
-      <button class="primary-btn" id="save-profile-btn" type="button">Save Changes</button>
-      <p id="save-status" style="margin-top:10px;font-size:13px;"></p>
-    </div>
-
-    <hr style="margin-top:24px;">
-
-    <h2 style="font-size:16px; margin-bottom:6px;">Log Out</h2>
-    <p style="font-size:13px; color:#666; margin-bottom:10px;">
-      Do you want to log out of your account?
-    </p>
-    <button class="btn-danger" id="logout-btn" style="width:auto; padding:8px 16px;">Log Out</button>
-    <span id="confirm-logout-account" style="display:none; font-size:13px; color:#c45b5b;">Are you sure?
-      <button class="btn" id="confirm-logout-yes">Yes, Logout</button>
-      <button class="btn" id="confirm-logout-no">Cancel</button>
-    </span>
+    </div>    
+    
 
   </section>
 
+  </div>
+  
 </main>
 
 </body>
