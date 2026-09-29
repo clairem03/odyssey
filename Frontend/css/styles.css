@@ -842,7 +842,8 @@ input[readonly] {
    RESPONSIVE
 ============================================================ */
 @media (max-width: 900px) {
-  .trip-grid { grid-template-columns: 1fr; }
+  .trip-grid { grid-template-columns: repeat(2, 1fr); }
+  .my-trips-grid { grid-template-columns: repeat(2, 1fr); }
   .profile-layout { grid-template-columns: 1fr; }
   .profile-card { position: static; }
   .profile-page { padding: 24px 20px 48px; }
@@ -942,6 +943,22 @@ input[readonly] {
 ============================================================ */
 
 /* Hero */
+/* Frame that constrains + floats the hero at wide viewports */
+.browse-hero-frame {
+  /* full-width by default */
+}
+
+@media (min-width: 1100px) {
+  .browse-hero-frame {
+    padding: 24px 24px 0;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+  .browse-hero {
+    border-radius: 16px;
+  }
+}
+
 .browse-hero {
   position: relative;
   height: 420px;
@@ -1053,6 +1070,14 @@ input[readonly] {
 }
 
 .filter-toggle-btn:hover { background: rgba(255,255,255,0.25); }
+
+/* Browse trips content area — matches My Trips layout */
+.browse-content {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 40px 64px;
+  min-height: 40vh;
+}
 
 /* Section headings below hero */
 .browse-section-title {
@@ -1598,8 +1623,13 @@ tr:nth-child(even) {
 
 @media (max-width: 900px) {
   .my-trips-page { padding: 24px 20px 48px; }
-  .my-trips-grid { grid-template-columns: 1fr; }
   .my-trips-tabs { gap: 16px; overflow-x: auto; }
+  .browse-content { padding: 20px 20px 48px; }
+}
+
+@media (max-width: 600px) {
+  .trip-grid { grid-template-columns: 1fr; }
+  .my-trips-grid { grid-template-columns: 1fr; }
 }
 /* ============================================================
    LANDING (landing.html)
