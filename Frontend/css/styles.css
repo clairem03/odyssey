@@ -32,7 +32,8 @@
    GLOBAL
 ============================================================ */
 * { box-sizing: border-box; font-family: var(--font); }
-body { margin: 0; background: var(--page-bg); color: var(--text); }
+body { margin: 0; background: var(--page-bg); color: var(--text); display: flex; flex-direction: column; min-height: 100vh; }
+main { flex: 1; }
 a { text-decoration: none; color: inherit; }
 
 /* ============================================================
