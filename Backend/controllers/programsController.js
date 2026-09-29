@@ -69,6 +69,30 @@ exports.getLeaders = async (req, res) => {
   }
 };
 
+exports.addLeader = async (req, res) => {
+  const { id } = req.params;       // program_id
+  const { user_id } = req.body;    // user being added
+
+  if (!user_id) {
+    return res.status(400).json({ message: "user_id is required" });
+  }
+
+  try {
+    const result = await pool.query(
+      `INSERT INTO program_leaders (program_id, user_id)
+       VALUES ($1, $2)
+       RETURNING *`,
+      [id, user_id]
+    );
+
+    res.status(201).json(result.rows[0]);
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to add program leader");
+  }
+};
+
 exports.getOrgPrograms = async (req, res) => {
   try {
     const result = await pool.query(

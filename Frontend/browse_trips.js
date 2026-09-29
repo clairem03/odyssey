@@ -14,10 +14,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         homeLink.href = role === "admin" ? "organization_home.html" : "home_traveler.html";
     }
 
+    
     loadPrograms();
     initFilterPanel();
     initSearch();
 });
+
+
 
 async function loadPrograms() {
     try {
