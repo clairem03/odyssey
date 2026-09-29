@@ -14,6 +14,32 @@ document.addEventListener("DOMContentLoaded", async () => {
     loadLogoutButton();
 });
 
+async function loadUserAvatar() {
+    try {
+        const response = await fetch("/users/"+String(userId), {
+            method: "GET",
+            credentials: "include"
+        });
+
+        if (!response.ok) {
+            throw new Error("Could not get logged-in user");
+        }
+
+        const user = await response.json();
+        console.log("user data:", user);
+
+        const initials =
+            user.first_name.charAt(0).toUpperCase() +
+            user.last_name.charAt(0).toUpperCase();
+
+        document.getElementById("profile-avatar").textContent = initials;
+        document.getElementById("profile-initials").textContent=initials;
+
+    } catch (error) {
+        console.error("Error loading user:", error);
+    }
+}
+
 async function loadProfile(){
     try {
         const response = await fetch("/users/" + String(userId));
