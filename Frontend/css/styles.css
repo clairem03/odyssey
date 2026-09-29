@@ -881,7 +881,7 @@ input[readonly] {
 
 .org-summary-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 16px;
   margin-bottom: 18px;
 }
@@ -911,10 +911,8 @@ input[readonly] {
 }
 
 @media (max-width: 900px) {
-  .two-col,
-  .org-summary-grid {
-    grid-template-columns: 1fr;
-  }
+  .two-col { grid-template-columns: 1fr; }
+  .org-summary-grid { grid-template-columns: repeat(2, 1fr); }
 
   .action-row {
     flex-direction: column;
@@ -950,6 +948,7 @@ input[readonly] {
 
 @media (min-width: 1180px) {
   .browse-hero-frame {
+    width: 100%;
     max-width: 1100px;
     margin: 24px auto 0;
   }

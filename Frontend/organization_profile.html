@@ -13,11 +13,11 @@
 <body>
 
 <header class="app-header">
-  <a href="organization_home.html" class="brand" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;">
-    <img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;">
-    <span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span>
+  <a id="home-link" href="organization_home.html" class="brand">
+    <img src="./images/odyssey-logo.png" alt="Odyssey Logo">
+    <span class="brand-name">ODYSSEY</span>
   </a>
-  <a href="organization_profile.html" class="avatar" title="Profile" style="text-decoration:none;margin-left:auto;"></a>
+  <a href="organization_profile.html" class="avatar" title="Profile"></a>
 </header>
 
 <main class="profile-layout">
@@ -97,7 +97,17 @@
         <strong>Total Registrations</strong>
         <p id="stat-total-regs">—</p>
       </div>
+      <div class="stat-box">
+        <strong>Forms Pending</strong>
+        <p id="stat-forms-pending">—</p>
+      </div>
     </section>
+
+    <h2 style="margin-top:28px;">Your Trips</h2>
+    <hr>
+    <div id="org-trip-list" style="margin-top:8px;">
+      <p style="color:#666;font-size:13px;">Loading trips...</p>
+    </div>
 
     <div class="save-row">
       <button class="primary-btn" id="save-profile-btn" type="button">Save Changes</button>
