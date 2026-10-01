@@ -191,32 +191,77 @@ async function loadProfile() {
 }
 
 async function loadDashboardStats() {
-    // Pulls programs + registrations to populate the "at a glance" boxes.
-    // Doesn't block the rest of the page if it fails - just leaves dashes.
     try {
         const [progRes, regRes] = await Promise.all([
-            fetch(`/programs/`,      { credentials: "include" }),
+            fetch(`/programs/mine`, { credentials: "include" }),
             fetch(`/registrations/`, { credentials: "include" })
         ]);
 
-        if (!progRes.ok || !regRes.ok) return;
+        if (!progRes.ok) return;
 
         const programs      = await progRes.json();
-        const registrations = await regRes.json();
+        const allRegs       = regRes.ok ? await regRes.json() : [];
 
-        const today = new Date();
-        const activeTrips = programs.filter(p => new Date(p.end_date) >= today);
+        const today      = new Date();
+        const programIds = new Set(programs.map(p => p.program_id));
+        const orgRegs    = allRegs.filter(r => programIds.has(r.program_id));
+
+        const activeCount  = programs.filter(p => new Date(p.end_date) >= today).length;
+        const totalRegs    = orgRegs.length;
+        const formsPending = orgRegs.filter(r => !r.paid || !r.waiver).length;
 
         document.getElementById("stat-trips-created").textContent =
             `${programs.length} ${programs.length === 1 ? "trip" : "trips"}`;
         document.getElementById("stat-active-trips").textContent =
-            `${activeTrips.length} active`;
+            `${activeCount} active`;
         document.getElementById("stat-total-regs").textContent =
-            `${registrations.length} ${registrations.length === 1 ? "person" : "people"}`;
+            `${totalRegs} ${totalRegs === 1 ? "person" : "people"}`;
+        document.getElementById("stat-forms-pending").textContent =
+            `${formsPending} pending`;
+
+        renderOrgTrips(programs, orgRegs);
 
     } catch (err) {
         console.error("Stats load failed:", err);
     }
+}
+
+function renderOrgTrips(programs, registrations) {
+    const container = document.getElementById("org-trip-list");
+    if (!container) return;
+
+    if (programs.length === 0) {
+        container.innerHTML = '<p style="color:#666;font-size:13px;">No trips created yet.</p>';
+        return;
+    }
+
+    container.innerHTML = "";
+    const today = new Date();
+
+    programs.forEach(p => {
+        const regCount     = registrations.filter(r => r.program_id === p.program_id).length;
+        const pendingCount = registrations.filter(r => r.program_id === p.program_id && (!r.paid || !r.waiver)).length;
+        const isActive     = new Date(p.end_date) >= today;
+        const startLabel   = new Date(p.start_date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+        const row = document.createElement("div");
+        row.className = "org-trip-row";
+        row.style.cursor = "pointer";
+        row.innerHTML = `
+            <div>
+                <strong style="font-size:14px;">${p.program_name}</strong>
+                <p>${startLabel} · ${p.category || "Outdoor"} · $${p.cost}</p>
+            </div>
+            <div style="text-align:right;flex-shrink:0;margin-left:16px;">
+                <span style="font-size:13px;font-weight:600;color:${isActive ? "#2e7d32" : "#888"};">${isActive ? "Active" : "Past"}</span>
+                <p>${regCount} / ${p.max_participants} registered${pendingCount > 0 ? ` · <span style="color:#b23b3b;">${pendingCount} pending</span>` : ""}</p>
+            </div>
+        `;
+        row.addEventListener("click", () => {
+            window.location.href = `trip_homepage.html?id=${p.program_id}`;
+        });
+        container.appendChild(row);
+    });
 }
 
 async function saveProfile() {

@@ -16,9 +16,9 @@ exports.getAllUsers = async (req, res) => {
   try {
     let result;
     if (role) {
-      result = await pool.query("SELECT * FROM users WHERE role = $1", [role]);
+      result = await pool.query("SELECT user_id, first_name, last_name, email, role, created_at FROM users WHERE role = $1", [role]);
     } else {
-      result = await pool.query("SELECT * FROM users");
+      result = await pool.query("SELECT user_id, first_name, last_name, email, role, created_at FROM users");
     }
     res.json(result.rows);
   } catch (err) {
@@ -30,7 +30,7 @@ exports.getAllUsers = async (req, res) => {
 exports.getUserById = async (req, res) => {
   const { id } = req.params;
   try {
-    const result = await pool.query("SELECT * FROM users WHERE user_id = $1", [id]);
+    const result = await pool.query("SELECT user_id, first_name, last_name, email, role, created_at FROM users WHERE user_id = $1", [id]);
     res.json(result.rows[0] || {});
   } catch (err) {
     console.error(err);
@@ -39,7 +39,7 @@ exports.getUserById = async (req, res) => {
 };
 
 exports.createUser = async (req, res) => {
-  const { first_name, last_name, email, password, role } = req.body;
+  const { first_name, last_name, email, password } = req.body;
   if (!first_name?.trim() || !last_name?.trim() || !email?.trim() || !password?.trim()) {
     return res.status(400).json({
       message: "All fields (first name, last name, email, password) are required"
@@ -48,8 +48,8 @@ exports.createUser = async (req, res) => {
   try {
     const hashedPassword = await bcrypt.hash(password, 10);
     const result = await pool.query(
-      "INSERT INTO users (first_name, last_name, email, role, password_hash) VALUES ($1,$2,$3,$4,$5) RETURNING user_id, first_name, last_name, email, role, created_at",
-      [first_name, last_name, email, role || "participant", hashedPassword]
+      "INSERT INTO users (first_name, last_name, email, password_hash) VALUES ($1,$2,$3,$4) RETURNING user_id, first_name, last_name, email, role, created_at",
+      [first_name, last_name, email, hashedPassword]
     );
     res.status(201).json(result.rows[0]);
   } catch (err) {
@@ -68,11 +68,11 @@ exports.updateUser = async (req, res) => {
     return res.status(403).json({ message: "Forbidden"});
   }
 
-  const { first_name, last_name, email, role } = req.body;
+  const { first_name, last_name, email } = req.body;
   try {
     const result = await pool.query(
-      "UPDATE users SET first_name=$1, last_name=$2, email=$3, role=$4 WHERE user_id=$5 RETURNING *",
-      [first_name, last_name, email, role, id]
+      "UPDATE users SET first_name=$1, last_name=$2, email=$3 WHERE user_id=$4 RETURNING user_id, first_name, last_name, email, role, created_at",
+      [first_name, last_name, email, id]
     );
     res.json(result.rows[0]);
   } catch (err) {

@@ -10,7 +10,9 @@ const userId = localStorage.getItem("userId");
 //^^id of user that is logged in, global variable
 
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+    const auth = await checkAuth();
+    if (!auth) return;
     loadtriphomeWreg();
     loadRegTrip();
 });

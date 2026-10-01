@@ -2,7 +2,7 @@ const pool = require("../db");
 
 exports.getSensitiveInfo = async (req, res) => {
   const { id } = req.params;
-  if (String(req.user.id) !== String(id) && req.user.role !== "admin" && req.user.role !== "organization") {
+  if (String(req.user.id) !== String(id) && req.user.role !== "admin") {
     return res.status(403).json({ message: "Forbidden" });
   }
   try {

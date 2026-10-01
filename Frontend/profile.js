@@ -5,9 +5,9 @@ const userId = localStorage.getItem("userId");
 
 console.log("User ID:", userId);
 
-document.addEventListener("DOMContentLoaded", () => {
-    checkAuth();
-    loadUserAvatar();
+document.addEventListener("DOMContentLoaded", async () => {
+    const auth = await checkAuth();
+    if (!auth) return;
     loadProfile();
     loadDefault();
     loadDeleteButton();
@@ -41,13 +41,16 @@ async function loadUserAvatar() {
 }
 
 async function loadProfile(){
-    // TODO: once backend is confirmed working, this function will overwrite the hardcoded
-    // values in #ur-profile (sidebar) and #change-profile (personal info form).
-    // At that point, remove the hardcoded HTML in those two sections of profile.html.
-    
     try {
         const response = await fetch("/users/" + String(userId));
         const profile = await response.json();
+
+        const initials = ((profile.first_name?.[0] ?? '') + (profile.last_name?.[0] ?? '')).toUpperCase();
+        if (initials) {
+            document.querySelectorAll('.avatar').forEach(el => { el.textContent = initials; });
+            const profileInitials = document.getElementById('profile-initials');
+            if (profileInitials) profileInitials.textContent = initials;
+        }
 
         /*to display user information on the sidebar to the left */
         const profile_sidebar = document.getElementById("ur-profile");

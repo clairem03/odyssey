@@ -4,7 +4,13 @@ async function checkAuth() {
     window.location.href = '/login.html';
     return null;
   }
-  return res.json();
+  const data = await res.json();
+  const user = data.user ?? data;
+  const initials = ((user.first_name?.[0] ?? '') + (user.last_name?.[0] ?? '')).toUpperCase();
+  if (initials) {
+    document.querySelectorAll('.avatar').forEach(el => { el.textContent = initials; });
+  }
+  return data;
 }
 
 window.addEventListener('pageshow', (event) => {

@@ -24,10 +24,19 @@ exports.getProgramById = async (req, res) => {
 exports.createProgram = async (req, res) => {
   const { program_name, description, max_participants, start_date, end_date, cost, category, image_url, itinerary, packing_list, status } = req.body;
   try {
+    const orgResult = await pool.query(
+      "SELECT organization_id FROM organizations WHERE user_id = $1",
+      [req.user.id]
+    );
+    if (!orgResult.rows[0]) {
+      return res.status(400).json({ message: "No organization found for this user" });
+    }
+    const organization_id = orgResult.rows[0].organization_id;
+
     const result = await pool.query(
-      `INSERT INTO programs (program_name, description, max_participants, start_date, end_date, cost, category, image_url, itinerary, packing_list, status)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *`,
-      [program_name, description, max_participants, start_date, end_date, cost || 0, category, image_url, itinerary, packing_list, status || "open"]
+      `INSERT INTO programs (program_name, description, max_participants, start_date, end_date, cost, category, image_url, itinerary, packing_list, status, organization_id)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`,
+      [program_name, description, max_participants, start_date, end_date, cost || 0, category, image_url, itinerary, packing_list, status || "open", organization_id]
     );
     res.json(result.rows[0]);
   } catch (err) {
