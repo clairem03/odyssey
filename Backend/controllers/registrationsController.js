@@ -4,8 +4,8 @@ exports.getAllRegistrations = async (req, res) => {
   const { user_id, program_id } = req.query;
   try {
     let query = "SELECT * FROM registrations";
-    let values = [];
-    let conditions = [];
+    const values = [];
+    const conditions = [];
 
     if (user_id) {
       values.push(user_id);
@@ -15,9 +15,7 @@ exports.getAllRegistrations = async (req, res) => {
       values.push(program_id);
       conditions.push(`program_id = $${values.length}`);
     }
-    if (conditions.length > 0) {
-      query += " WHERE " + conditions.join(" AND ");
-    }
+    if (conditions.length > 0) query += " WHERE " + conditions.join(" AND ");
 
     const result = await pool.query(query, values);
     res.json(result.rows);
@@ -32,7 +30,7 @@ exports.getFullRegistrations = async (req, res) => {
   try {
     let query = `
       SELECT
-        r.registration_id ,
+        r.registration_id,
         r.user_id,
         r.program_id,
         r.registration_date,
@@ -76,14 +74,14 @@ exports.getRegistrationById = async (req, res) => {
 };
 
 exports.createRegistration = async (req, res) => {
-  const { user_id, program_id, status } = req.body;
-  if (!user_id || !program_id) {
-    return res.status(400).json({ message: "user_id and program_id are required" });
+  const { program_id } = req.body;
+  if (!program_id) {
+    return res.status(400).json({ message: "program_id is required" });
   }
   try {
     const existing = await pool.query(
       "SELECT * FROM registrations WHERE user_id = $1 AND program_id = $2",
-      [user_id, program_id]
+      [req.user.id, program_id]
     );
     if (existing.rows.length > 0) {
       return res.status(409).json({ message: "User is already registered for this program" });
@@ -92,7 +90,7 @@ exports.createRegistration = async (req, res) => {
       `INSERT INTO registrations (user_id, program_id, status)
        VALUES ($1, $2, $3)
        RETURNING registration_id, user_id, program_id, registration_date, status`,
-      [user_id, program_id, status || "active"]
+      [req.user.id, program_id, "active"]
     );
     res.status(201).json(result.rows[0]);
   } catch (err) {
@@ -136,12 +134,22 @@ exports.payRegistrations = async (req, res) => {
 
 exports.updateRegistration = async (req, res) => {
   const { id } = req.params;
-  const { user_id, program_id, status } = req.body;
   try {
+    const existing = await pool.query(
+      "SELECT user_id FROM registrations WHERE registration_id=$1",
+      [id]
+    );
+    if (!existing.rows[0]) {
+      return res.status(404).json({ message: "Registration not found" });
+    }
+    if (req.user.role !== "admin" && String(existing.rows[0].user_id) !== String(req.user.id)) {
+      return res.status(403).json({ message: "Forbidden" });
+    }
+
+    const { status } = req.body;
     const result = await pool.query(
-      `UPDATE registrations SET user_id=$1, program_id=$2, status=$3
-       WHERE registration_id=$4 RETURNING *`,
-      [user_id, program_id, status, id]
+      `UPDATE registrations SET status=$1 WHERE registration_id=$2 RETURNING *`,
+      [status, id]
     );
     res.json(result.rows[0]);
   } catch (err) {
@@ -153,6 +161,17 @@ exports.updateRegistration = async (req, res) => {
 exports.deleteRegistration = async (req, res) => {
   const { id } = req.params;
   try {
+    const existing = await pool.query(
+      "SELECT user_id FROM registrations WHERE registration_id=$1",
+      [id]
+    );
+    if (!existing.rows[0]) {
+      return res.status(404).json({ message: "Registration not found" });
+    }
+    if (req.user.role !== "admin" && String(existing.rows[0].user_id) !== String(req.user.id)) {
+      return res.status(403).json({ message: "Forbidden" });
+    }
+
     await pool.query("DELETE FROM registrations WHERE registration_id=$1", [id]);
     res.json({ message: "Registration deleted" });
   } catch (err) {
