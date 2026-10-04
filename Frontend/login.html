@@ -47,11 +47,14 @@
         <input type="email" id="email-l" placeholder="you@iastate.edu" autocomplete="email" />
 
         <label for="login-password">Password</label>
-        <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password" />
-        <button type="button" onclick="togglePassword()">
-              👁
-        </button>
+        <div class="circle">
+          <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password" />
+          <button type="button" onclick="togglePassword()">
+                <i id="eye-icon" class="fa-solid fa-eye-slash"></i>
+          </button>
+        </div>
         
+
         <div class="remember-row">
           <input type="checkbox" id="remember" />
           <label for="remember">Keep me signed in</label>
