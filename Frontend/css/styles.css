@@ -108,14 +108,13 @@ a { text-decoration: none; color: inherit; }
 
 
 .circle {
-    display: flex;
-    align-items: center;
-    border: 1px solid black;
+    position: relative;
+    display: inline-block;
    
 }
 
 #login-password {
-    flex: 1;
+   padding-right: 40px;
 }
 
 .circle button {
@@ -123,11 +122,15 @@ a { text-decoration: none; color: inherit; }
 }
 /* Photo side */
 .login-left {
-  position: relative;
-  width: 48%;
-  min-height: 100vh;
-  overflow: hidden;
-  background: var(--footer-bg);
+  position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
 }
 
 .login-photo {
