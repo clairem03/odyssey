@@ -216,3 +216,13 @@ login_btn.addEventListener("click", async function () {
         login_btn.textContent = "Log in";
     }
 });
+
+function togglePassword() {
+    const password = document.getElementById("login-password");
+
+    if (password.type === "password") {
+        password.type = "text";
+    } else {
+        password.type = "password";
+    }
+}
