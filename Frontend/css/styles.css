@@ -108,35 +108,38 @@ a { text-decoration: none; color: inherit; }
 
 
 .circle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--green-soft);
-  color: var(--green-dark);
-   
+   position: relative;
+    width: 100%;
 }
 
 #login-password {
-   padding-right: 40px;
+    width: 100%;
+    box-sizing: border-box;
+    padding-right: 42px;
 }
 
 .circle button {
-    margin-left: 5px;
-}
-/* Photo side */
-.login-left {
-  position: absolute;
-    right: 10px;
+   position: absolute;
+    right: 12px;
     top: 50%;
     transform: translateY(-50%);
 
     border: none;
     background: transparent;
-    cursor: pointer;
     padding: 0;
+    margin: 3px 0 0 0;
+
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--muted);
+}
+/* Photo side */
+.login-left {
+  position: relative;
+  width: 48%;
+  min-height: 100vh;
+  overflow: hidden;
+  background: var(--footer-bg);
 }
 
 .login-photo {
