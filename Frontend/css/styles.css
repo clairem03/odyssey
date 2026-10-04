@@ -108,8 +108,14 @@ a { text-decoration: none; color: inherit; }
 
 
 .circle {
-    position: relative;
-    display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--green-soft);
+  color: var(--green-dark);
    
 }
 
