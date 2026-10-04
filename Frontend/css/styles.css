@@ -116,6 +116,18 @@ a { text-decoration: none; color: inherit; }
     align-items: center;
     justify-content: center;
 }
+.circle {
+    display: flex;
+    align-items: center;
+}
+
+#login-password {
+    flex: 1;
+}
+
+.circle button {
+    margin-left: 5px;
+}
 /* Photo side */
 .login-left {
   position: relative;
