@@ -106,6 +106,7 @@ function populateRoster(registrations, program) {
                 <strong>${escapeHtml(r.first_name || "")} ${escapeHtml(r.last_name || "")}</strong>
                 <p>${escapeHtml(r.email || "")} · Status: ${escapeHtml(r.status || "active")} · ${r.paid ? "Paid" : "Unpaid"}</p>
             </div>
+            <button class="btn">Make Trip Leader</button>
             <button class="btn" data-reg-id="${r.registration_id}" type="button">Remove</button>
         </div>
     `).join("");
