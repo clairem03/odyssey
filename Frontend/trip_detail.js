@@ -183,6 +183,9 @@ function populateLeaders(leaders) {
                 </strong>
                 <p>${escapeHtml(l.email || "")}</p>
             </div>
+            <button onclick="removeTripLeader(${l.user_id})">
+                Remove
+            </button>
         </div>
     `).join("");
 }
@@ -201,6 +204,32 @@ async function addTripLeader(programId,userId){
     } catch (error) {
         console.error("Error adding trips leader:", error);
         showStatus("Could not reach the server.", true);
+    }
+};
+
+async function removeTripLeader(userId) {
+    try {
+        const response = await fetch(
+            `/programs/${programId}/leaders/${userId}`,
+            {
+                method: "DELETE",
+                credentials: "include"
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Failed to remove trip leader");
+        }
+
+        console.log("Leader removed:", data);
+
+        // Refresh trip information
+        await loadTripDetails();
+
+    } catch (error) {
+        console.error("Error removing trip leader:", error);
     }
 };
 

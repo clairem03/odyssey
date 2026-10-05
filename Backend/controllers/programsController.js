@@ -114,6 +114,38 @@ exports.addLeader = async (req, res) => {
   }
 };
 
+exports.deleteLeader = async (req, res) => {
+  const { id, userId } = req.params;
+
+  try {
+    const result = await pool.query(
+      `DELETE FROM program_leaders
+       WHERE program_id = $1
+       AND user_id = $2
+       RETURNING *`,
+      [id, userId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        message: "Program leader not found"
+      });
+    }
+
+    res.json({
+      message: "Program leader removed",
+      leader: result.rows[0]
+    });
+
+  } catch (err) {
+    console.error("Error deleting program leader:", err);
+
+    res.status(500).json({
+      message: "Failed to remove program leader"
+    });
+  }
+};
+
 exports.getOrgPrograms = async (req, res) => {
   try {
     const result = await pool.query(
