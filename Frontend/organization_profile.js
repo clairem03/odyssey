@@ -65,8 +65,8 @@ async function loadProfile() {
         // /users/:id/organization is a NEW endpoint - tolerates 404 for now
         // so a leader without org info filled in yet still sees the form.
         const [user, org] = await Promise.all([
-            fetch(`/users/${userId}`,                    { credentials: "include" }),
-            fetch(`/organizations/${organizationId}`,    { credentials: "include" })
+            fetch(`/users/${userId}`,       { credentials: "include" }),
+            fetch(`/organizations/me`,      { credentials: "include" })
         ]);
         const userRes = await user.json();
         const orgRes  = await org.json();
@@ -75,12 +75,9 @@ async function loadProfile() {
 
         if (!user.ok) {
             showStatus("Could not load your profile.", true);
-            return;
-        }
-        if(!org.ok) {
+        } else if (!org.ok) {
             showStatus("Could not load your organization info.", true);
-            return;
-        }
+        } else {
 
         //sidebar
         const profile_sidebar = document.getElementById("ur-profile");
@@ -106,6 +103,8 @@ async function loadProfile() {
                 <input type="text" id="email" value="${userRes.email}" readonly/>
             </div>
         `;
+
+        } // end else
 
     } catch (err) {
         console.error(err);
@@ -195,7 +194,7 @@ async function loadProfile() {
 async function loadOrgInfo(){
     let orgId;
     try{
-        const orgRes = await fetch(`/organizations/${organizationId}`, { credentials: "include" });
+        const orgRes = await fetch(`/organizations/me`, { credentials: "include" });
         const orgData = await orgRes.json();
         orgId = orgData.organization_id;
         const orgInfoDiv = document.getElementById("change-org-info");
