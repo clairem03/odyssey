@@ -27,7 +27,22 @@ exports.createOrganization = async (req, res) => { // Adjust this to put / reput
     res.status(500).send("Failed to create organization");
   }
 };
-//changed to user_id 
+exports.getMyOrganization = async (req, res) => {
+  try {
+    const result = await pool.query(
+      "SELECT * FROM organizations WHERE user_id = $1",
+      [req.user.id]
+    );
+    if (!result.rows[0]) {
+      return res.status(404).json({ message: "Organization not found" });
+    }
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to fetch organization");
+  }
+};
+
 exports.getOrganizationById = async (req, res) => {
   const { id } = req.params;
   try {
