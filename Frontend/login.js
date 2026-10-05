@@ -17,7 +17,7 @@ const register_btn       = document.getElementById("register-btn");
 const login_btn          = document.getElementById("login-btn");
 const banner             = document.getElementById("auth-banner");
 
-const REDIRECT_DELAY_MS = 1500;
+const REDIRECT_DELAY_MS = 15000;
 
 
 // ---------- banner helpers ----------
