@@ -44,11 +44,27 @@ async function loadTripDetails() {
 
         // registrations — using /full for joined user info
         let registrations = [];
+    
         if (regRes.ok) {
             registrations = await regRes.json();
-            // /full endpoint doesn't filter by program_id server-side yet, so filter here
-            registrations = registrations.filter(r => Number(r.program_id) === Number(programId));
+
+            // Only registrations for this program
+            registrations = registrations.filter(
+                r => Number(r.program_id) === Number(programId)
+            );
+
+            // Get all leader user IDs
+            const leaderUserIds = leaderIds.map(
+                leader => Number(leader.user_id)
+            );
+
+            // Remove registered users who are also trip leaders
+            registrations = registrations.filter(
+                registration =>
+                    !leaderUserIds.includes(Number(registration.user_id))
+            );
         }
+
         populateRoster(registrations, program);
         
         const userRequests = leaderIds.map(leader =>
