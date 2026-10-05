@@ -193,7 +193,7 @@ async function loadProfile() {
 async function loadOrgInfo(){
     let orgId;
     try{
-        const orgRes = await fetch(`/organizations/${organizationId}`, { credentials: "include" });
+        const orgRes = await fetch(`/organizations/me`, { credentials: "include" });
         const orgData = await orgRes.json();
         orgId = orgData.organization_id;
         const orgInfoDiv = document.getElementById("change-org-info");
