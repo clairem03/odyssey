@@ -27,12 +27,12 @@ exports.createOrganization = async (req, res) => { // Adjust this to put / reput
     res.status(500).send("Failed to create organization");
   }
 };
-
+//changed to user_id 
 exports.getOrganizationById = async (req, res) => {
   const { id } = req.params;
   try {
     const result = await pool.query(
-      "SELECT * FROM organizations WHERE organization_id = $1",
+      "SELECT * FROM organizations WHERE user_id = $1",
       [id]
     );
     if (!result.rows[0]) {

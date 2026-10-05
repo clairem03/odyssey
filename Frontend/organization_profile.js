@@ -65,7 +65,7 @@ async function loadProfile() {
         // so a leader without org info filled in yet still sees the form.
         const [userRes, orgRes] = await Promise.all([
             fetch(`/users/${userId}`,              { credentials: "include" }),
-            fetch(`/users/${userId}/organization`, { credentials: "include" })
+            fetch(`/${userId}/organization`, { credentials: "include" })
         ]);
 
         if (!userRes.ok) {
@@ -76,7 +76,7 @@ async function loadProfile() {
         const profile_sidebar = document.getElementById("ur-profile");
         profile_sidebar.innerHTML= `
             <p class="profile-user">${userRes.first_name} ${profile.last_name}</p>
-            <p class ="profile-name">${orgRes_name}</p>
+            <p class ="profile-name">${orgRes.name}</p>
             <p class="profile-email">${userRes.email}</p>
         `;
 
