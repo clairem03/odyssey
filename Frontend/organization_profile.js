@@ -29,8 +29,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     loadDashboardStats();
     loadLogoutButton();
 
-    document.getElementById("save-profile-btn")
-            .addEventListener("click", saveProfile);
+    
 });
 
 async function loadUserAvatar() {
@@ -350,83 +349,7 @@ function renderOrgTrips(programs, registrations) {
     });
 }
 
-async function saveProfile() {
-    const saveBtn = document.getElementById("save-profile-btn");
 
-    // Read values
-    const first_name = getValue("first-name").trim();
-    const last_name  = getValue("last-name").trim();
-    const email      = getValue("email").trim();
-
-    const title           = getValue("org-title");
-    const department      = getValue("org-department");
-    const office_phone    = getValue("org-phone");
-    const office_location = getValue("org-location");
-
-    // Basic validation
-    if (!first_name || !last_name || !email) {
-        showStatus("First name, last name, and email are required.", true);
-        return;
-    }
-    if (!email.includes("@") || !email.includes(".")) {
-        showStatus("Please enter a valid email address.", true);
-        return;
-    }
-
-    saveBtn.disabled = true;
-    saveBtn.textContent = "Saving...";
-
-    try {
-        // Fire both PUTs in parallel
-        const [userRes, orgRes] = await Promise.all([
-            fetch(`/users/${userId}`, {
-                method: "PUT",
-                credentials: "include",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    first_name,
-                    last_name,
-                    email,
-                    role: currentRole  // preserve admin role - backend overwrites all cols
-                })
-            }),
-            fetch(`/users/${userId}/organization`, {
-                method: "PUT",
-                credentials: "include",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    title,
-                    department,
-                    office_phone,
-                    office_location
-                })
-            })
-        ]);
-
-        const userOk = userRes.ok;
-        const orgOk  = orgRes.ok;
-
-        if (userOk && orgOk) {
-            // Update sidebar to reflect any name/email change
-            document.getElementById("sidebar-name").textContent  = `${first_name} ${last_name}`;
-            document.getElementById("sidebar-email").textContent = email;
-            showStatus("Profile saved successfully.", false);
-        } else if (userOk && !orgOk) {
-            showStatus("Personal info saved, but organization info failed to save.", true);
-        } else if (!userOk && orgOk) {
-            showStatus("Organization info saved, but personal info failed to save.", true);
-        } else {
-            showStatus("Failed to save profile changes.", true);
-        }
-
-    } catch (err) {
-        console.error(err);
-        showStatus("Could not reach the server.", true);
-    } finally {
-        saveBtn.disabled = false;
-        saveBtn.textContent = "Save Changes";
-    }
-}
 
 function loadLogoutButton() {
     const logoutBtn        = document.getElementById("logout-btn");
