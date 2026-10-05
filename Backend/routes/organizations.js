@@ -14,7 +14,7 @@ router.get("/", authMiddleware, adminMiddleware, orgController.getAllOrganizatio
 router.post("/", authMiddleware, adminMiddleware, orgController.createOrganization);
 
 // Admin or organization
-router.get("/:id/organization", authMiddleware, adminOrOrg, orgController.getOrganizationById);
+router.get("/:id", authMiddleware, adminOrOrg, orgController.getOrganizationById);
 router.put("/:id", authMiddleware, adminOrOrg, orgController.updateOrganization);
 router.delete("/:id", authMiddleware, adminOrOrg, orgController.deleteOrganization);
 
