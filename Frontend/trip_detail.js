@@ -201,6 +201,10 @@ async function addTripLeader(programId,userId){
         if (!res.ok) {
             throw new Error("Failed to add trip leader");
         }
+        if(res.ok){
+            showStatus("Trip leader added successfully.", false);
+            loadTripDetails();
+        }
     } catch (error) {
         console.error("Error adding trips leader:", error);
         showStatus("Could not reach the server.", true);
