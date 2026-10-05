@@ -64,13 +64,19 @@ async function loadProfile() {
         // Fetch basic user info and org info in parallel.
         // /users/:id/organization is a NEW endpoint - tolerates 404 for now
         // so a leader without org info filled in yet still sees the form.
-        const [userRes, orgRes] = await Promise.all([
+        const [user, org] = await Promise.all([
             fetch(`/users/${userId}`,              { credentials: "include" }),
-            fetch(`/organizations/${userId}`, { credentials: "include" })
+            fetch(`/users/${userId}/organizations`, { credentials: "include" })
         ]);
+        userRes = await user.json();
+        orgRes  = await org.json();
 
         if (!userRes.ok) {
             showStatus("Could not load your profile.", true);
+            return;
+        }
+        if(!orgRes.ok) {
+            showStatus("Could not load your organization info.", true);
             return;
         }
 
