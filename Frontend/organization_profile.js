@@ -66,10 +66,10 @@ async function loadProfile() {
         // so a leader without org info filled in yet still sees the form.
         const [user, org] = await Promise.all([
             fetch(`/users/${userId}`,              { credentials: "include" }),
-            fetch(`/users/${userId}/organizations`, { credentials: "include" })
+            fetch(`/organizations/${userId}`, { credentials: "include" })
         ]);
-        userRes = await user.json();
-        orgRes  = await org.json();
+        const userRes = await user.json();
+        const orgRes  = await org.json();
 
         if (!userRes.ok) {
             showStatus("Could not load your profile.", true);
