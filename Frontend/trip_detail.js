@@ -147,6 +147,7 @@ async function addTripLeader(programId,userId){
         const res = await fetch(`/programs/${programId}/leaders`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
+            credentials: "include",
             body: JSON.stringify({ user_id: userId })
         });
         if (!res.ok) {
