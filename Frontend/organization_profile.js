@@ -73,6 +73,13 @@ async function loadProfile() {
             return;
         }
 
+        const profile_sidebar = document.getElementById("ur-profile");
+        profile_sidebar.innerHTML= `
+            <p class="profile-user">${userRes.first_name} ${profile.last_name}</p>
+            <p class ="profile-name">${orgRes_name}</p>
+            <p class="profile-email">${userRes.email}</p>
+        `;
+
         const profile_change = document.getElementById("change-profile");
         const profile = await userRes.json();
         profile_change.innerHTML = `
