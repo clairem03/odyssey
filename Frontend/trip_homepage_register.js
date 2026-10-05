@@ -26,7 +26,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!homeLink) return;
 
   if (role === "organization") {
-    topNavBar.style.display = "none"
+    topNavBar.textContent = " "
     homeLink.href = "organization_home.html";
     profileLink.href = "organization_profile.html"
   } else {
