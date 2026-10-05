@@ -77,14 +77,13 @@ async function loadProfile() {
         //sidebar
         const profile_sidebar = document.getElementById("ur-profile");
         profile_sidebar.innerHTML= `
-            <p class="profile-user">${userRes.first_name} ${profile.last_name}</p>
+            <p class="profile-user">${userRes.first_name} ${userRes.last_name}</p>
             <p class ="profile-name">${orgRes.name}</p>
             <p class="profile-email">${userRes.email}</p>
         `;
 
 
         const profile_change = document.getElementById("change-profile");
-        
         profile_change.innerHTML = `
             <div>
                 <label>First Name</label>
