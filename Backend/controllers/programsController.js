@@ -87,15 +87,7 @@ exports.addLeader = async (req, res) => {
   }
 
   try {
-    const ownership = await pool.query(
-      `SELECT 1 FROM programs p
-       JOIN organizations o ON o.organization_id = p.organization_id
-       WHERE p.program_id = $1 AND o.user_id = $2`,
-      [id, req.user.id]
-    );
-    if (!ownership.rows[0]) {
-      return res.status(403).json({ message: "Forbidden" });
-    }
+   
 
     const result = await pool.query(
       `INSERT INTO program_leaders (program_id, user_id)
