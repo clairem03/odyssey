@@ -48,6 +48,7 @@ async function loadTripDetails() {
             registrations = registrations.filter(r => Number(r.program_id) === Number(programId));
         }
         populateRoster(registrations, program);
+        populateLeaders(program.trip_leaders || []);
 
     } catch (error) {
         console.error("Error loading trip:", error);
@@ -106,7 +107,7 @@ function populateRoster(registrations, program) {
                 <strong>${escapeHtml(r.first_name || "")} ${escapeHtml(r.last_name || "")}</strong>
                 <p>${escapeHtml(r.email || "")} · Status: ${escapeHtml(r.status || "active")} · ${r.paid ? "Paid" : "Unpaid"}</p>
             </div>
-            <button class="btn">Make Trip Leader</button>
+            <button class="btn" data-program-id="${programId}" data-user-id="${r.user_id}">Make Trip Leader</button>
             <button class="btn" data-reg-id="${r.registration_id}" type="button">Remove</button>
         </div>
     `).join("");
@@ -115,7 +116,47 @@ function populateRoster(registrations, program) {
     list.querySelectorAll("button[data-reg-id]").forEach(btn => {
         btn.addEventListener("click", () => removeRegistration(btn.dataset.regId));
     });
+    // wire up make trip leader buttons
+    list.querySelectorAll("button[data-program-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const programId = btn.dataset.programId;
+            const userId = btn.dataset.userId;
+            addTripLeader(programId, userId);
+        });
+    });
 }
+
+function populateLeaders(leaders) {
+    const list = document.getElementById("leader-list");
+    if (leaders.length === 0) {
+        list.innerHTML = `<p style="color:#666;font-size:13px;">No trip leaders assigned yet.</p>`;
+        return;
+    }
+    list.innerHTML = leaders.map(l => `
+        <div class="org-trip-row">
+            <div>
+                <strong>${escapeHtml(l.first_name || "")} ${escapeHtml(l.last_name || "")}</strong>
+                <p>${escapeHtml(l.email || "")}</p>
+            </div>
+        </div>
+    `).join("");    
+}
+
+async function addTripLeader(programId,userId){
+    try{
+        const res = await fetch(`/programs/${programId}/leaders`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ user_id: userId })
+        });
+        if (!res.ok) {
+            throw new Error("Failed to add trip leader");
+        }
+    } catch (error) {
+        console.error("Error adding trips leader:", error);
+        showStatus("Could not reach the server.", true);
+    }
+};
 
 async function removeRegistration(registrationId) {
     if (!confirm("Remove this participant from the trip?")) return;
