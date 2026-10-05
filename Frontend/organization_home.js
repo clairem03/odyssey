@@ -12,6 +12,9 @@ async function loadOrgPrograms(){
         console.log(programs);
         console.log(registrations);
 
+        trip_count=document.getElementById("trip-amount");
+        trip_count.textContent = `${programs.length} trips currently listed`;
+        let total_reg =0;
         org_program_container = document.getElementById("org-trips");
         programs.forEach(program=>{
             const card = document.createElement('div');
@@ -19,7 +22,7 @@ async function loadOrgPrograms(){
 
             //to see how many people are are registered for program
             const r_count = registrations.filter(reg => reg.program_id === program.program_id).length;
-
+            total_reg += r_count;
             card.innerHTML = `
                 <div>
                     <strong>${program.program_name}</strong>
@@ -34,10 +37,12 @@ async function loadOrgPrograms(){
             `
             org_program_container.appendChild(card);
         });
-
+        registration_count=document.getElementById("registration-amount");
+        registration_count.textContent = `${total_reg} students across all trips`;
      }catch (error) {
         console.error("Error loading programs:", error);
     }
+    
 
 }
 
