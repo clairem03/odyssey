@@ -72,11 +72,11 @@ async function loadProfile() {
         console.log("userRes:", userRes);
         console.log("orgRes:", orgRes);
 
-        if (!userRes.ok) {
+        if (!user.ok) {
             showStatus("Could not load your profile.", true);
             return;
         }
-        if(!orgRes.ok) {
+        if(!org.ok) {
             showStatus("Could not load your organization info.", true);
             return;
         }
