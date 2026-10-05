@@ -24,12 +24,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 async function loadTripDetails() {
     try {
-        const [progRes, regRes] = await Promise.all([
+        const [progRes, regRes, leadersRes] = await Promise.all([
             fetch(`/programs/${programId}`),
-            fetch(`/registrations/full?program_id=${programId}`)
+            fetch(`/registrations/full?program_id=${programId}`),
+            fetch(`/programs/${programId}/leaders`, { credentials: "include" })
         ]);
 
         const program = await progRes.json();
+        const leaders = await leadersRes.json();
 
         if (!program || !program.program_id) {
             showStatus("Trip not found.", true);
@@ -48,7 +50,7 @@ async function loadTripDetails() {
             registrations = registrations.filter(r => Number(r.program_id) === Number(programId));
         }
         populateRoster(registrations, program);
-        populateLeaders(program.trip_leaders || []);
+        populateLeaders(leaders.trip_leaders || []);
 
     } catch (error) {
         console.error("Error loading trip:", error);
