@@ -65,7 +65,7 @@ exports.getLeaders = async (req, res) => {
   const { id } = req.params;
   try {
     const result = await pool.query(
-      `SELECT u.user_id, u.first_name, u.last_name, u.email
+      `SELECT u.user_id, u.first_name, u.last_name
        FROM program_leaders pl
        JOIN users u ON u.user_id = pl.user_id
        WHERE pl.program_id = $1`,
@@ -87,6 +87,16 @@ exports.addLeader = async (req, res) => {
   }
 
   try {
+    const ownership = await pool.query(
+      `SELECT 1 FROM programs p
+       JOIN organizations o ON o.organization_id = p.organization_id
+       WHERE p.program_id = $1 AND o.user_id = $2`,
+      [id, req.user.id]
+    );
+    if (!ownership.rows[0]) {
+      return res.status(403).json({ message: "Forbidden" });
+    }
+
     const result = await pool.query(
       `INSERT INTO program_leaders (program_id, user_id)
        VALUES ($1, $2)
