@@ -43,7 +43,7 @@
 
       <nav class="profile-menu">
           <button class="tab-link active" data-tab="personal-info">Personal info</button>
-          <button class="tab-link" data-tab="default-preferences">Trip preferences</button>
+          <button class="tab-link" data-tab="org-info">Organization info</button>
           <button class="tab-link" data-tab="account-settings">Account &amp; security</button>
           <a href="my_trips.html" class="profile-menu-link">My trips</a>
       </nav>
@@ -53,7 +53,7 @@
       <h2>Personal Information</h2>
       <hr>
 
-      <div class="profile-form">
+      <!--<div class="profile-form">
         <div>
           <label for="first-name">First Name</label>
           <input type="text" id="first-name" />
@@ -70,9 +70,52 @@
           <label for="staff-id">Staff ID</label>
           <input type="text" id="staff-id" readonly title="Staff ID is not editable" />
         </div>
+      </div>-->
+      <div id="personal-info" class="profile-tab">
+        <div class="profile-panel">
+          <div class="panel-head">
+            <h2>Personal information</h2>
+            <p>Your name and university email. Trip leaders use these to reach you.</p>
+          </div>
+
+          <!-- profile.js renders label/input pairs into #change-profile via innerHTML -->
+          <div class="profile-form" id="change-profile"></div>
+
+          <div class="save-row">
+            <button class="primary-btn" id="edit-profile-btn">Edit</button>
+            <button class="primary-btn" id="save-profile-btn" style="display:none;">Save changes</button>
+            <span id="no-fill-msg" class="form-msg form-msg-error" style="display:none;">Please fill all fields</span>
+            <span id="confirm-msg" class="form-msg form-msg-confirm" style="display:none;">Save these changes?
+              <button class="btn" id="confirm-yes">Yes, save</button>
+              <button class="btn" id="confirm-no">Cancel</button>
+            </span>
+          </div>
+        </div>
       </div>
 
-      <h2 style="margin-top:22px;">Organization Information</h2>
+      <div id="org-info" class="profile-tab" style="display:none;">
+        <div class="profile-panel">
+          <div class="panel-head">
+            <h2>Organization Information</h2>
+            <p>Edit Organization Details</p>
+          </div>
+
+          <!-- profile.js renders label/input pairs into #change-profile via innerHTML -->
+          <div class="profile-form" id="change-org-info"></div>
+
+          <div class="save-row">
+            <button class="primary-btn" id="edit-org-btn">Edit</button>
+            <button class="primary-btn" id="save-org-btn" style="display:none;">Save changes</button>
+            <span id="no-fill-org-msg" class="form-msg form-msg-error" style="display:none;">Please fill all fields</span>
+            <span id="confirm-org-msg" class="form-msg form-msg-confirm" style="display:none;">Save these changes?
+              <button class="btn" id="confirm-org-yes">Yes, save</button>
+              <button class="btn" id="confirm-org-no">Cancel</button>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!--<h2 style="margin-top:22px;">Organization Information</h2>
       <hr>
 
       <div class="profile-form">
@@ -92,7 +135,7 @@
           <label for="org-location">Office Location</label>
           <input type="text" id="org-location" placeholder="Building, Room #" />
         </div>
-      </div>
+      </div>-->
 
       <h2 style="margin-top:22px;">At a Glance</h2>
       <hr>

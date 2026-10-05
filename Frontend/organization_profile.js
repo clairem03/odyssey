@@ -80,6 +80,7 @@ async function loadProfile() {
             <p class="profile-email">${userRes.email}</p>
         `;
 
+
         const profile_change = document.getElementById("change-profile");
         const profile = await userRes.json();
         profile_change.innerHTML = `
@@ -194,6 +195,90 @@ async function loadProfile() {
         document.getElementById(link.dataset.tab).style.display = 'block';
         });
     });
+
+}
+
+async function loadOrgInfo(){
+    let orgId;
+    try{
+        const orgRes = await fetch(`/organizations/${userId}`, { credentials: "include" });
+        const orgData = await orgRes.json();
+        orgId = orgData.organization_id;
+        const orgInfoDiv = document.getElementById("change-org-info");
+        orgInfoDiv.innerHTML = `
+            <div>
+                <label for="org-name">Organization Name</label>
+                <input type="text" id="org-name" value="${orgData.name}" readonly />
+            </div>
+            <div>
+                <label for="org-description">Description</label>
+                <textarea id="org-description" readonly>${orgData.description}</textarea>
+            </div>
+        `;
+   }catch(error){
+        console.log(error);
+   }
+    const editOrgBtn = document.getElementById('edit-org-btn');
+    const saveOrgBtn = document.getElementById('save-org-btn');
+    const confirmOrgMsg = document.getElementById('confirm-org-msg');
+    const noFillOrgMsg = document.getElementById('no-fill-org-msg');
+    const confirmOrgYes = document.getElementById('confirm-org-yes');
+    const confirmOrgNo = document.getElementById('confirm-org-no');
+    const orgInputs = document.querySelectorAll('#change-org-info input, #change-org-info textarea');
+    let orgName, orgDescription;
+    editOrgBtn.addEventListener('click', async function() {
+            orgInputs.forEach(input => input.removeAttribute('readonly'));
+            editOrgBtn.style.display = 'none';
+            saveOrgBtn.style.display = 'inline';
+    });
+
+    saveOrgBtn.addEventListener('click', async function() {
+        orgName = document.getElementById("org-name").value.trim();
+        orgDescription = document.getElementById("org-description").value.trim();
+        if (!orgName || !orgDescription) {
+            noFillOrgMsg.style.display = 'inline'
+            return;
+        }
+        confirmOrgMsg.style.display = 'inline';
+        saveOrgBtn.style.display = 'none';
+        noFillOrgMsg.style.display = 'none';
+        
+    });
+    
+    confirmOrgNo.addEventListener('click', async function() {
+        confirmOrgMsg.style.display = 'none';
+        saveOrgBtn.style.display = 'inline';
+    });
+
+     confirmOrgYes.addEventListener('click', async function() {
+    
+        try {
+            const response = await fetch("/organizations/"+String(orgId), {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    name: orgName,
+                    description: orgDescription
+                })
+            });
+
+            if(response.ok){
+                orgInputs.forEach(input => input.setAttribute('readonly', true));
+                confirmOrgMsg.style.display = 'none';
+                editOrgBtn.style.display = 'inline';
+                alert('Changes saved!');
+                (loadOrgInfo());
+            }
+            if(!response.ok){
+                alert('Something went wrong'+response.error);
+            }
+        }catch(error){
+            console.error(error);
+            
+        }
+        
+    }); 
+
 
 }
 
