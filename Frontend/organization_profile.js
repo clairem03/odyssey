@@ -70,6 +70,8 @@ async function loadProfile() {
         ]);
         const userRes = await user.json();
         const orgRes  = await org.json();
+        console.log("userRes:", userRes);
+        console.log("orgRes:", orgRes);
 
         if (!userRes.ok) {
             showStatus("Could not load your profile.", true);
