@@ -25,11 +25,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     loadUserAvatar();
     loadProfile();
+    loadOrgInfo();
     loadDashboardStats();
     loadLogoutButton();
 
-    document.getElementById("save-profile-btn")
-            .addEventListener("click", saveProfile);
+    
 });
 
 async function loadUserAvatar() {
@@ -63,47 +63,48 @@ async function loadProfile() {
         // Fetch basic user info and org info in parallel.
         // /users/:id/organization is a NEW endpoint - tolerates 404 for now
         // so a leader without org info filled in yet still sees the form.
-        const [userRes, orgRes] = await Promise.all([
+        const [user, org] = await Promise.all([
             fetch(`/users/${userId}`,              { credentials: "include" }),
-            fetch(`/users/${userId}/organization`, { credentials: "include" })
+            fetch(`/organizations/${userId}`, { credentials: "include" })
         ]);
+        const userRes = await user.json();
+        const orgRes  = await org.json();
+        console.log("userRes:", userRes);
+        console.log("orgRes:", orgRes);
 
-        if (!userRes.ok) {
+        if (!user.ok) {
             showStatus("Could not load your profile.", true);
             return;
         }
+        if(!org.ok) {
+            showStatus("Could not load your organization info.", true);
+            return;
+        }
+
+        //sidebar
+        const profile_sidebar = document.getElementById("ur-profile");
+        profile_sidebar.innerHTML= `
+            <p class="profile-user">${userRes.first_name} ${userRes.last_name}</p>
+            <p class ="profile-name">${orgRes.name}</p>
+            <p class="profile-email">${userRes.email}</p>
+        `;
+
 
         const profile_change = document.getElementById("change-profile");
-        const profile = await userRes.json();
         profile_change.innerHTML = `
             <div>
                 <label>First Name</label>
-                <input type="text" id="first-name" value="${profile.first_name}" readonly/>
+                <input type="text" id="first-name" value="${userRes.first_name}" readonly/>
             </div>
             <div>
                 <label>Last Name</label>
-                <input type="text" id="last-name" value="${profile.last_name}" readonly />
+                <input type="text" id="last-name" value="${userRes.last_name}" readonly />
             </div>
             <div>
                 <label>Email</label>
-                <input type="text" id="email" value="${profile.email}" readonly/>
+                <input type="text" id="email" value="${userRes.email}" readonly/>
             </div>
         `;
-        const orgInfo = orgRes.ok ? await orgRes.json() : {};
-
-        currentRole = profile.role || "organizer";
-
-        // Sidebar
-        const fullName = `${profile.first_name || ""} ${profile.last_name || ""}`.trim();
-        document.getElementById("sidebar-name").textContent  = fullName || "—";
-        document.getElementById("sidebar-email").textContent = profile.email || "";
-
-        
-        // Org info inputs
-        setValue("org-title",      orgInfo.title);
-        setValue("org-department", orgInfo.department);
-        setValue("org-phone",      orgInfo.office_phone);
-        setValue("org-location",   orgInfo.office_location);
 
     } catch (err) {
         console.error(err);
@@ -190,6 +191,90 @@ async function loadProfile() {
 
 }
 
+async function loadOrgInfo(){
+    let orgId;
+    try{
+        const orgRes = await fetch(`/organizations/${userId}`, { credentials: "include" });
+        const orgData = await orgRes.json();
+        orgId = orgData.organization_id;
+        const orgInfoDiv = document.getElementById("change-org-info");
+        orgInfoDiv.innerHTML = `
+            <div>
+                <label for="org-name">Organization Name</label>
+                <input type="text" id="org-name" value="${orgData.name}" readonly />
+            </div>
+            <div>
+                <label for="org-description">Description</label>
+                <textarea id="org-description" readonly>${orgData.description}</textarea>
+            </div>
+        `;
+   }catch(error){
+        console.log(error);
+   }
+    const editOrgBtn = document.getElementById('edit-org-btn');
+    const saveOrgBtn = document.getElementById('save-org-btn');
+    const confirmOrgMsg = document.getElementById('confirm-org-msg');
+    const noFillOrgMsg = document.getElementById('no-fill-org-msg');
+    const confirmOrgYes = document.getElementById('confirm-org-yes');
+    const confirmOrgNo = document.getElementById('confirm-org-no');
+    const orgInputs = document.querySelectorAll('#change-org-info input, #change-org-info textarea');
+    let orgName, orgDescription;
+    editOrgBtn.addEventListener('click', async function() {
+            orgInputs.forEach(input => input.removeAttribute('readonly'));
+            editOrgBtn.style.display = 'none';
+            saveOrgBtn.style.display = 'inline';
+    });
+
+    saveOrgBtn.addEventListener('click', async function() {
+        orgName = document.getElementById("org-name").value.trim();
+        orgDescription = document.getElementById("org-description").value.trim();
+        if (!orgName || !orgDescription) {
+            noFillOrgMsg.style.display = 'inline'
+            return;
+        }
+        confirmOrgMsg.style.display = 'inline';
+        saveOrgBtn.style.display = 'none';
+        noFillOrgMsg.style.display = 'none';
+        
+    });
+    
+    confirmOrgNo.addEventListener('click', async function() {
+        confirmOrgMsg.style.display = 'none';
+        saveOrgBtn.style.display = 'inline';
+    });
+
+     confirmOrgYes.addEventListener('click', async function() {
+    
+        try {
+            const response = await fetch("/organizations/"+String(orgId), {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    name: orgName,
+                    description: orgDescription
+                })
+            });
+
+            if(response.ok){
+                orgInputs.forEach(input => input.setAttribute('readonly', true));
+                confirmOrgMsg.style.display = 'none';
+                editOrgBtn.style.display = 'inline';
+                alert('Changes saved!');
+                (loadOrgInfo());
+            }
+            if(!response.ok){
+                alert('Something went wrong'+response.error);
+            }
+        }catch(error){
+            console.error(error);
+            
+        }
+        
+    }); 
+
+
+}
+
 async function loadDashboardStats() {
     try {
         const [progRes, regRes] = await Promise.all([
@@ -264,83 +349,7 @@ function renderOrgTrips(programs, registrations) {
     });
 }
 
-async function saveProfile() {
-    const saveBtn = document.getElementById("save-profile-btn");
 
-    // Read values
-    const first_name = getValue("first-name").trim();
-    const last_name  = getValue("last-name").trim();
-    const email      = getValue("email").trim();
-
-    const title           = getValue("org-title");
-    const department      = getValue("org-department");
-    const office_phone    = getValue("org-phone");
-    const office_location = getValue("org-location");
-
-    // Basic validation
-    if (!first_name || !last_name || !email) {
-        showStatus("First name, last name, and email are required.", true);
-        return;
-    }
-    if (!email.includes("@") || !email.includes(".")) {
-        showStatus("Please enter a valid email address.", true);
-        return;
-    }
-
-    saveBtn.disabled = true;
-    saveBtn.textContent = "Saving...";
-
-    try {
-        // Fire both PUTs in parallel
-        const [userRes, orgRes] = await Promise.all([
-            fetch(`/users/${userId}`, {
-                method: "PUT",
-                credentials: "include",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    first_name,
-                    last_name,
-                    email,
-                    role: currentRole  // preserve admin role - backend overwrites all cols
-                })
-            }),
-            fetch(`/users/${userId}/organization`, {
-                method: "PUT",
-                credentials: "include",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    title,
-                    department,
-                    office_phone,
-                    office_location
-                })
-            })
-        ]);
-
-        const userOk = userRes.ok;
-        const orgOk  = orgRes.ok;
-
-        if (userOk && orgOk) {
-            // Update sidebar to reflect any name/email change
-            document.getElementById("sidebar-name").textContent  = `${first_name} ${last_name}`;
-            document.getElementById("sidebar-email").textContent = email;
-            showStatus("Profile saved successfully.", false);
-        } else if (userOk && !orgOk) {
-            showStatus("Personal info saved, but organization info failed to save.", true);
-        } else if (!userOk && orgOk) {
-            showStatus("Organization info saved, but personal info failed to save.", true);
-        } else {
-            showStatus("Failed to save profile changes.", true);
-        }
-
-    } catch (err) {
-        console.error(err);
-        showStatus("Could not reach the server.", true);
-    } finally {
-        saveBtn.disabled = false;
-        saveBtn.textContent = "Save Changes";
-    }
-}
 
 function loadLogoutButton() {
     const logoutBtn        = document.getElementById("logout-btn");

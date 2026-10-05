@@ -17,7 +17,7 @@ const register_btn       = document.getElementById("register-btn");
 const login_btn          = document.getElementById("login-btn");
 const banner             = document.getElementById("auth-banner");
 
-const REDIRECT_DELAY_MS = 1500;
+const REDIRECT_DELAY_MS = 15000;
 
 
 // ---------- banner helpers ----------
@@ -216,3 +216,17 @@ login_btn.addEventListener("click", async function () {
         login_btn.textContent = "Log in";
     }
 });
+
+function togglePassword() {
+    const password = document.getElementById("login-password");
+    const icon = document.getElementById("eye-icon");
+    if (password.type === "password") {
+        password.type = "text";
+        icon.classList.remove("fa-eye-slash");
+        icon.classList.add("fa-eye");
+    } else {
+        password.type = "password";
+        icon.classList.remove("fa-eye");
+        icon.classList.add("fa-eye-slash");
+    }
+}

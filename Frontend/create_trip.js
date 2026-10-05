@@ -23,6 +23,7 @@ async function createTrip(){
         try {
             const response = await fetch("/programs/", {
                 method: "POST",
+                credentials: "include",
                 headers: {
                     "Content-Type": "application/json"
                 },
