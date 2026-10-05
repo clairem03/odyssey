@@ -25,6 +25,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     loadUserAvatar();
     loadProfile();
+    loadOrgInfo();
     loadDashboardStats();
     loadLogoutButton();
 
@@ -73,6 +74,7 @@ async function loadProfile() {
             return;
         }
 
+        //sidebar
         const profile_sidebar = document.getElementById("ur-profile");
         profile_sidebar.innerHTML= `
             <p class="profile-user">${userRes.first_name} ${profile.last_name}</p>
@@ -82,36 +84,21 @@ async function loadProfile() {
 
 
         const profile_change = document.getElementById("change-profile");
-        const profile = await userRes.json();
+        
         profile_change.innerHTML = `
             <div>
                 <label>First Name</label>
-                <input type="text" id="first-name" value="${profile.first_name}" readonly/>
+                <input type="text" id="first-name" value="${userRes.first_name}" readonly/>
             </div>
             <div>
                 <label>Last Name</label>
-                <input type="text" id="last-name" value="${profile.last_name}" readonly />
+                <input type="text" id="last-name" value="${userRes.last_name}" readonly />
             </div>
             <div>
                 <label>Email</label>
-                <input type="text" id="email" value="${profile.email}" readonly/>
+                <input type="text" id="email" value="${userRes.email}" readonly/>
             </div>
         `;
-        const orgInfo = orgRes.ok ? await orgRes.json() : {};
-
-        currentRole = profile.role || "organizer";
-
-        // Sidebar
-        const fullName = `${profile.first_name || ""} ${profile.last_name || ""}`.trim();
-        document.getElementById("sidebar-name").textContent  = fullName || "—";
-        document.getElementById("sidebar-email").textContent = profile.email || "";
-
-        
-        // Org info inputs
-        setValue("org-title",      orgInfo.title);
-        setValue("org-department", orgInfo.department);
-        setValue("org-phone",      orgInfo.office_phone);
-        setValue("org-location",   orgInfo.office_location);
 
     } catch (err) {
         console.error(err);
