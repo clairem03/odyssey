@@ -63,15 +63,17 @@ exports.updateProgram = async (req, res) => {
 
 exports.getLeaders = async (req, res) => {
   const { id } = req.params;
+
   try {
     const result = await pool.query(
-      `SELECT u.user_id, u.first_name, u.last_name
-       FROM program_leaders pl
-       JOIN users u ON u.user_id = pl.user_id
-       WHERE pl.program_id = $1`,
+      `SELECT user_id
+       FROM program_leaders
+       WHERE program_id = $1`,
       [id]
     );
+
     res.json(result.rows);
+
   } catch (err) {
     console.error(err);
     res.status(500).send("Failed to fetch leaders");
@@ -79,24 +81,19 @@ exports.getLeaders = async (req, res) => {
 };
 
 exports.addLeader = async (req, res) => {
-  const { id } = req.params;       // program_id
-  const { user_id } = req.body;    // user being added
+  const { id } = req.params;
+  const { user_id } = req.body;
+
+  console.log("program_id:", id);
+  console.log("user_id:", user_id);
 
   if (!user_id) {
-    return res.status(400).json({ message: "user_id is required" });
+    return res.status(400).json({
+      message: "user_id is required"
+    });
   }
 
   try {
-    const ownership = await pool.query(
-      `SELECT 1 FROM programs p
-       JOIN organizations o ON o.organization_id = p.organization_id
-       WHERE p.program_id = $1 AND o.user_id = $2`,
-      [id, req.user.id]
-    );
-    if (!ownership.rows[0]) {
-      return res.status(403).json({ message: "Forbidden" });
-    }
-
     const result = await pool.query(
       `INSERT INTO program_leaders (program_id, user_id)
        VALUES ($1, $2)
@@ -107,8 +104,45 @@ exports.addLeader = async (req, res) => {
     res.status(201).json(result.rows[0]);
 
   } catch (err) {
-    console.error(err);
-    res.status(500).send("Failed to add program leader");
+    console.error("ADD LEADER ERROR:", err);
+
+    res.status(500).json({
+      message: "Failed to add program leader",
+      error: err.message,
+      code: err.code
+    });
+  }
+};
+
+exports.deleteLeader = async (req, res) => {
+  const { id, userId } = req.params;
+
+  try {
+    const result = await pool.query(
+      `DELETE FROM program_leaders
+       WHERE program_id = $1
+       AND user_id = $2
+       RETURNING *`,
+      [id, userId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        message: "Program leader not found"
+      });
+    }
+
+    res.json({
+      message: "Program leader removed",
+      leader: result.rows[0]
+    });
+
+  } catch (err) {
+    console.error("Error deleting program leader:", err);
+
+    res.status(500).json({
+      message: "Failed to remove program leader"
+    });
   }
 };
 

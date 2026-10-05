@@ -4,7 +4,6 @@
 // emergency contact); instead loads role-specific organization info.
 
 const userId = localStorage.getItem("userId");
-const organizationId = localStorage.getItem("organizationId");
 console.log("User ID:", userId);
 
 // Hold the user's current role so PUT /users/:id doesn't NULL it out
