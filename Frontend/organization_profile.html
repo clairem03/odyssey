@@ -44,6 +44,8 @@
       <nav class="profile-menu">
           <button class="tab-link active" data-tab="personal-info">Personal info</button>
           <button class="tab-link" data-tab="org-info">Organization info</button>
+          <button class="tab-link" data-tab="org-stats">Organization stats</button>
+          <button class="tab-link" data-tab="org-trips">Organization trips</button>
           <button class="tab-link" data-tab="account-settings">Account &amp; security</button>
           <a href="my_trips.html" class="profile-menu-link">My trips</a>
       </nav>
@@ -134,52 +136,73 @@
           <input type="text" id="org-location" placeholder="Building, Room #" />
         </div>
       </div>-->
+      <div id="org-stats" class="profile-tab" style="display:none;">
+        <div class="profile-panel">
+          <div class="panel-head">
+            <h2>Organization Stats</h2>
+            <p>See Organization Details</p>
+          </div>
 
-      <h2 style="margin-top:22px;">At a Glance</h2>
-      <hr>
+          <section class="org-summary-grid" style="margin-top:12px;">
+            <div class="stat-box">
+              <strong>Trips Created</strong>
+              <p id="stat-trips-created">—</p>
+            </div>
+            <div class="stat-box">
+              <strong>Active Trips</strong>
+              <p id="stat-active-trips">—</p>
+            </div>
+            <div class="stat-box">
+              <strong>Total Registrations</strong>
+              <p id="stat-total-regs">—</p>
+            </div>
+            <div class="stat-box">
+              <strong>Forms Pending</strong>
+              <p id="stat-forms-pending">—</p>
+            </div>
+          </section>
 
-      <section class="org-summary-grid" style="margin-top:12px;">
-        <div class="stat-box">
-          <strong>Trips Created</strong>
-          <p id="stat-trips-created">—</p>
+          
         </div>
-        <div class="stat-box">
-          <strong>Active Trips</strong>
-          <p id="stat-active-trips">—</p>
-        </div>
-        <div class="stat-box">
-          <strong>Total Registrations</strong>
-          <p id="stat-total-regs">—</p>
-        </div>
-        <div class="stat-box">
-          <strong>Forms Pending</strong>
-          <p id="stat-forms-pending">—</p>
-        </div>
-      </section>
-
-      <h2 style="margin-top:28px;">Your Trips</h2>
-      <hr>
-      <div id="org-trip-list" style="margin-top:8px;">
-        <p style="color:#666;font-size:13px;">Loading trips...</p>
       </div>
 
-      <div class="save-row">
-        <button class="primary-btn" id="save-profile-btn" type="button">Save Changes</button>
-        <p id="save-status" style="margin-top:10px;font-size:13px;"></p>
+      <div id="org-trips" class="profile-tab" style="display:none;">
+          <div class="profile-panel">
+            <div class="panel-head">
+              <h2>Organization Trips</h2>
+              <p>View Trip Details</p>
+            </div>
+
+            
+          <hr>
+          <div id="org-trip-list" style="margin-top:8px;">
+            <p style="color:#666;font-size:13px;">Loading trips...</p>
+          </div>
+ 
       </div>
+     
+      <div id="account-settings" class="profile-tab" style="display:none;">
+          <div class="profile-panel">
+            <div class="panel-head">
+              <h2>Account Settings</h2>
+              <p>Manage your account preferences</p>
+            </div>
 
-      <hr style="margin-top:24px;">
+          <hr style="margin-top:24px;">
 
-      <h2 style="font-size:16px; margin-bottom:6px;">Log Out</h2>
-      <p style="font-size:13px; color:#666; margin-bottom:10px;">
-        Do you want to log out of your account?
-      </p>
-      <button class="btn-danger" id="logout-btn" style="width:auto; padding:8px 16px;">Log Out</button>
-      <span id="confirm-logout-account" style="display:none; font-size:13px; color:#c45b5b;">Are you sure?
-        <button class="btn" id="confirm-logout-yes">Yes, Logout</button>
-        <button class="btn" id="confirm-logout-no">Cancel</button>
-      </span>
+          <h2 style="font-size:16px; margin-bottom:6px;">Log Out</h2>
+          <p style="font-size:13px; color:#666; margin-bottom:10px;">
+            Do you want to log out of your account?
+          </p>
+          <button class="btn-danger" id="logout-btn" style="width:auto; padding:8px 16px;">Log Out</button>
+          <span id="confirm-logout-account" style="display:none; font-size:13px; color:#c45b5b;">Are you sure?
+            <button class="btn" id="confirm-logout-yes">Yes, Logout</button>
+            <button class="btn" id="confirm-logout-no">Cancel</button>
+          </span>
 
+ 
+      </div>
+     
     </section>
   </div>
   
