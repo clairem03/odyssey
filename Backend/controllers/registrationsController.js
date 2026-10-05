@@ -78,24 +78,55 @@ exports.createRegistration = async (req, res) => {
   if (!program_id) {
     return res.status(400).json({ message: "program_id is required" });
   }
+  const client = await pool.connect();
   try {
-    const existing = await pool.query(
-      "SELECT * FROM registrations WHERE user_id = $1 AND program_id = $2",
+    await client.query("BEGIN");
+
+    // Lock the program row so concurrent registrations for the same program serialize here
+    const prog = await client.query(
+      "SELECT max_participants FROM programs WHERE program_id = $1 FOR UPDATE",
+      [program_id]
+    );
+    if (!prog.rows[0]) {
+      await client.query("ROLLBACK");
+      return res.status(404).json({ message: "Program not found" });
+    }
+
+    const countRes = await client.query(
+      "SELECT COUNT(*) FROM registrations WHERE program_id = $1 AND status = 'active'",
+      [program_id]
+    );
+    if (parseInt(countRes.rows[0].count) >= prog.rows[0].max_participants) {
+      await client.query("ROLLBACK");
+      return res.status(409).json({ message: "Trip is at capacity" });
+    }
+
+    const dup = await client.query(
+      "SELECT 1 FROM registrations WHERE user_id = $1 AND program_id = $2",
       [req.user.id, program_id]
     );
-    if (existing.rows.length > 0) {
+    if (dup.rows.length > 0) {
+      await client.query("ROLLBACK");
       return res.status(409).json({ message: "User is already registered for this program" });
     }
-    const result = await pool.query(
+
+    const result = await client.query(
       `INSERT INTO registrations (user_id, program_id, status)
        VALUES ($1, $2, $3)
        RETURNING registration_id, user_id, program_id, registration_date, status`,
       [req.user.id, program_id, "active"]
     );
+    await client.query("COMMIT");
     res.status(201).json(result.rows[0]);
   } catch (err) {
+    await client.query("ROLLBACK").catch(() => {});
+    if (err.code === "23505") {
+      return res.status(409).json({ message: "User is already registered for this program" });
+    }
     console.error(err);
     res.status(500).json({ message: "Failed to create registration" });
+  } finally {
+    client.release();
   }
 };
 

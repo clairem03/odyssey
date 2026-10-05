@@ -4,6 +4,7 @@
 // emergency contact); instead loads role-specific organization info.
 
 const userId = localStorage.getItem("userId");
+const organizationId = localStorage.getItem("organizationId");
 console.log("User ID:", userId);
 
 // Hold the user's current role so PUT /users/:id doesn't NULL it out
@@ -64,8 +65,8 @@ async function loadProfile() {
         // /users/:id/organization is a NEW endpoint - tolerates 404 for now
         // so a leader without org info filled in yet still sees the form.
         const [user, org] = await Promise.all([
-            fetch(`/users/${userId}`,              { credentials: "include" }),
-            fetch(`/organizations/${userId}`, { credentials: "include" })
+            fetch(`/users/${userId}`,                    { credentials: "include" }),
+            fetch(`/organizations/${organizationId}`,    { credentials: "include" })
         ]);
         const userRes = await user.json();
         const orgRes  = await org.json();
@@ -194,7 +195,7 @@ async function loadProfile() {
 async function loadOrgInfo(){
     let orgId;
     try{
-        const orgRes = await fetch(`/organizations/${userId}`, { credentials: "include" });
+        const orgRes = await fetch(`/organizations/${organizationId}`, { credentials: "include" });
         const orgData = await orgRes.json();
         orgId = orgData.organization_id;
         const orgInfoDiv = document.getElementById("change-org-info");
