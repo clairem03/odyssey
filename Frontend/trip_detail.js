@@ -31,7 +31,7 @@ async function loadTripDetails() {
         ]);
 
         const program = await progRes.json();
-        const leaders = await leadersRes.json();
+        const leaderIds = await leadersRes.json();
 
         if (!program || !program.program_id) {
             showStatus("Trip not found.", true);
@@ -50,7 +50,25 @@ async function loadTripDetails() {
             registrations = registrations.filter(r => Number(r.program_id) === Number(programId));
         }
         populateRoster(registrations, program);
-        populateLeaders(leaders.trip_leaders || []);
+        
+        const userRequests = leaderIds.map(leader =>
+                fetch(`/users/${leader.user_id}`, {
+                credentials: "include"
+            })
+        );
+        
+        const userResponses = await Promise.all(userRequests);
+        // Convert every response to JSON
+        const leaders = await Promise.all(
+            userResponses.map(response => response.json())
+        );
+
+       
+
+        console.log("Leader users:", leaders);
+
+        populateLeaders(leaders);
+       
 
     } catch (error) {
         console.error("Error loading trip:", error);
@@ -130,18 +148,27 @@ function populateRoster(registrations, program) {
 
 function populateLeaders(leaders) {
     const list = document.getElementById("leader-list");
+
     if (leaders.length === 0) {
-        list.innerHTML = `<p style="color:#666;font-size:13px;">No trip leaders assigned yet.</p>`;
+        list.innerHTML = `
+            <p style="color:#666;font-size:13px;">
+                No trip leaders assigned yet.
+            </p>
+        `;
         return;
     }
+
     list.innerHTML = leaders.map(l => `
         <div class="org-trip-row">
             <div>
-                <strong>${escapeHtml(l.first_name || "")} ${escapeHtml(l.last_name || "")}</strong>
+                <strong>
+                    ${escapeHtml(l.first_name || "")}
+                    ${escapeHtml(l.last_name || "")}
+                </strong>
                 <p>${escapeHtml(l.email || "")}</p>
             </div>
         </div>
-    `).join("");    
+    `).join("");
 }
 
 async function addTripLeader(programId,userId){
