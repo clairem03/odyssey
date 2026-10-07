@@ -61,6 +61,21 @@ exports.updateProgram = async (req, res) => {
   }
 };
 
+exports.getLeadingPrograms = async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT p.* FROM programs p
+       JOIN program_leaders pl ON pl.program_id = p.program_id
+       WHERE pl.user_id = $1`,
+      [req.user.id]
+    );
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to fetch leading programs");
+  }
+};
+
 exports.getLeaders = async (req, res) => {
   const { id } = req.params;
 
