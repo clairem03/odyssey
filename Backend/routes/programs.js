@@ -33,4 +33,7 @@ router.delete("/:id", authMiddleware, orgMiddleware, programController.deletePro
 router.get("/:id/leaders", authMiddleware, programController.getLeaders);
 router.post("/:id/leaders", authMiddleware, orgMiddleware, programController.addLeader);
 router.delete("/:id/leaders/:userId", authMiddleware, orgMiddleware, programController.deleteLeader);
+
+// announcements
+router.post("/:id/announce", authMiddleware, programController.announceToParticipants);
 module.exports = router;
