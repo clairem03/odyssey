@@ -84,16 +84,35 @@ exports.addLeader = async (req, res) => {
   const { id } = req.params;
   const { user_id } = req.body;
 
-  console.log("program_id:", id);
-  console.log("user_id:", user_id);
-
   if (!user_id) {
-    return res.status(400).json({
-      message: "user_id is required"
-    });
+    return res.status(400).json({ message: "user_id is required" });
   }
 
   try {
+    const orgResult = await pool.query(
+      `SELECT o.organization_id
+       FROM organizations o
+       JOIN programs p ON p.organization_id = o.organization_id
+       WHERE p.program_id = $1`,
+      [id]
+    );
+
+    if (orgResult.rows.length === 0) {
+      return res.status(404).json({ message: "Program not found" });
+    }
+
+    const { organization_id } = orgResult.rows[0];
+
+    const poolCheck = await pool.query(
+      `SELECT 1 FROM org_leader_pool
+       WHERE organization_id = $1 AND user_id = $2`,
+      [organization_id, user_id]
+    );
+
+    if (poolCheck.rows.length === 0) {
+      return res.status(400).json({ message: "User is not in this organization's leader pool" });
+    }
+
     const result = await pool.query(
       `INSERT INTO program_leaders (program_id, user_id)
        VALUES ($1, $2)
@@ -105,7 +124,6 @@ exports.addLeader = async (req, res) => {
 
   } catch (err) {
     console.error("ADD LEADER ERROR:", err);
-
     res.status(500).json({
       message: "Failed to add program leader",
       error: err.message,

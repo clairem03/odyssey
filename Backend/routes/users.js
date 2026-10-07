@@ -15,6 +15,27 @@ router.get("/me", authMiddleware, async (req, res) => {
     res.json({ user: req.user });
   }
 });
+router.get("/search", authMiddleware, async (req, res) => {
+  const { q } = req.query;
+  if (!q?.trim()) return res.json([]);
+  try {
+    const term = `%${q.trim()}%`;
+    const { rows } = await pool.query(
+      `SELECT user_id, first_name, last_name, email
+       FROM users
+       WHERE email ILIKE $1
+          OR first_name ILIKE $1
+          OR last_name ILIKE $1
+       LIMIT 10`,
+      [term]
+    );
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Search failed");
+  }
+});
+
 router.get("/", authMiddleware, userController.getAllUsers);
 router.get("/:id", authMiddleware, userController.getUserById);
 router.post("/", authMiddleware, userController.createUser);

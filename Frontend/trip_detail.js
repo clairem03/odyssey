@@ -10,12 +10,24 @@ console.log("Trip ID:", programId);
 
 // snapshot of the program so "Revert" can restore the form
 let originalProgram = null;
+let orgId = null;
 
 document.addEventListener("DOMContentLoaded", async () => {
     await checkOrg();
     if (!programId) {
         showStatus("No trip id in URL. Go back to Organization Home and click a trip.", true);
         return;
+    }
+
+    // load org ID once so leader pool fetch knows which org to query
+    try {
+        const orgRes = await fetch("/organizations/me", { credentials: "include" });
+        if (orgRes.ok) {
+            const org = await orgRes.json();
+            orgId = org.organization_id;
+        }
+    } catch (err) {
+        console.error("Could not load org:", err);
     }
 
     loadTripDetails();
@@ -143,51 +155,89 @@ function populateRoster(registrations, program) {
                 <strong>${escapeHtml(r.first_name || "")} ${escapeHtml(r.last_name || "")}</strong>
                 <p>${escapeHtml(r.email || "")} · Status: ${escapeHtml(r.status || "active")} · ${r.paid ? "Paid" : "Unpaid"}</p>
             </div>
-            <button class="btn" data-program-id="${programId}" data-user-id="${r.user_id}">Make Trip Leader</button>
             <button class="btn" data-reg-id="${r.registration_id}" type="button">Remove</button>
         </div>
     `).join("");
 
-    // wire up remove buttons
     list.querySelectorAll("button[data-reg-id]").forEach(btn => {
         btn.addEventListener("click", () => removeRegistration(btn.dataset.regId));
-    });
-    // wire up make trip leader buttons
-    list.querySelectorAll("button[data-program-id]").forEach(btn => {
-        btn.addEventListener("click", () => {
-            const programId = btn.dataset.programId;
-            const userId = btn.dataset.userId;
-            addTripLeader(programId, userId);
-        });
     });
 }
 
 function populateLeaders(leaders) {
     const list = document.getElementById("leader-list");
 
-    if (leaders.length === 0) {
-        list.innerHTML = `
-            <p style="color:#666;font-size:13px;">
-                No trip leaders assigned yet.
-            </p>
-        `;
+    const assignedHtml = leaders.length === 0
+        ? `<p style="color:#666;font-size:13px;">No trip leaders assigned yet.</p>`
+        : leaders.map(l => `
+            <div class="org-trip-row">
+                <div>
+                    <strong>${escapeHtml(l.first_name || "")} ${escapeHtml(l.last_name || "")}</strong>
+                    <p>${escapeHtml(l.email || "")}</p>
+                </div>
+                <button class="btn btn-danger" onclick="removeTripLeader(${l.user_id})" type="button" style="width:auto;">Remove</button>
+            </div>
+        `).join("");
+
+    list.innerHTML = `
+        ${assignedHtml}
+        <div style="margin-top:14px;">
+            <button class="btn btn-primary" id="show-pool-btn" type="button">+ Add Leader from Pool</button>
+            <div id="pool-picker" style="display:none;margin-top:12px;"></div>
+        </div>
+    `;
+
+    document.getElementById("show-pool-btn").addEventListener("click", () => loadPoolPicker(leaders));
+}
+
+async function loadPoolPicker(currentLeaders) {
+    const picker = document.getElementById("pool-picker");
+    const btn = document.getElementById("show-pool-btn");
+
+    if (picker.style.display !== "none") {
+        picker.style.display = "none";
+        btn.textContent = "+ Add Leader from Pool";
         return;
     }
 
-    list.innerHTML = leaders.map(l => `
-        <div class="org-trip-row">
-            <div>
-                <strong>
-                    ${escapeHtml(l.first_name || "")}
-                    ${escapeHtml(l.last_name || "")}
-                </strong>
-                <p>${escapeHtml(l.email || "")}</p>
+    btn.textContent = "Hide Pool";
+    picker.innerHTML = `<p style="color:#666;font-size:13px;">Loading pool...</p>`;
+    picker.style.display = "block";
+
+    if (!orgId) {
+        picker.innerHTML = `<p style="color:#b23b3b;font-size:13px;">Could not load leader pool.</p>`;
+        return;
+    }
+
+    try {
+        const res = await fetch(`/organizations/${orgId}/leader-pool`, { credentials: "include" });
+        const pool = res.ok ? await res.json() : [];
+
+        const assignedIds = new Set(currentLeaders.map(l => l.user_id));
+        const available = pool.filter(p => !assignedIds.has(p.user_id));
+
+        if (available.length === 0) {
+            picker.innerHTML = `<p style="color:#666;font-size:13px;">Everyone in your leader pool is already assigned, or your pool is empty. <a href="manage_leaders.html">Manage pool →</a></p>`;
+            return;
+        }
+
+        picker.innerHTML = available.map(p => `
+            <div class="org-trip-row">
+                <div>
+                    <strong>${escapeHtml(p.first_name)} ${escapeHtml(p.last_name)}</strong>
+                    <p style="margin:0;color:#666;font-size:13px;">${escapeHtml(p.email)}</p>
+                </div>
+                <button class="btn btn-primary" data-user-id="${p.user_id}" type="button">Assign</button>
             </div>
-            <button onclick="removeTripLeader(${l.user_id})">
-                Remove
-            </button>
-        </div>
-    `).join("");
+        `).join("");
+
+        picker.querySelectorAll("button[data-user-id]").forEach(btn => {
+            btn.addEventListener("click", () => addTripLeader(programId, btn.dataset.userId));
+        });
+    } catch (err) {
+        console.error(err);
+        picker.innerHTML = `<p style="color:#b23b3b;font-size:13px;">Could not load leader pool.</p>`;
+    }
 }
 
 async function addTripLeader(programId,userId){
