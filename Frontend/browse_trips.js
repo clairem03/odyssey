@@ -11,7 +11,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const role = localStorage.getItem("role");
     const homeLink = document.getElementById("home-link");
     if (homeLink) {
-        homeLink.href = role === "admin" ? "organization_home.html" : "home_traveler.html";
+        homeLink.href = role === "admin" ? "organization_home.html" : "browse_trips.html";
     }
 
     
