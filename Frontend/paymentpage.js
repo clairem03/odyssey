@@ -16,7 +16,7 @@ let onClick = () => {};
 
 document.addEventListener("DOMContentLoaded", () => {
   const homeLink = document.getElementById("home-link");
-  homeLink.href = localStorage.getItem("role") === "admin" ? "organization_home.html" : "home_traveler.html";
+  homeLink.href = localStorage.getItem("role") === "admin" ? "organization_home.html" : "browse_trips.html";
   if (userId) loadCart();
 });
 

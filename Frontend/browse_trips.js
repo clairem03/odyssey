@@ -74,6 +74,7 @@ function renderCards() {
 
         const r_count = allRegistrations.filter(reg => reg.program_id === program.program_id).length;
         const isFull = r_count >= program.max_participants;
+        if (isFull) return;
 
         const card = document.createElement("article");
         card.classList.add("trip-card-new");
