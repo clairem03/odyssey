@@ -181,6 +181,11 @@ async function loadRegTrip(){
     });
 
     confirmRegYes.addEventListener("click", async function(e){
+      // Waiver must be checked before we even try to register; the server enforces this too.
+      if (!document.getElementById("waiver").checked) {
+        alert("Please agree to the waiver before registering.");
+        return;
+      }
       try {
             const response = await fetch("/registrations", {
                 method: "POST",
@@ -190,7 +195,8 @@ async function loadRegTrip(){
                 body: JSON.stringify({
                     user_id: userId,
                     program_id: programId,
-                    status: "active"
+                    status: "active",
+                    waiver: true
                 })
             });
 
