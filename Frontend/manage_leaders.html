@@ -43,28 +43,15 @@
     </div>
   </section>
 
-  <!-- Invite by Email -->
+  <!-- Add to Leader Pool -->
   <section class="about-box" style="margin-top:24px;">
-    <h2 style="margin-top:0;">Invite a New Trip Leader</h2>
+    <h2 style="margin-top:0;">Add to Leader Pool</h2>
     <p style="color:#666;font-size:13px;margin-top:0;">
-      Enter an email and (optionally) a name. They'll receive an invitation to join your organization as a trip leader.
+      Search for a user by name or email to add them to your organization's leader pool.
     </p>
-    <div class="invite-form">
-      <div>
-        <label for="invite-first">First Name (optional)</label>
-        <input type="text" id="invite-first" placeholder="Jane">
-      </div>
-      <div>
-        <label for="invite-last">Last Name (optional)</label>
-        <input type="text" id="invite-last" placeholder="Doe">
-      </div>
-      <div>
-        <label for="invite-email">Email</label>
-        <input type="email" id="invite-email" placeholder="jdoe@iastate.edu">
-      </div>
-      <button class="primary-btn" id="invite-btn" type="button">Send Invitation</button>
-    </div>
-    <p id="invite-status" style="margin-top:10px;font-size:13px;"></p>
+    <input class="search-bar" id="user-search" type="text" placeholder="Search by name or email..." style="margin-bottom:8px;">
+    <div id="search-results"></div>
+    <p id="add-status" style="margin-top:8px;font-size:13px;"></p>
   </section>
 
   <!-- Trip Leader Bank -->
@@ -79,16 +66,6 @@
     </div>
   </section>
 
-  <!-- Pending Invitations -->
-  <section class="about-box" style="margin-top:24px;">
-    <h2 style="margin-top:0;">Pending Invitations</h2>
-    <p style="color:#666;font-size:13px;margin-top:0;">
-      Invitations that have been sent but not yet accepted.
-    </p>
-    <div id="pending-list">
-      <p class="empty-state">Loading invitations...</p>
-    </div>
-  </section>
 
 </main>
 
@@ -105,8 +82,6 @@
 </div>
 
 <script src="./js/auth.js"></script>
-<script src="manage_leader.js">
-  
-</script>
+<script src="manage_leaders.js"></script>
 </body>
 </html>

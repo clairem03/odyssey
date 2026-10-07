@@ -1349,6 +1349,15 @@ input[readonly] {
   font-size: 13px;
 }
 
+.search-result-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid #e3e3e3;
+}
+.search-result-row:first-of-type { border-top: none; }
+
 .pending-row {
   display: flex;
   justify-content: space-between;
