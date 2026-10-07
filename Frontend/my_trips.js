@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 document.addEventListener("DOMContentLoaded", () => {
   const role = localStorage.getItem("role");
-  const homeHref = role === "admin" ? "organization_home.html" : "home_traveler.html";
+  const homeHref = role === "admin" ? "organization_home.html" : "browse_trips.html";
 
   // logo link and the Home nav link both go to the role's home page
   const homeLink = document.getElementById("home-link");

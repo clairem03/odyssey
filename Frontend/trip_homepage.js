@@ -26,7 +26,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (role === "admin") {
     homeLink.href = "organization_home.html";
   } else {
-    homeLink.href = "home_traveler.html";
+    homeLink.href = "browse_trips.html";
   }
 });
 
