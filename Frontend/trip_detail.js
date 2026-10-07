@@ -317,6 +317,7 @@ function wireButtons() {
     document.getElementById("view-as-traveler-btn").addEventListener("click", () => {
         window.location.href=`trip_homepage_register.html?id=${programId}`;
     });
+    document.getElementById("announce-btn").addEventListener("click", sendAnnouncement);
 }
 
 async function saveChanges() {
@@ -403,6 +404,49 @@ async function cancelTrip() {
     } catch (err) {
         console.error(err);
         alert("Could not reach the server.");
+    }
+}
+
+async function sendAnnouncement() {
+    const btn = document.getElementById("announce-btn");
+    const statusEl = document.getElementById("announce-status");
+    const subject = document.getElementById("announce-subject").value.trim();
+    const message = document.getElementById("announce-message").value.trim();
+
+    if (!subject || !message) {
+        statusEl.textContent = "Subject and message are required.";
+        statusEl.style.color = "#b23b3b";
+        return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Sending…";
+
+    try {
+        const res = await fetch(`/programs/${programId}/announce`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ subject, message })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            statusEl.textContent = `Sent to ${data.sent} participant${data.sent === 1 ? "" : "s"}.`;
+            statusEl.style.color = "#2e7d32";
+            document.getElementById("announce-subject").value = "";
+            document.getElementById("announce-message").value = "";
+            setTimeout(() => { statusEl.textContent = ""; }, 5000);
+        } else {
+            statusEl.textContent = data.message || "Failed to send.";
+            statusEl.style.color = "#b23b3b";
+        }
+    } catch (err) {
+        console.error(err);
+        statusEl.textContent = "Could not reach server.";
+        statusEl.style.color = "#b23b3b";
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "Send to All Participants";
     }
 }
 
