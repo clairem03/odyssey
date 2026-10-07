@@ -128,9 +128,21 @@ function renderLeaderView(trip, statsHtml) {
             <button class="primary-btn" id="leader-save-btn" type="button" style="flex:1;">Save Changes</button>
         </div>
         <p id="leader-save-status" style="margin-top:8px;font-size:13px;"></p>
+
+        <h2 class="trip-h2" style="margin-top:32px;">Send Announcement</h2>
+        <p style="color:#666;font-size:13px;margin:0 0 12px 0;">Sends an email to all active registrants of this trip.</p>
+        <label for="announce-subject" style="font-size:13px;font-weight:600;">Subject</label>
+        <input type="text" id="announce-subject" placeholder="Trip update, packing reminder…" style="width:100%;padding:9px;margin:4px 0 12px;border:1px solid #cfcfcf;border-radius:4px;font-size:14px;box-sizing:border-box;">
+        <label for="announce-message" style="font-size:13px;font-weight:600;">Message</label>
+        <textarea id="announce-message" rows="5" placeholder="Write your message here…" style="width:100%;padding:9px;margin:4px 0 0;border:1px solid #cfcfcf;border-radius:4px;font-size:14px;resize:vertical;box-sizing:border-box;"></textarea>
+        <div style="display:flex;gap:10px;margin-top:12px;">
+            <button class="primary-btn" id="announce-btn" type="button" style="flex:1;">Send to All Participants</button>
+        </div>
+        <p id="announce-status" style="margin-top:8px;font-size:13px;"></p>
     `;
 
     document.getElementById("leader-save-btn").addEventListener("click", saveLeaderEdits);
+    document.getElementById("announce-btn").addEventListener("click", sendAnnouncement);
 }
 
 async function saveLeaderEdits() {
@@ -216,6 +228,49 @@ function renderParticipantView(trip, statsHtml, user_reg_id, reg_status, user_pa
             console.error(error);
         }
     });
+}
+
+async function sendAnnouncement() {
+    const btn = document.getElementById("announce-btn");
+    const statusEl = document.getElementById("announce-status");
+    const subject = document.getElementById("announce-subject").value.trim();
+    const message = document.getElementById("announce-message").value.trim();
+
+    if (!subject || !message) {
+        statusEl.textContent = "Subject and message are required.";
+        statusEl.style.color = "#b23b3b";
+        return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Sending…";
+
+    try {
+        const res = await fetch(`/programs/${programId}/announce`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ subject, message })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            statusEl.textContent = `Sent to ${data.sent} participant${data.sent === 1 ? "" : "s"}.`;
+            statusEl.style.color = "#2e7d32";
+            document.getElementById("announce-subject").value = "";
+            document.getElementById("announce-message").value = "";
+            setTimeout(() => { statusEl.textContent = ""; }, 5000);
+        } else {
+            statusEl.textContent = data.message || "Failed to send.";
+            statusEl.style.color = "#b23b3b";
+        }
+    } catch (err) {
+        console.error(err);
+        statusEl.textContent = "Could not reach server.";
+        statusEl.style.color = "#b23b3b";
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "Send to All Participants";
+    }
 }
 
 function escapeHtml(str) {
