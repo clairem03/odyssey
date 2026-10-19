@@ -134,21 +134,15 @@ async function loadRegTrip(){
     console.log(reg_info.dietary_restrictions)
     console.log(input_dietRestrict.value);
 
-    const regChange = document.querySelectorAll("#trip-reg-info input");
-    const editRegBtn = document.getElementById("edit-reg-btn");
     const saveRegBtn = document.getElementById("save-reg-btn");
-    
+
     const trip_reg_btn = document.getElementById("home-reg-btn");
     const confirm_reg_msg = document.getElementById("confirm-reg-msg");
     const confirmRegYes = document.getElementById("confirm-reg-yes");
     const confirmRegNo = document.getElementById("confirm-reg-no");
 
-    editRegBtn.addEventListener('click', async function() {
-      regChange.forEach(input => input.removeAttribute('readonly'));
-      editRegBtn.style.display = 'none';
-      saveRegBtn.style.display = 'inline';
-    });
-
+    // Fields start editable (this is a first-time sign-up, not a saved profile to unlock);
+    // Save Changes is always visible rather than gated behind an Edit button.
     saveRegBtn.addEventListener('click', async function() {
       try{
         const response = await fetch("/users/" + String(userId) + "/sensitive", {
@@ -163,10 +157,7 @@ async function loadRegTrip(){
         });
         
         if(response.ok){
-          alert("Changes saved"); 
-          saveRegBtn.style.display="none";
-          editRegBtn.style.display="inline";
-          
+          alert("Changes saved");
         }
         if(!response.ok){
                 alert('Something went wrong'+response.error);
@@ -190,6 +181,11 @@ async function loadRegTrip(){
     });
 
     confirmRegYes.addEventListener("click", async function(e){
+      // Waiver must be checked before we even try to register; the server enforces this too.
+      if (!document.getElementById("waiver").checked) {
+        alert("Please agree to the waiver before registering.");
+        return;
+      }
       try {
             const response = await fetch("/registrations", {
                 method: "POST",
@@ -199,7 +195,8 @@ async function loadRegTrip(){
                 body: JSON.stringify({
                     user_id: userId,
                     program_id: programId,
-                    status: "active"
+                    status: "active",
+                    waiver: true
                 })
             });
 
