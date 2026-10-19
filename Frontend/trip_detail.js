@@ -188,14 +188,14 @@ async function addTripLeader(programId,userId){
             body: JSON.stringify({ user_id: userId })
         });
         if (!res.ok) {
-            throw new Error("Failed to add trip leader");
+            const err = await res.json().catch(() => ({}));
+            showStatus(err.message || "Failed to add trip leader.", true);
+            return;
         }
-        if(res.ok){
-            showStatus("Trip leader added successfully.", false);
-            loadTripDetails();
-        }
+        showStatus("Trip leader added successfully.", false);
+        loadTripDetails();
     } catch (error) {
-        console.error("Error adding trips leader:", error);
+        console.error("Error adding trip leader:", error);
         showStatus("Could not reach the server.", true);
     }
 };

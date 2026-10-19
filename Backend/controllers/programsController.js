@@ -105,30 +105,6 @@ exports.addLeader = async (req, res) => {
   }
 
   try {
-    const orgResult = await pool.query(
-      `SELECT o.organization_id
-       FROM organizations o
-       JOIN programs p ON p.organization_id = o.organization_id
-       WHERE p.program_id = $1`,
-      [id]
-    );
-
-    if (orgResult.rows.length === 0) {
-      return res.status(404).json({ message: "Program not found" });
-    }
-
-    const { organization_id } = orgResult.rows[0];
-
-    const poolCheck = await pool.query(
-      `SELECT 1 FROM org_leader_pool
-       WHERE organization_id = $1 AND user_id = $2`,
-      [organization_id, user_id]
-    );
-
-    if (poolCheck.rows.length === 0) {
-      return res.status(400).json({ message: "User is not in this organization's leader pool" });
-    }
-
     const result = await pool.query(
       `INSERT INTO program_leaders (program_id, user_id)
        VALUES ($1, $2)
