@@ -21,9 +21,5 @@ router.get("/:id", authMiddleware, adminOrOrg, orgController.getOrganizationById
 router.put("/:id", authMiddleware, adminOrOrg, orgController.updateOrganization);
 router.delete("/:id", authMiddleware, adminOrOrg, orgController.deleteOrganization);
 
-// Leader pool
-router.get("/:id/leader-pool", authMiddleware, orgController.getLeaderPool);
-router.post("/:id/leader-pool", authMiddleware, orgController.addToLeaderPool);
-router.delete("/:id/leader-pool/:userId", authMiddleware, orgController.removeFromLeaderPool);
 
 module.exports = router;

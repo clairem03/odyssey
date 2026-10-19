@@ -197,6 +197,8 @@ exports.getOrgPrograms = async (req, res) => {
 exports.deleteProgram = async (req, res) => {
   const { id } = req.params;
   try {
+    await pool.query("DELETE FROM program_leaders WHERE program_id = $1", [id]);
+    await pool.query("DELETE FROM registrations WHERE program_id = $1", [id]);
     await pool.query("DELETE FROM programs WHERE program_id = $1", [id]);
     res.json({ message: "Program deleted" });
   } catch (err) {
