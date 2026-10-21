@@ -96,9 +96,7 @@ a { text-decoration: none; color: inherit; }
 }
 .avatar-active { box-shadow: 0 0 0 3px var(--green-soft); }
 .app-header:has(.profile-header) {
-    display: flex;
-    
-    justify-content: space-between;
+    grid-template-columns: 1fr auto;
 }
 .profile-header {  display:flex; align-items:flex-end; gap:12px; margin-left: auto; justify-self: end; }
 .app-header > .avatar { justify-self: end; }
