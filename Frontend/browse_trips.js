@@ -193,13 +193,13 @@ function initOrganizationSearch() {
         }
 
         const matches = allOrganizations.filter(org =>
-            org.organization_name.toLowerCase().includes(query)
+            org.name.toLowerCase().includes(query)
         );
 
         matches.slice(0, 8).forEach(org => {
             const option = document.createElement("div");
             option.className = "org-suggestion";
-            option.textContent = org.organization_name;
+            option.textContent = org.name;
 
             option.addEventListener("click", () => {
                 input.value = org.organization_name;
