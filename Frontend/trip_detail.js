@@ -11,8 +11,17 @@ console.log("Trip ID:", programId);
 // snapshot of the program so "Revert" can restore the form
 let originalProgram = null;
 
+// Trip leaders (role stays "participant", see DATABASE_SCHEMA.md) can view this
+// page read-only for trips they lead; only "organization" gets edit controls.
+let currentUser = null;
+let isOrgView = false;
+
 document.addEventListener("DOMContentLoaded", async () => {
-    await checkOrg();
+    const auth = await checkAuth();
+    if (!auth) return;
+    currentUser = auth.user;
+    isOrgView = currentUser.role === "organization";
+
     if (!programId) {
         showStatus("No trip id in URL. Go back to Organization Home and click a trip.", true);
         return;
@@ -36,6 +45,17 @@ async function loadTripDetails() {
         if (!program || !program.program_id) {
             showStatus("Trip not found.", true);
             return;
+        }
+
+        if (!isOrgView) {
+            const isLeaderHere = leaderIds.some(
+                l => Number(l.user_id) === Number(currentUser.id)
+            );
+            if (!isLeaderHere) {
+                window.location.href = "/login.html";
+                return;
+            }
+            applyReadOnlyView();
         }
 
         originalProgram = program;
@@ -92,6 +112,12 @@ async function loadTripDetails() {
     }
 }
 
+function applyReadOnlyView() {
+    document.getElementById("save-trip-btn").style.display = "none";
+    document.getElementById("revert-btn").style.display = "none";
+    document.getElementById("cancel-trip-btn").style.display = "none";
+}
+
 function populateForm(program) {
     // page title
     document.getElementById("trip-title").textContent = program.program_name || "Untitled Trip";
@@ -143,10 +169,14 @@ function populateRoster(registrations, program) {
                 <strong>${escapeHtml(r.first_name || "")} ${escapeHtml(r.last_name || "")}</strong>
                 <p>${escapeHtml(r.email || "")} · Status: ${escapeHtml(r.status || "active")} · ${r.paid ? "Paid" : "Unpaid"}</p>
             </div>
+            ${isOrgView ? `
             <button class="btn" data-program-id="${programId}" data-user-id="${r.user_id}">Make Trip Leader</button>
             <button class="btn" data-reg-id="${r.registration_id}" type="button">Remove</button>
+            ` : ""}
         </div>
     `).join("");
+
+    if (!isOrgView) return;
 
     // wire up remove buttons
     list.querySelectorAll("button[data-reg-id]").forEach(btn => {
@@ -183,9 +213,7 @@ function populateLeaders(leaders) {
                 </strong>
                 <p>${escapeHtml(l.email || "")}</p>
             </div>
-            <button onclick="removeTripLeader(${l.user_id})">
-                Remove
-            </button>
+            ${isOrgView ? `<button onclick="removeTripLeader(${l.user_id})">Remove</button>` : ""}
         </div>
     `).join("");
 }
