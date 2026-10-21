@@ -85,15 +85,14 @@ a { text-decoration: none; color: inherit; }
 
 .avatar {
   width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--green);
-  color: white;
-  display: grid;
-  place-items: center;
-  font-size: 13px;
-  font-weight: 700;
-  margin-left: auto;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--green);
+    color: white;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    font-weight: 700;
 }
 .avatar-active { box-shadow: 0 0 0 3px var(--green-soft); }
 .app-header:has(.profile-header) {
