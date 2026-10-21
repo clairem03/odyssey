@@ -2,6 +2,9 @@ const userId = localStorage.getItem("userId");
 
 let allPrograms = [];
 let allRegistrations = [];
+let allOrganizations = [];
+
+let selectedOrganizationId = null;
 let activeFilters = { activity: "", duration: "", price: "" };
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -16,8 +19,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     
     loadPrograms();
+    loadOrganizations();
     initFilterPanel();
     initSearch();
+    initOrganizationSearch();
 });
 
 
@@ -36,6 +41,23 @@ async function loadPrograms() {
     }
 }
 
+async function loadOrganizations() {
+    try {
+        const response = await fetch("/organizations/", {
+            credentials: "include"
+        });
+
+        if (!response.ok) {
+            throw new Error("Failed to load organizations");
+        }
+
+        allOrganizations = await response.json();
+
+    } catch (error) {
+        console.error("Error loading organizations:", error);
+    }
+}
+
 function getDuration(program) {
     const days = Math.round((new Date(program.end_date) - new Date(program.start_date)) / (1000 * 60 * 60 * 24)) + 1;
     if (days <= 1) return "single";
@@ -48,6 +70,11 @@ function matchesFilters(program) {
     const search = document.getElementById("search-input")?.value.trim().toLowerCase() || "";
 
     if (search && !program.program_name.toLowerCase().includes(search)) return false;
+     // NEW: Organization filter
+    if (selectedOrganizationId !== null &&
+        Number(program.organization_id) !== Number(selectedOrganizationId)) {
+        return false;
+    }
     if (activity && !program.category?.toLowerCase().includes(activity)) return false;
     if (duration && getDuration(program) !== duration) return false;
     if (price) {
@@ -143,6 +170,60 @@ function initFilterPanel() {
             chip.classList.toggle("active", chip.dataset.value === "");
         });
         renderCards();
+    });
+}
+
+function initOrganizationSearch() {
+    const input = document.getElementById("org-search");
+    const suggestions = document.getElementById("org-suggestions");
+
+    if (!input || !suggestions) return;
+
+    input.addEventListener("input", () => {
+        const query = input.value.trim().toLowerCase();
+
+        selectedOrganizationId = null;
+        suggestions.innerHTML = "";
+
+        // Reset organization filter if input is cleared
+        if (!query) {
+            suggestions.style.display = "none";
+            renderCards();
+            return;
+        }
+
+        const matches = allOrganizations.filter(org =>
+            org.organization_name.toLowerCase().includes(query)
+        );
+
+        matches.slice(0, 8).forEach(org => {
+            const option = document.createElement("div");
+            option.className = "org-suggestion";
+            option.textContent = org.organization_name;
+
+            option.addEventListener("click", () => {
+                input.value = org.organization_name;
+                selectedOrganizationId = org.organization_id;
+
+                suggestions.style.display = "none";
+
+                renderCards();
+            });
+
+            suggestions.appendChild(option);
+        });
+
+        suggestions.style.display =
+            matches.length > 0 ? "block" : "none";
+
+        // Restore all organizations' trips while typing
+        renderCards();
+    });
+
+    document.addEventListener("click", (event) => {
+        if (!event.target.closest(".org-search-container")) {
+            suggestions.style.display = "none";
+        }
     });
 }
 
