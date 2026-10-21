@@ -98,7 +98,11 @@ a { text-decoration: none; color: inherit; }
 .app-header:has(.profile-header) {
     grid-template-columns: 1fr auto;
 }
-.profile-header {  display:flex; align-items:flex-end; gap:12px; margin-left: auto; justify-self: end; }
+.profile-header {  display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-left: auto; }
 .app-header > .avatar { justify-self: end; }
 
 /* ============================================================
