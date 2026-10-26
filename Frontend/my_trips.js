@@ -173,13 +173,6 @@ function applyFilter(filter){
 }
 
 function loadAnnouncements(){
-    // TODO: replace hardcoded announcements with a fetch once there's an announcements endpoint
-    const announcements = [
-        { program_name: "Boundary Waters Canoe Expedition", message: "Blah blah blah blah blah", date: "Oct 1" },
-        { program_name: "Ice Climbing Weekend", message: "Blah blah blah blah blah blah blah", date: "Sep 29" },
-        { program_name: "Winter Survival Skills", message: "Blah blah blah", date: "Sep 25" }
-    ];
-
     document.getElementById("announcement-list").innerHTML = announcements.map(a => `
         <div class="announcement-item">
             <h3>${a.program_name}</h3>
