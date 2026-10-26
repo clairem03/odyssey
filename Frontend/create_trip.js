@@ -27,16 +27,17 @@ create_trip_btn.addEventListener("click", async function(e){
     try {
         const response = await fetch("/programs/", {
             method: "POST",
+            credentials: "include",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
                 program_name: trip_name,
                 description: trip_description,
-                max_participants: trip_capacity,
+                max_participants: Number(trip_capacity),
                 start_date: trip_startdate,
                 end_date: trip_enddate,
-                cost: trip_cost,
+                cost: Number(trip_cost) || 0,  // blank cost -> 0 so a numeric column doesn't reject ""
                 category: trip_category,
                 image_url: trip_image,
                 itinerary: trip_itinerary,
@@ -45,7 +46,11 @@ create_trip_btn.addEventListener("click", async function(e){
             })
         });
 
-        const text = await response.json();
+        // read as text first: some routes reply with plain text, which made .json() throw
+        // and look like a failure even though the trip was created
+        const raw = await response.text();
+        let text = null;
+        try { text = raw ? JSON.parse(raw) : null; } catch (_) { text = { message: raw }; }
 
         if (response.ok) {
             console.log(text);
@@ -54,12 +59,13 @@ create_trip_btn.addEventListener("click", async function(e){
             window.location.href = newId ? `/trip_detail.html?id=${encodeURIComponent(newId)}` : "/organization_home.html";
         } else {
             
-            console.log(response.status);
-            showCreateMsg((text && text.message) || "Couldn't create the trip. Check the fields and try again.");
+            console.error("Create trip failed:", response.status, raw);
+            const serverMsg = text && (text.message || text.error);
+            showCreateMsg(`Couldn't create the trip (error ${response.status})${serverMsg ? ": " + serverMsg : ". Check the fields and try again."}`);
         }
     }catch (error) {
-        console.error(error);
-        showCreateMsg("Could not reach the server.");
+        console.error("Create trip error:", error);
+        showCreateMsg("Could not reach the server. Check the console for details.");
     } finally {
         create_trip_btn.disabled = false;
         create_trip_btn.textContent = "Create Trip";
