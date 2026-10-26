@@ -6,42 +6,28 @@
     <link rel="stylesheet" href="css/styles.css" />
 
     <script src="./js/auth.js"></script>
-    <script>checkAuth();</script>
     <script src="./js/announcements.js"></script>
     <script src="./my_trips_calendar.js"></script>
   </head>
   <body>
     <header class="app-header">
-      <div class="brand" style="display: flex; align-items: center; gap: 8px">
-        <img
-          src="./images/odyssey-logo.png"
-          alt="Odyssey Logo"
-          style="height: 36px; width: auto"
-        />
-        <span
-          style="
-            font-size: 18px;
-            font-weight: 700;
-            color: #2e7d32;
-            letter-spacing: 2px;
-          "
-          >ODYSSEY</span
-        >
-      </div>
+      <a id="home-link" href="#" class="brand">
+        <img src="./images/odyssey-logo.png" alt="Odyssey Logo">
+        <span class="brand-name">ODYSSEY</span>
+      </a>
       <nav class="top-nav">
-        <a id="home-link" href="#">Home</a>
         <a href="browse_trips.html">Browse Trips</a>
         <a href="my_trips.html" class="active">My Trips</a>
-        <a href="profile.html">Profile</a>
       </nav>
-      <div class="avatar">JS</div>
+      <a href="/profile.html" class="avatar" title="Profile"></a>
     </header>
 
-  <main class="page my-trips-page calendar-page">      <div class="page-head">
-        <div>
-          <h1>My Trips</h1>
-          <p>View your upcoming adventures.</p>
-        </div>
+  <main class="page my-trips-page calendar-page">
+    <div class="my-trips-head">
+      <div>
+        <h1 class="page-title">My Trips</h1>
+        <p class="page-subtitle">View your upcoming adventures.</p>
+      </div>
         <div class="view-toggle">
           <a href="my_trips.html" title="List view">
             <svg

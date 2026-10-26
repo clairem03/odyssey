@@ -9,11 +9,13 @@ let viewMonth; // 0-11
 let myTrips = [];
 let selectedTripId = null;
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+  const auth = await checkAuth();
+  if (!auth) return;
   const homeLink = document.getElementById("home-link");
   if (homeLink) {
     homeLink.href =
-      role === "admin" ? "organization_home.html" : "home_traveler.html";
+      role === "admin" ? "organization_home.html" : "browse_trips.html";
   }
 
   document.getElementById("prev-month").addEventListener("click", () => {
@@ -27,46 +29,32 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 async function loadMyTrips() {
-  // TODO: replace hardcoded trips with fetch from /registrations + /programs
+  try {
+    const [regRes, leadingRes] = await Promise.all([
+      fetch("/registrations/full"),
+      fetch("/programs/leading", { credentials: "include" }),
+    ]);
+    const registrations = regRes.ok ? await regRes.json() : [];
+    const leadingPrograms = leadingRes.ok ? await leadingRes.json() : [];
 
-  myTrips = [
-    {
-      program_id: 1,
-      program_name: "Boundary Waters Canoe Expedition",
-      start_date: "2026-10-10",
-      end_date: "2026-10-13",
-      location: "Boundary Waters, MN",
-      image_url: "./images/loginbackground.jpeg",
-      status: "active",
-    },
-    {
-      program_id: 4,
-      program_name: "Horseback Riding Day Trip",
-      start_date: "2026-10-24",
-      end_date: "2026-10-24",
-      location: "Riverside Ranch",
-      image_url: "./images/loginbackground.jpeg",
-      status: "active",
-    },
-    {
-      program_id: 2,
-      program_name: "Ice Climbing Weekend",
-      start_date: "2026-12-05",
-      end_date: "2026-12-07",
-      location: "Sandstone, MN",
-      image_url: "./images/loginbackground.jpeg",
-      status: "active",
-    },
-    {
-      program_id: 3,
-      program_name: "Winter Survival Skills",
-      start_date: "2027-01-16",
-      end_date: "2027-01-18",
-      location: "Backcountry Basecamp",
-      image_url: "./images/loginbackground.jpeg",
-      status: "waitlisted",
-    },
-  ];
+    //same trips as the my trips list: active registrations + trips the user leads
+    const myRegs = registrations.filter(
+      (r) => Number(r.user_id) === Number(userId) && r.status === "active",
+    );
+    const registeredPrograms = await Promise.all(
+      myRegs.map((r) => fetch(`/programs/${r.program_id}`).then((res) => res.json())),
+    );
+
+    myTrips = registeredPrograms.map((p) => toCalendarTrip(p, "registered"));
+    leadingPrograms.forEach((p) => {
+      if (!myTrips.some((t) => t.program_id === Number(p.program_id))) {
+        myTrips.push(toCalendarTrip(p, "leader"));
+      }
+    });
+  } catch (err) {
+    console.error("Error loading trips:", err);
+    myTrips = [];
+  }
 
   // soonest first
   myTrips.sort(
@@ -192,8 +180,7 @@ function renderSelectedTrip() {
     return;
   }
 
-  const badgeClass = trip.status === "waitlisted" ? "waitlisted" : "registered";
-  const badgeLabel = trip.status === "waitlisted" ? "Waitlisted" : "Registered";
+  const badgeLabel = trip.tripRole === "leader" ? "Trip Leader" : "Registered";
 
   panel.innerHTML = `
     <div class="selected-trip-card">
@@ -201,13 +188,13 @@ function renderSelectedTrip() {
       <div class="trip-body">
         <div class="meta-row">
           <span class="selected-label">SELECTED TRIP</span>
-          <span class="badge ${badgeClass}">${badgeLabel}</span>
-        </div>
+          <span class="badge registered">${badgeLabel}</span>
+                  </div>
         <h3>${escapeHtml(trip.program_name)}</h3>
-        <div class="info-line">${formatDateRange(trip.start_date, trip.end_date)}</div>
-        <div class="info-line">${escapeHtml(trip.location || "Location TBD")}</div>
-        <hr>
-        <a class="view-details-link" href="trip_detail.html?id=${trip.program_id}">View Trip Details →</a>
+        <div class="info-line">${formatDateRange(trip.start_date, trip.end_date)}
+        </div>
+        <div class="info-line">${escapeHtml(trip.category || "")}</div>        <hr>
+        <a class="view-details-link" href="trip_homepage.html?id=${trip.program_id}">View Trip Details →</a>
       </div>
     </div>
   `;
@@ -229,18 +216,16 @@ function renderUpcomingList() {
 
   list.innerHTML = upcoming
     .map((trip) => {
-      const badgeClass =
-        trip.status === "waitlisted" ? "waitlisted" : "registered";
       const badgeLabel =
-        trip.status === "waitlisted" ? "Waitlisted" : "Registered";
+        trip.tripRole === "leader" ? "Trip Leader" : "Registered";
       return `
         <div class="upcoming-trip-item" data-trip-id="${trip.program_id}">
           <div>
             <div class="name">${escapeHtml(trip.program_name)}</div>
-            <div class="date">${formatDateRange(trip.start_date, trip.end_date)}</div>
+            <div class="date">${formatDateRange(trip.start_date, trip.end_date)}
+            </div>
           </div>
-          <span class="badge ${badgeClass}">${badgeLabel}</span>
-        </div>
+          <span class="badge registered">${badgeLabel}</span>        </div>
       `;
     })
     .join("");
@@ -278,6 +263,20 @@ function formatISODate(d) {
   const mm = String(d.getMonth() + 1).padStart(2, "0");
   const dd = String(d.getDate()).padStart(2, "0");
   return `${yyyy}-${mm}-${dd}`;
+}
+
+//keeps only what the calendar needs. dates come back from the db as full timestamps
+//("2026-12-05T06:00:00.000Z"), so trim them to "YYYY-MM-DD" for parseLocalDate
+function toCalendarTrip(prog, tripRole) {
+  return {
+    program_id: Number(prog.program_id),
+    program_name: prog.program_name,
+    start_date: String(prog.start_date).slice(0, 10),
+    end_date: String(prog.end_date).slice(0, 10),
+    category: prog.category,
+    image_url: prog.image_url,
+    tripRole: tripRole,
+  };
 }
 
 function shortName(name) {
