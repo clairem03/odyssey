@@ -10,8 +10,11 @@ console.log("Trip ID:", programId);
 
 // snapshot of the program so "Revert" can restore the form
 let originalProgram = null;
+// active registrations for this trip, used by the hero badge and stats
+let registeredCount = 0;
 
 document.addEventListener("DOMContentLoaded", () => {
+    useFallbackOnError(document.getElementById("hero-img"));
     if (!programId) {
         showStatus("No trip id in URL. Go back to Organization Home and click a trip.", true);
         return;
@@ -47,6 +50,7 @@ async function loadTripDetails() {
             registrations = registrations.filter(r => Number(r.program_id) === Number(programId));
         }
         populateRoster(registrations, program);
+        populateHero(program);
 
     } catch (error) {
         console.error("Error loading trip:", error);
@@ -66,46 +70,93 @@ function populateForm(program) {
     setValue("tripCapacity", program.max_participants);
     setValue("tripCost", program.cost);
     setValue("tripCategory", program.category);
-    setValue("tripStatus", program.status);
+    setValue("tripStatus", String(program.status || "open").toLowerCase());
     setValue("itinerary", program.itinerary);
     setValue("packingList", program.packing_list);
     setValue("tripImage", program.image_url);
 }
 
 function populateSummary(program) {
-    const start = new Date(program.start_date);
-    const today = new Date();
-    const daysUntil = Math.ceil((start - today) / (1000 * 60 * 60 * 24));
+    const start = parseDate(program.start_date);
+    const today = startOfToday();
+    const daysUntil = start ? Math.round((start - today) / (1000 * 60 * 60 * 24)) : null;
+    const status = String(program.status || "open");
+    const daysSub = document.getElementById("stat-days-sub");
 
-    document.getElementById("stat-status").textContent = program.status || "open";
+    document.getElementById("stat-status").textContent = status.charAt(0).toUpperCase() + status.slice(1);
 
-    if (daysUntil > 0) {
+    if (daysUntil === null) {
+        document.getElementById("stat-days").textContent = "–";
+        daysSub.textContent = "No start date set";
+    } else if (daysUntil > 0) {
         document.getElementById("stat-days").textContent = `${daysUntil} ${daysUntil === 1 ? "day" : "days"}`;
+        daysSub.textContent = start.toLocaleDateString("default", { weekday: "long", month: "long", day: "numeric" });
     } else if (daysUntil === 0) {
-        document.getElementById("stat-days").textContent = "Starts today";
+        document.getElementById("stat-days").textContent = "Today";
+        daysSub.textContent = "Trip starts today";
     } else {
-        document.getElementById("stat-days").textContent = "Trip has started / ended";
+        document.getElementById("stat-days").textContent = "Started";
+        daysSub.textContent = "Trip has started / ended";
     }
+}
+
+// photo hero at the top of the page: title, badge, dates, cost, image
+function populateHero(program) {
+    const name = program.program_name || "Untitled Trip";
+    document.title = `Odyssey | ${name}`;
+    document.getElementById("trip-title").textContent = name;
+
+    const cost = formatCost(program.cost);
+    const bits = [formatDateRange(program.start_date, program.end_date)];
+    if (program.category) bits.push(program.category);
+    if (cost) bits.push(cost);
+    document.getElementById("hero-meta").textContent = bits.join(" · ");
+
+    const badge = tripBadge(program, registeredCount);
+    const badgeEl = document.getElementById("hero-badge");
+    badgeEl.textContent = badge.label;
+    badgeEl.className = `mt-badge ${badge.cls}`;
+
+    const img = document.getElementById("hero-img");
+    const src = tripImage(program);
+    if (img.getAttribute("src") !== src) img.src = src;
+
+    document.getElementById("full-roster-link").href =
+        `trip_roster.html?id=${encodeURIComponent(programId)}&name=${encodeURIComponent(name)}`;
 }
 
 function populateRoster(registrations, program) {
     const list = document.getElementById("roster-list");
     const countEl = document.getElementById("stat-registrations");
+    const cap = Number(program.max_participants) || 0;
+    const pct = cap ? Math.min(100, Math.round((registrations.length / cap) * 100)) : 0;
+    const left = Math.max(0, cap - registrations.length);
 
-    countEl.textContent = `${registrations.length} / ${program.max_participants || "?"} registered`;
+    registeredCount = registrations.length;
+    countEl.textContent = `${registrations.length} / ${program.max_participants || "?"}`;
+    document.getElementById("participant-count").textContent = `${registrations.length} / ${program.max_participants || "?"}`;
+    document.getElementById("stat-spots").textContent =
+        cap ? (left === 0 ? "Trip is full" : `${left} ${left === 1 ? "spot" : "spots"} left`) : "No capacity set";
+    const bar = document.getElementById("stat-fill-bar");
+    bar.style.width = `${pct}%`;
+    bar.classList.toggle("progress-full", pct >= 100);
 
     if (registrations.length === 0) {
-        list.innerHTML = `<p style="color:#666;font-size:13px;">No participants registered yet.</p>`;
+        list.innerHTML = `<p class="person-list-empty">No participants registered yet.</p>`;
         return;
     }
 
     list.innerHTML = registrations.map(r => `
-        <div class="org-trip-row">
-            <div>
-                <strong>${escapeHtml(r.first_name || "")} ${escapeHtml(r.last_name || "")}</strong>
-                <p>${escapeHtml(r.email || "")} · Status: ${escapeHtml(r.status || "active")} · ${r.paid ? "Paid" : "Unpaid"}</p>
+        <div class="person-row">
+            <div class="person-avatar">${escapeHtml(initials(r.first_name, r.last_name))}</div>
+            <div class="person-info">
+                <p class="person-name">${escapeHtml(r.first_name || "")} ${escapeHtml(r.last_name || "")}</p>
+                <p class="person-meta">
+                    <span class="${r.paid ? "mt-paid" : "mt-unpaid"}">${r.paid ? "Paid" : "Unpaid"}</span>
+                    ${escapeHtml(r.email || "")}
+                </p>
             </div>
-            <button class="btn" data-reg-id="${r.registration_id}" type="button">Remove</button>
+            <button class="btn-danger btn-sm" data-reg-id="${r.registration_id}" type="button">Remove</button>
         </div>
     `).join("");
 
@@ -197,7 +248,7 @@ async function saveChanges() {
             const updated = await res.json();
             originalProgram = updated;
             populateSummary(updated);
-            document.getElementById("trip-title").textContent = updated.program_name;
+            populateHero(updated);
             showStatus("Changes saved successfully.", false);
         } else {
             showStatus("Failed to save changes.", true);
@@ -246,16 +297,8 @@ function getValue(id) {
     return el ? el.value : "";
 }
 
-function toDateInputValue(dateStr) {
-    if (!dateStr) return "";
-    // backend may return ISO with time; <input type="date"> needs YYYY-MM-DD
-    const d = new Date(dateStr);
-    if (isNaN(d)) return "";
-    const yyyy = d.getFullYear();
-    const mm = String(d.getMonth() + 1).padStart(2, "0");
-    const dd = String(d.getDate()).padStart(2, "0");
-    return `${yyyy}-${mm}-${dd}`;
-}
+// toDateInputValue and escapeHtml moved to js/org_common.js
+// (dates are now parsed as local so they don't shift a day on save)
 
 function showStatus(msg, isError) {
     const el = document.getElementById("save-status");
@@ -265,13 +308,4 @@ function showStatus(msg, isError) {
     if (!isError) {
         setTimeout(() => { el.textContent = ""; }, 3500);
     }
-}
-
-function escapeHtml(str) {
-    return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
 }

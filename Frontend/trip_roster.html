@@ -3,54 +3,66 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Recreation Programn - Trip Roster</title>
+    <title>Odyssey | Trip Roster</title>
     <link rel="stylesheet" href="css/styles.css">
 
     <script src="./js/auth.js"> </script>
     <script> checkAuth(); </script>
     <script> checkOrg();</script>
+    <script src="./js/org_common.js"></script>
     <script src="./trip_roster.js"> </script>
 </head>
 <body>
-    <header class="app-header">
-
-        <a href="organization_home.html" class="brand" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;">
-            <img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;">
-            <span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span>
+    <header class="app-header org-header">
+        <a href="organization_home.html" class="brand">
+            <img src="./images/odyssey-logo.png" alt="Odyssey Logo">
+            <span class="brand-name">ODYSSEY</span>
         </a>
-        <div class="profile-header"><a href="organization_profile.html" class="avatar" title="Profile" style="text-decoration:none;margin-left:auto;">JS</a></div>
-    
+        <nav class="top-nav org-nav" aria-label="Organization">
+            <a href="organization_home.html" class="active">Home</a>
+            <a href="create_trip.html">Create Trip</a>
+            <a href="manage_leaders.html">Leaders</a>
+            <a href="#" class="nav-soon" aria-disabled="true" title="Coming soon">Reports<span class="nav-soon-tag">Soon</span></a>
+        </nav>
+        <div class="profile-header"><a href="organization_profile.html" class="avatar" title="Profile"></a></div>
     </header>
 
-    <main class="page">
-         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <a href="organization_home.html" style="font-size:13px;color:#666;">← Back to Organization Home</a>
-        </div>
-        <h1 class="page-title">Trip Roster</h1>
-        <p class="page-subtitle">Organization Leader · View Registrations</p>
+    <main class="org-page">
+        <a href="organization_home.html" class="back-link">← Back to Organization Home</a>
 
-        <section class="about-box" >
-            <h1 class="page-title" id="trip-title">Trip Roster</h1>
-            <table id="rosterTable">
-                <thead>
-                <tr>
-                    <th>    </th>
-                    <th>First Name</th>
-                    <th>Last Name</th>
-                    <th>Email</th>
-                    <th>Dietary Restrictions</th>
-                    <th>Medical Information</th>
-                    <th>Emergency Contact Name</th>
-                    <th>Emergency Contact Phone</th>
-                </tr>
-                </thead>
-                <tbody id="rosterBody">
-               
-                </tbody>
-            </table>
+        <div class="org-head">
+            <div>
+                <h1 class="page-title" id="trip-title">Trip Roster</h1>
+                <p class="page-subtitle" id="roster-sub">Loading registrations...</p>
+            </div>
+            <a href="#" class="btn btn-md" id="manage-trip-link">Edit trip</a>
+        </div>
+
+        <section class="profile-panel">
+            <p class="sensitive-note">Includes medical and emergency contact info. Only share with staff running this trip.</p>
+            <div class="table-wrap">
+                <table class="data-table" id="rosterTable">
+                    <thead>
+                    <tr>
+                        <th>First name</th>
+                        <th>Last name</th>
+                        <th>Email</th>
+                        <th>Dietary</th>
+                        <th>Medical</th>
+                        <th>Emergency contact</th>
+                        <th>Emergency phone</th>
+                        <th><span class="sr-only">Actions</span></th>
+                    </tr>
+                    </thead>
+                    <tbody id="rosterBody">
+
+                    </tbody>
+                </table>
+            </div>
+            <p class="person-list-empty" id="roster-empty" hidden>No active registrations for this trip yet.</p>
         </section>
-        
+
     </main>
-    
+
 </body>
 </html>

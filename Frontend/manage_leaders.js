@@ -117,6 +117,8 @@ function wireEvents() {
 // STATS
 // ============================================================
 function renderStats() {
+    document.getElementById("stat-active-leaders-count").textContent = mockLeaders.length;
+    document.getElementById("stat-pending-count").textContent = mockInvitations.length;
     document.getElementById("stat-active-leaders").textContent =
         `${mockLeaders.length} in your roster`;
 
@@ -127,6 +129,7 @@ function renderStats() {
         (sum, l) => sum + l.current_trips.length,
         0
     );
+    document.getElementById("stat-assignments-count").textContent = totalAssignments;
     document.getElementById("stat-assignments").textContent =
         `${totalAssignments} leader–trip pairings`;
 }
@@ -157,26 +160,27 @@ function renderLeaders() {
 
     list.innerHTML = filtered.map(leader => {
         const tripPills = leader.current_trips.length === 0
-            ? `<span style="color:#888;font-size:12px;">Not currently assigned to any trips</span>`
+            ? `<span class="leader-trips-none">Not currently assigned to any trips</span>`
             : leader.current_trips.map(tid => {
                 const trip = mockTrips.find(t => t.program_id === tid);
                 return trip
-                    ? `<span class="pill pill-gray">${escapeHtml(trip.program_name)}</span>`
+                    ? `<span class="trip-chip">${escapeHtml(trip.program_name)}</span>`
                     : "";
             }).join("");
 
         return `
             <div class="leader-row" data-leader-id="${leader.id}">
+                <div class="person-avatar">${escapeHtml(initials(leader.first_name, leader.last_name))}</div>
                 <div class="leader-info">
                     <div class="leader-name">${escapeHtml(leader.first_name)} ${escapeHtml(leader.last_name)}</div>
                     <div class="leader-email">${escapeHtml(leader.email)} · ${leader.trips_led_count} trips led all-time</div>
                     <div class="leader-trips">${tripPills}</div>
                 </div>
                 <div class="leader-actions">
-                    <button class="btn btn-primary" data-action="assign" data-leader-id="${leader.id}" type="button">
-                        Assign to Trip...
+                    <button class="btn btn-primary btn-sm" data-action="assign" data-leader-id="${leader.id}" type="button">
+                        Assign to trip
                     </button>
-                    <button class="btn-danger" data-action="remove" data-leader-id="${leader.id}" type="button" style="width:auto;">
+                    <button class="btn-danger btn-sm" data-action="remove" data-leader-id="${leader.id}" type="button">
                         Remove
                     </button>
                 </div>
@@ -259,15 +263,13 @@ function renderPending() {
             : "(no name provided)";
         return `
             <div class="pending-row">
-                <div>
-                    <strong>${escapeHtml(inv.email)}</strong>
-                    <p style="margin:4px 0 0 0;color:#666;font-size:13px;">
-                        ${displayName} · invited ${formatDate(inv.invited_date)}
-                    </p>
+                <div class="person-info">
+                    <p class="person-name">${escapeHtml(inv.email)}</p>
+                    <p class="person-meta">${displayName} · invited ${formatDate(inv.invited_date)}</p>
                 </div>
-                <div style="display:flex;gap:8px;">
-                    <button class="btn" data-resend-id="${inv.id}" type="button">Resend</button>
-                    <button class="btn-danger" data-cancel-id="${inv.id}" type="button" style="width:auto;">Cancel</button>
+                <div class="leader-actions">
+                    <button class="btn btn-sm" data-resend-id="${inv.id}" type="button">Resend</button>
+                    <button class="btn-danger btn-sm" data-cancel-id="${inv.id}" type="button">Cancel</button>
                 </div>
             </div>
         `;
@@ -328,13 +330,9 @@ function renderModalTripList() {
             <div class="modal-trip-option ${isAssigned ? "assigned" : ""}" data-trip-id="${trip.program_id}">
                 <div>
                     <strong>${escapeHtml(trip.program_name)}</strong>
-                    <p style="margin:2px 0 0 0;color:#666;font-size:12px;">
-                        ${formatDate(trip.start_date)} – ${formatDate(trip.end_date)}
-                    </p>
+                    <p class="person-meta">${formatDate(trip.start_date)} – ${formatDate(trip.end_date)}</p>
                 </div>
-                <span class="pill ${isAssigned ? "pill-open" : "pill-gray"}">
-                    ${isAssigned ? "✓ Assigned" : "Click to assign"}
-                </span>
+                <span class="assign-state">${isAssigned ? "✓ Assigned" : "Assign"}</span>
             </div>
         `;
     }).join("");
@@ -392,19 +390,12 @@ function removeLeader(leaderId) {
 // ============================================================
 // HELPERS
 // ============================================================
-function escapeHtml(str) {
-    return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-}
+// escapeHtml and parseDate live in js/org_common.js
 
 function formatDate(dateStr) {
     if (!dateStr) return "";
-    const d = new Date(dateStr);
-    if (isNaN(d)) return dateStr;
+    const d = parseDate(dateStr);
+    if (!d) return dateStr;
     return d.toLocaleDateString("en-US", {
         month: "short",
         day: "numeric",

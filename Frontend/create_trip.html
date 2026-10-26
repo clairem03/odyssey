@@ -2,81 +2,140 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Recreation Program — Create Trip</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Odyssey | Create Trip</title>
   <link rel="stylesheet" href="css/styles.css">
-  
+
   <script src="./js/auth.js"> </script>
   <script> checkAuth(); </script>
   <script> checkOrg();</script>
+
+  <script src="./js/org_common.js"></script>
 </head>
 <body>
 
-<header class="app-header">
-  <a href="organization_home.html" class="brand" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;">
-    <img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;">
-    <span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span>
+<header class="app-header org-header">
+  <a href="organization_home.html" class="brand">
+    <img src="./images/odyssey-logo.png" alt="Odyssey Logo">
+    <span class="brand-name">ODYSSEY</span>
   </a>
-  <div class="profile-header"><a href="organization_profile.html" class="avatar" title="Profile" style="text-decoration:none;margin-left:auto;">JS</a></div>
+  <nav class="top-nav org-nav" aria-label="Organization">
+    <a href="organization_home.html">Home</a>
+    <a href="create_trip.html" class="active" aria-current="page">Create Trip</a>
+    <a href="manage_leaders.html">Leaders</a>
+    <a href="#" class="nav-soon" aria-disabled="true" title="Coming soon">Reports<span class="nav-soon-tag">Soon</span></a>
+  </nav>
+  <div class="profile-header"><a href="organization_profile.html" class="avatar" title="Profile"></a></div>
 </header>
 
-<main class="page">
-  <h1 class="page-title">Create a Trip</h1>
-  <p class="page-subtitle">Organization Leader · Admin Access</p>
+<main class="org-page">
+  <a href="organization_home.html" class="back-link">← Back to Organization Home</a>
+  <div class="org-head">
+    <div>
+      <h1 class="page-title">Create a Trip</h1>
+      <p class="page-subtitle">Fill in the details travelers will see. You can edit everything later.</p>
+    </div>
+  </div>
 
-  <section class="create-trip-panel" id="create-trip-container">
-    <h2>Trip Information</h2>
-    
-    <label for="tripName">Trip Name</label>
-    <input type="text" id="tripName" placeholder="Cascade Peak Hike">
+  <div class="org-form-layout" id="create-trip-container">
+    <div>
+      <section class="profile-panel">
+        <div class="panel-head">
+          <h2>Trip basics</h2>
+          <p>Name, dates, and how many people can go.</p>
+        </div>
+        <div class="org-form">
+          <div class="field field-full">
+            <label for="tripName">Trip name</label>
+            <input type="text" id="tripName" placeholder="Cascade Peak Hike">
+          </div>
+          <div class="field field-full">
+            <label for="tripAbout">About</label>
+            <textarea id="tripAbout" rows="4" placeholder="What the trip is, who it's for, and what to expect"></textarea>
+          </div>
+          <div class="field">
+            <label for="tripStartDate">Start date</label>
+            <input type="date" id="tripStartDate">
+          </div>
+          <div class="field">
+            <label for="tripEndDate">End date</label>
+            <input type="date" id="tripEndDate">
+          </div>
+          <div class="field">
+            <label for="tripCapacity">Capacity</label>
+            <input type="number" id="tripCapacity" min="1" placeholder="18">
+          </div>
+          <div class="field">
+            <label for="tripCost">Cost</label>
+            <div class="input-prefix">
+              <span>$</span>
+              <input type="number" id="tripCost" min="0" step="0.01" placeholder="75">
+            </div>
+          </div>
+          <div class="field field-full">
+            <label for="tripCategory">Category / tags</label>
+            <input type="text" id="tripCategory" placeholder="Hiking, Camping, Kayaking">
+          </div>
+          <div class="field field-full">
+            <label for="tripImage">Trip image URL</label>
+            <input type="text" id="tripImage" placeholder="https://...">
+            <p class="field-hint">Leave blank to use the default Odyssey photo.</p>
+          </div>
+          <div class="field field-full">
+            <label for="tripWaiver">Waiver</label>
+            <input type="text" id="tripWaiver" placeholder="waiver.pdf">
+            <p class="field-hint">Not saved yet. Waiver uploads are waiting on a backend endpoint.</p>
+          </div>
+        </div>
+      </section>
 
-    <label for="tripAbout">About Section</label>
-    <textarea id="tripAbout" rows="4" placeholder="Enter trip summary"></textarea>
+      <section class="profile-panel">
+        <div class="panel-head">
+          <h2>Trip leader inputs</h2>
+          <p>Logistics travelers need before they show up. Trip leaders can fill these in later too.</p>
+        </div>
+        <div class="org-form">
+          <div class="field field-full">
+            <label for="itinerary">Itinerary</label>
+            <textarea id="itinerary" rows="5" placeholder="Day-by-day plan..."></textarea>
+          </div>
+          <div class="field field-full">
+            <label for="packingList">Packing list</label>
+            <textarea id="packingList" rows="5" placeholder="Gear participants should bring..."></textarea>
+          </div>
+        </div>
+      </section>
 
-    <div class="two-col">
-      <div>
-        <label for="tripStartDate">Start Date</label>
-        <input type="text" id="tripStartDate" placeholder="Ex. Year-Month-Day xxxx xx xx">
-        <label for="tripEndDate">End Date</label>
-        <input type="text" id="tripEndDate" placeholder="Ex. Year-Month-Day xxxx xx xx">
-      </div>
-      <div>
-        <label for="tripCapacity">Capacity</label>
-        <input type="number" id="tripCapacity" placeholder="Ex. 18">
+      <div class="form-actions">
+        <button type="button" class="primary-btn" id="create-trip-btn">Create Trip</button>
+        <a href="organization_home.html" class="btn">Cancel</a>
+        <p id="create-msg" class="form-msg-error" role="alert"></p>
       </div>
     </div>
 
-    <div class="two-col">
-      <div>
-        <label for="tripCost">Cost</label>
-        <input type="text" id="tripCost" placeholder="Ex. $75">
-      </div>
-      <div>
-        <label for="tripCategory">Category / Tags</label>
-        <input type="text" id="tripCategory" placeholder="Hiking, Camping, Kayaking">
-      </div>
-    </div>
-
-    <label for="tripWaiver">Waiver </label>
-    <input type="text" id="tripWaiver" placeholder="waiver.pdf">
-
-    <label for="tripLeaders">Assign Trip Leaders</label>
-    <input type="text" id="tripLeaders" placeholder="Enter leader names">
-
-    <hr>
-
-    <h2>Trip Leader Inputs</h2>
-
-    <label for="itinerary">Itinerary</label>
-    <textarea id="itinerary" rows="4" placeholder="Add itinerary details"></textarea>
-
-    <label for="packingList">Packing List</label>
-    <textarea id="packingList" rows="4" placeholder="Add packing list"></textarea>
-
-    <label for="tripImage">Trip Image</label>
-    <input type="text" id="tripImage" placeholder="Image file or placeholder text">
-
-    <button class="primary-btn full-width" id="create-trip-btn">Create Trip</button>
-  </section>
+    <aside class="org-aside">
+      <p class="aside-label">CARD PREVIEW</p>
+      <article class="mt-card org-card">
+        <div class="mt-card-media">
+          <img class="mt-card-img" id="preview-img" src="images/loginbackground.jpeg" alt="">
+          <span class="mt-badge mt-badge-upcoming">Open</span>
+          <div class="mt-card-overlay">
+            <span class="mt-location" id="preview-category" hidden></span>
+            <h3 class="mt-card-title" id="preview-name">Your trip name</h3>
+            <p class="mt-card-meta" id="preview-meta">Dates TBD</p>
+          </div>
+        </div>
+        <div class="org-card-body">
+          <div class="org-card-capacity">
+            <strong id="preview-capacity">0 / ? registered</strong>
+            <span id="preview-spots"></span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:0%"></div></div>
+        </div>
+      </article>
+      <p class="aside-note">This is roughly how the trip will look on your dashboard.</p>
+    </aside>
+  </div>
 </main>
  <script src="./create_trip.js"></script>
 </body>

@@ -55,6 +55,7 @@ async function loadProfile() {
         const fullName = `${profile.first_name || ""} ${profile.last_name || ""}`.trim();
         document.getElementById("sidebar-name").textContent  = fullName || "—";
         document.getElementById("sidebar-email").textContent = profile.email || "";
+        document.getElementById("profile-avatar-lg").textContent = initials(profile.first_name, profile.last_name);
 
         // Personal info inputs
         setValue("first-name", profile.first_name);
@@ -79,14 +80,16 @@ async function loadDashboardStats() {
     // Doesn't block the rest of the page if it fails - just leaves dashes.
     try {
         const [progRes, regRes] = await Promise.all([
-            fetch(`/programs/`,      { credentials: "include" }),
+            fetch(`/programs/mine`,  { credentials: "include" }),
             fetch(`/registrations/`, { credentials: "include" })
         ]);
 
         if (!progRes.ok || !regRes.ok) return;
 
         const programs      = await progRes.json();
-        const registrations = await regRes.json();
+        // only count registrations for this org's own trips
+        const myIds = new Set(programs.map(p => Number(p.program_id)));
+        const registrations = (await regRes.json()).filter(r => myIds.has(Number(r.program_id)));
 
         const today = new Date();
         const activeTrips = programs.filter(p => new Date(p.end_date) >= today);
@@ -163,6 +166,7 @@ async function saveProfile() {
             // Update sidebar to reflect any name/email change
             document.getElementById("sidebar-name").textContent  = `${first_name} ${last_name}`;
             document.getElementById("sidebar-email").textContent = email;
+            document.getElementById("profile-avatar-lg").textContent = initials(first_name, last_name);
             showStatus("Profile saved successfully.", false);
         } else if (userOk && !orgOk) {
             showStatus("Personal info saved, but organization info failed to save.", true);
