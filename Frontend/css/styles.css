@@ -101,8 +101,10 @@ a { text-decoration: none; color: inherit; }
 .app-header > .avatar { justify-self: end; }
 
 /* notification bell */
-.notif { position: relative; margin-left: auto; margin-right: 16px; }
-.notif + .avatar { margin-left: 0; }
+.header-right { justify-self: end; display: flex; align-items: center; gap: 16px; }
+.header-right .avatar,
+.header-right .profile-header { margin-left: 0 !important; }
+.notif { position: relative; }
 
 .notif-btn {
   position: relative;
@@ -165,6 +167,10 @@ a { text-decoration: none; color: inherit; }
 .notif-item strong { font-size: 13px; }
 .notif-item p { margin: 4px 0; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
 .notif-item span { font-size: 11px; color: var(--muted); }
+.notif-item.unread { background: var(--green-tint); box-shadow: inset 3px 0 0 var(--green); }
+.notif-head { display: flex; justify-content: space-between; align-items: center; }
+.notif-mark-all { border: none; background: none; padding: 0; font-size: 12px; font-weight: 600; color: var(--green); cursor: pointer; }
+.notif-empty { margin: 0; padding: 16px; font-size: 13px; color: var(--muted); }
 
 /* ============================================================
    LOGIN
@@ -2477,6 +2483,12 @@ tr:nth-child(even) {
   font-size: 11.5px;
   color: var(--muted);
 }
+a.announcement-item { display: block; color: inherit; }
+a.announcement-item:hover { border-color: var(--green); }
+.announcement-item.unread { background: var(--green-tint); border-left: 3px solid var(--green); }
+.announcement-item p { white-space: pre-line; }
+.announcement-empty { margin: 0; font-size: 13px; color: var(--muted); }
+.announcement-delete { display: block; width: auto; margin-top: 10px; }
 
 @media (max-width: 900px) {
   .my-trips-layout { grid-template-columns: 1fr; }

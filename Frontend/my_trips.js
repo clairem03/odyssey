@@ -192,13 +192,36 @@ function applyFilter(filter){
     }
 }
 
-function loadAnnouncements(){
-    document.getElementById("announcement-list").innerHTML = announcements.map(a => `
-        <div class="announcement-item">
-            <h3>${a.program_name}</h3>
-            <p>${a.message}</p>
-            <span class="announcement-date">${a.date}</span>
-        </div>
+async function loadAnnouncements(){
+    await announcementsReady;
+    renderAnnouncements();
+    document.addEventListener("announcements:updated", renderAnnouncements);
+    //^^redraws when something is marked read (from the bell or here)
+
+    //clicking an announcement marks it read, then opens the trip
+    document.getElementById("announcement-list").addEventListener("click", async (e) => {
+        const item = e.target.closest(".announcement-item");
+        if (!item) return;
+        e.preventDefault();
+        await markAnnouncementRead(item.dataset.id);
+        window.location.href = item.href;
+    });
+}
+
+function renderAnnouncements(){
+    const list = document.getElementById("announcement-list");
+
+    if (announcements.length === 0) {
+        list.innerHTML = `<p class="announcement-empty">No announcements yet. Updates from your trip leaders will show up here.</p>`;
+        return;
+    }
+
+    list.innerHTML = announcements.map(a => `
+        <a class="announcement-item ${a.is_read ? "" : "unread"}" data-id="${Number(a.announcement_id)}" href="trip_homepage.html?id=${Number(a.program_id)}">
+            <h3>${escapeAnnouncementHtml(a.program_name)}</h3>
+            <p><strong>${escapeAnnouncementHtml(a.subject)}</strong> · ${escapeAnnouncementHtml(a.message)}</p>
+            <span class="announcement-date">${formatAnnouncementDate(a.created_at)}</span>
+        </a>
     `).join("");
 }
 

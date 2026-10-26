@@ -2,11 +2,10 @@
 
 
 let announcementUser = null;   //from the JWT via /users/me: { id, email, role, organization_id }
-let registeredTripIds = [];    //program_ids the user is registered for
 let ledTripIds = [];           //program_ids the user is a trip leader for
 let announcements = [];        //only the announcements this user is allowed to see
 
-const announcementsReady = loadAnnouncementData();
+let announcementsReady = loadAnnouncementData();
 //^^pages call `await announcementsReady` before rendering anything announcement related
 
 async function loadAnnouncementData() {
@@ -15,34 +14,27 @@ async function loadAnnouncementData() {
         if (!meRes.ok) return; //not logged in
         announcementUser = (await meRes.json()).user;
 
-        const regRes = await fetch(`/registrations?user_id=${announcementUser.id}`, { credentials: "include" });
-        const regs = regRes.ok ? await regRes.json() : [];
-        registeredTripIds = regs
-            .filter(r => r.status === "active")
-            .map(r => Number(r.program_id));
+                const [leadRes, annRes] = await Promise.all([
+            fetch("/programs/leading", { credentials: "include" }),
+            fetch("/announcements", { credentials: "include" })
+        ]);
 
-        // TODO: replace with GET /users/me/led-programs once backend adds it
-        // (GET /programs/:id/leaders is org-only, so a traveller can't check it themselves)
-        ledTripIds = [1];
+        const led = leadRes.ok ? await leadRes.json() : [];
+        ledTripIds = led.map(p => Number(p.program_id));
 
-        // TODO: replace with GET /announcements (backend should only return trips this user is on or leads)
-        // change these program_ids to trips your test account is registered for or nothing will show
-        const allAnnouncements = [
-            { announcement_id: 1, program_id: 1, program_name: "Boundary Waters Canoe Expedition", message: "Blah blah blah blah blah", created_at: "2026-10-01T15:00:00Z" },
-            { announcement_id: 2, program_id: 2, program_name: "Ice Climbing Weekend", message: "Blah blah blah blah blah blah blah", created_at: "2026-09-29T15:00:00Z" },
-            { announcement_id: 3, program_id: 3, program_name: "Winter Survival Skills", message: "Blah blah blah", created_at: "2026-09-25T15:00:00Z" }
-        ];
+        announcements = annRes.ok ? await annRes.json() : [];
+        //^^backend only returns announcements for trips the user is registered for or leads
 
-        announcements = allAnnouncements.filter(a => canViewTrip(a.program_id));
     } catch (err) {
         console.error("Error loading announcements:", err);
     }
 }
 
-//can this user see announcements for this trip
-function canViewTrip(programId) {
-    const id = Number(programId);
-    return registeredTripIds.includes(id) || ledTripIds.includes(id);
+//reload everything and tell the page to redraw (after posting or deleting)
+async function refreshAnnouncements() {
+    announcementsReady = loadAnnouncementData();
+    await announcementsReady;
+    document.dispatchEvent(new Event("announcements:updated"));
 }
 
 //can this user post/delete announcements for this trip (trip leaders of that trip only)
@@ -50,10 +42,63 @@ function canManageTrip(programId) {
     return ledTripIds.includes(Number(programId));
 }
 
-//announcements for one trip, empty if the user isn't on it
+//announcements for one trip
 function getTripAnnouncements(programId) {
-    if (!canViewTrip(programId)) return [];
     return announcements.filter(a => Number(a.program_id) === Number(programId));
+}
+
+function getUnreadCount() {
+    return announcements.filter(a => !a.is_read).length;
+}
+
+//post a new announcement (saves it + emails the trip), then reload
+async function postAnnouncement(programId, subject, message) {
+    const res = await fetch(`/programs/${programId}/announcements`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ subject, message })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) await refreshAnnouncements();
+    return { ok: res.ok, data };
+}
+
+async function deleteAnnouncement(announcementId) {
+    const res = await fetch(`/announcements/${announcementId}`, {
+        method: "DELETE",
+        credentials: "include"
+    });
+    if (res.ok) await refreshAnnouncements();
+    return res.ok;
+}
+
+async function markAnnouncementRead(announcementId) {
+    const a = announcements.find(x => Number(x.announcement_id) === Number(announcementId));
+    if (!a || a.is_read) return;
+    a.is_read = true; //update right away so the counter drops without waiting
+    document.dispatchEvent(new Event("announcements:updated"));
+    try {
+        await fetch(`/announcements/${announcementId}/read`, { method: "POST", credentials: "include" });
+    } catch (err) {
+        console.error("Error marking announcement read:", err);
+    }
+}
+
+//marks every unread announcement for one trip as read (used by the trip page)
+async function markTripAnnouncementsRead(programId) {
+    const unread = getTripAnnouncements(programId).filter(a => !a.is_read);
+    await Promise.all(unread.map(a => markAnnouncementRead(a.announcement_id)));
+}
+
+async function markAllAnnouncementsRead() {
+    announcements.forEach(a => { a.is_read = true; });
+    document.dispatchEvent(new Event("announcements:updated"));
+    try {
+        await fetch("/announcements/read-all", { method: "POST", credentials: "include" });
+    } catch (err) {
+        console.error("Error marking all announcements read:", err);
+    }
 }
 
 function formatAnnouncementDate(dateStr) {
@@ -62,7 +107,7 @@ function formatAnnouncementDate(dateStr) {
     return d.toLocaleString("default", { month: "short", day: "numeric" });
 }
 
-function escapeHtml(str) {
+function escapeAnnouncementHtml(str) {
     return String(str ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
@@ -71,26 +116,44 @@ function escapeHtml(str) {
         .replace(/'/g, "&#39;");
 }
 
-//notification bell, only runs on pages that have one
+//notification bell, added to the header automatically on any page that loads this file
 document.addEventListener("DOMContentLoaded", async () => {
-    const bell = document.getElementById("notif-btn");
-    if (!bell) return;
+    await announcementsReady;
+    if (!announcementUser) return; //not logged in
+    if (announcementUser.role === "organization" || announcementUser.role === "admin") return;
+    const header = document.querySelector(".app-header");
+    const avatar = header?.querySelector(".profile-header") || header?.querySelector(".avatar");
+    if (!header || !avatar) return;
 
+    //bell + avatar share one spot on the right so the header grid stays 3 columns
+    const right = document.createElement("div");
+    right.className = "header-right";
+    right.innerHTML = `
+        <div class="notif">
+            <button class="notif-btn" id="notif-btn" type="button" title="Announcements">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                    <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+                </svg>
+                <span class="notif-count" id="notif-count"></span>
+            </button>
+            <div class="notif-dropdown" id="notif-dropdown">
+                <div class="notif-head">
+                    Announcements
+                    <button class="notif-mark-all" id="notif-mark-all" type="button">Mark all read</button>
+                </div>
+                <div id="notif-list"></div>
+            </div>
+        </div>
+    `;
+    avatar.replaceWith(right);
+    right.appendChild(avatar);
+
+    const bell = document.getElementById("notif-btn");
     const dropdown = document.getElementById("notif-dropdown");
 
-    await announcementsReady;
-
-    if (announcements.length > 0) {
-        document.getElementById("notif-count").textContent = announcements.length;
-    }
-
-    document.getElementById("notif-list").innerHTML = announcements.map(a => `
-        <a class="notif-item" href="trip_homepage.html?id=${Number(a.program_id)}">
-            <strong>${escapeHtml(a.program_name)}</strong>
-            <p>${escapeHtml(a.message)}</p>
-            <span>${formatAnnouncementDate(a.created_at)}</span>
-        </a>
-    `).join("");
+    renderBell();
+    document.addEventListener("announcements:updated", renderBell);
 
     bell.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -101,4 +164,38 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.addEventListener("click", (e) => {
         if (!dropdown.contains(e.target)) dropdown.classList.remove("open");
     });
+
+    document.getElementById("notif-mark-all").addEventListener("click", (e) => {
+        e.stopPropagation();
+        markAllAnnouncementsRead();
+    });
+
+    //clicking an announcement marks it read, then opens the trip
+    document.getElementById("notif-list").addEventListener("click", async (e) => {
+        const item = e.target.closest(".notif-item");
+        if (!item) return;
+        e.preventDefault();
+        await markAnnouncementRead(item.dataset.id);
+        window.location.href = item.href;
+    });
 });
+
+function renderBell() {
+    const unread = getUnreadCount();
+    document.getElementById("notif-count").textContent = unread > 0 ? unread : "";
+    document.getElementById("notif-mark-all").style.display = unread > 0 ? "" : "none";
+
+    const list = document.getElementById("notif-list");
+    if (announcements.length === 0) {
+        list.innerHTML = `<p class="notif-empty">No announcements yet.</p>`;
+        return;
+    }
+
+    list.innerHTML = announcements.map(a => `
+        <a class="notif-item ${a.is_read ? "" : "unread"}" data-id="${Number(a.announcement_id)}" href="trip_homepage.html?id=${Number(a.program_id)}">
+            <strong>${escapeAnnouncementHtml(a.program_name)}</strong>
+            <p><b>${escapeAnnouncementHtml(a.subject)}</b> · ${escapeAnnouncementHtml(a.message)}</p>
+            <span>${formatAnnouncementDate(a.created_at)}</span>
+        </a>
+    `).join("");
+}
