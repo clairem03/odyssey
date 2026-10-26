@@ -4,8 +4,8 @@ const jwt = require('jsonwebtoken');
 const pool = require('../db');
 const router = express.Router();
 
-const signToken = (user) =>
-  jwt.sign({ id: user.user_id, email: user.email, role: user.role }, process.env.JWT_SECRET, {
+const signToken = (user, organization_id = null) =>
+  jwt.sign({ id: user.user_id, email: user.email, role: user.role, organization_id }, process.env.JWT_SECRET, {
     expiresIn: '1d',
   });
 
@@ -63,12 +63,21 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ error: 'Invalid email or password.' });
     }
 
-    const token = signToken(user);
+    let organization_id = null;
+    if (user.role === 'organization') {
+      const orgResult = await pool.query(
+        'SELECT organization_id FROM organizations WHERE user_id = $1',
+        [user.user_id]
+      );
+      organization_id = orgResult.rows[0]?.organization_id ?? null;
+    }
+
+    const token = signToken(user, organization_id);
     pool.query('DELETE FROM token_blocklist WHERE expires_at < NOW()');
     // FUTURE FIX - at the moment we're using HTTP instead of HTTPS so the JWT is plain text
     // In production we will look to use HTTPS
     res.cookie('token', token, { httpOnly: true, secure: false, sameSite: 'strict' });
-    res.json({ user: { id: user.user_id, email: user.email, role: user.role } });
+    res.json({ user: { id: user.user_id, email: user.email, role: user.role, organization_id } });
   } catch (err) {
     console.error(err.message);
     res.status(500).json({ error: 'Login failed' });

@@ -6,7 +6,9 @@ const userId = localStorage.getItem("userId");
 console.log("User ID:", userId);
 
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+    const auth = await checkAuth();
+    if (!auth) return;
     setupTabs();
     loadMyRegistrations();
     loadAnnouncements();
@@ -14,7 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 document.addEventListener("DOMContentLoaded", () => {
   const role = localStorage.getItem("role");
-  const homeHref = role === "admin" ? "organization_home.html" : "home_traveler.html";
+  const homeHref = role === "admin" ? "organization_home.html" : "browse_trips.html";
 
   // logo link and the Home nav link both go to the role's home page
   const homeLink = document.getElementById("home-link");
@@ -24,11 +26,13 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 async function loadMyRegistrations(){
-    try{ 
-        const response = await fetch("/registrations/full");
-        const registrations = await response.json();
-
-        console.log(registrations);
+    try{
+        const [regResponse, leadingResponse] = await Promise.all([
+            fetch("/registrations/full"),
+            fetch("/programs/leading", { credentials: "include" })
+        ]);
+        const registrations = await regResponse.json();
+        const leadingPrograms = leadingResponse.ok ? await leadingResponse.json() : [];
 
         const subtitle = document.getElementById("my-trips-sub");
 
@@ -36,94 +40,110 @@ async function loadMyRegistrations(){
         let upcoming = 0;
         let past = 0;
 
-        //add programs (trips)
-        /*looping through registrations to find ones the current user's id matches 
-        and a programs id matches*/
+        // track program IDs already added to avoid duplicates
+        const addedIds = new Set();
+
+        // registered trips
         for (const registration of registrations){
-            const r_user = registration.user_id; 
-                
-            if ((Number(userId) === Number(r_user))&&(registration.status==="active")) {
+            const r_user = registration.user_id;
+            if ((Number(userId) === Number(r_user)) && (registration.status === "active")) {
                 const pid = registration.program_id;
-                let p_response = await fetch("/programs/"+String(pid));
+                addedIds.add(pid);
+
+                let p_response = await fetch("/programs/" + String(pid));
                 let prog = await p_response.json();
 
-                const card = document.createElement('article');
-                card.classList.add("mt-card");
-
-                let status_key = "upcoming";
-                let status_text = "Registered";
-                let button_text = "View trip";
-
+                const card = buildTripCard(prog, pid, "registered", registration);
+                document.getElementById(`${card.dataset.status}-grid`).appendChild(card);
                 const start = new Date(prog.start_date);
                 const today = new Date();
-                if(today>start){
-                    status_key = "past";
-                    status_text = "Completed";
-                    button_text = "View summary";
-                    card.classList.add("mt-card-past");
-                    past++;
-                } else {
-                    status_text = `In ${Math.ceil((start - today) / 86400000)} days`;
-                    upcoming++;
-                }
-                    //^if today's date is past the start date changes trip card accordingly
-
-                let paid = "Paid";
-                let paid_class = "mt-paid";
-                if(registration.paid==false){
-                    paid = "Unpaid";
-                    paid_class = "mt-unpaid";
-                };
-
-                card.dataset.status = status_key;
-
-                const cost = Number(prog.cost).toFixed(2);
-                const location = prog.location ? `<span class="mt-location">${prog.location}</span>` : "";
-
-                card.innerHTML = `
-                    <div class="mt-card-media">
-                        <img class="mt-card-img" src="${prog.image_url}" alt="${prog.program_name}">
-                        <span class="mt-badge mt-badge-${status_key} mt-badge-right">${status_text}</span>
-                        <div class="mt-card-overlay">
-                            ${location}
-                            <h2 class="mt-card-title">${prog.program_name}</h2>
-                            <p class="mt-card-meta">${formatDateRange(prog.start_date, prog.end_date)} · ${prog.category}</p>
-                        </div>
-                    </div>
-                    <div class="mt-card-footer">
-                        <span class="mt-cost">$${cost} <span class="${paid_class}">${paid}</span></span>
-                        <button class="btn mt-card-btn" type="button">${button_text}</button>
-                    </div>
-                `;
-
-                const button = card.querySelector("button");
-                button.addEventListener("click", () => {
-                    window.location.href = `trip_homepage.html?id=${pid}`;
-                });
-                card.querySelector(".mt-card-media").addEventListener("click", () => {
-                    window.location.href = `trip_homepage.html?id=${pid}`;
-                });
-                    //^^code to bring user to the trip's homepage
-
-                my_trips++; //to keep track how many trips 
-                document.getElementById(`${status_key}-grid`).appendChild(card);
+                if (today > start) { past++; } else { upcoming++; }
+                my_trips++;
             }
-        };
+        }
+
+        // leader trips (not already shown as a registrant)
+        for (const prog of leadingPrograms) {
+            if (addedIds.has(prog.program_id)) continue;
+
+            const card = buildTripCard(prog, prog.program_id, "leader", null);
+            document.getElementById(`${card.dataset.status}-grid`).appendChild(card);
+            const start = new Date(prog.start_date);
+            const today = new Date();
+            if (today > start) { past++; } else { upcoming++; }
+            my_trips++;
+        }
 
         subtitle.innerHTML = `${my_trips} ${my_trips === 1 ? "trip" : "trips"} · ${upcoming} upcoming · ${past} completed`;
-        //changes subtitle to the number of trips user has 
 
         document.getElementById("count-all").textContent = my_trips;
         document.getElementById("count-upcoming").textContent = upcoming;
         document.getElementById("count-past").textContent = past;
 
         applyFilter("all");
-    
+
     } catch (error) {
         console.error("Error loading programs:", error);
         document.getElementById("my-trips-sub").textContent = "Couldn't load your trips. Refresh to try again.";
     }
-};
+}
+
+function buildTripCard(prog, pid, type, registration) {
+    const card = document.createElement("article");
+    card.classList.add("mt-card");
+
+    const start = new Date(prog.start_date);
+    const today = new Date();
+    const isPast = today > start;
+
+    if (isPast) card.classList.add("mt-card-past");
+    card.dataset.status = isPast ? "past" : "upcoming";
+
+    let status_text, button_text;
+    if (type === "leader") {
+        status_text = isPast ? "Led" : "Trip Leader";
+        button_text = isPast ? "View summary" : "Manage trip";
+    } else {
+        status_text = isPast ? "Completed" : "Registered";
+        button_text = isPast ? "View summary" : "View trip";
+    }
+
+    const status_key = isPast ? "past" : "upcoming";
+    const cost = Number(prog.cost).toFixed(2);
+
+    let footerRight;
+    if (type === "leader") {
+        footerRight = `<span style="font-size:13px;font-weight:600;color:#2e7d32;">Trip Leader</span>`;
+    } else {
+        const paid = registration?.paid ? "Paid" : "Unpaid";
+        const paid_class = registration?.paid ? "mt-paid" : "mt-unpaid";
+        footerRight = `<span class="mt-cost">$${cost} <span class="${paid_class}">${paid}</span></span>`;
+    }
+
+    card.innerHTML = `
+        <div class="mt-card-media">
+            <img class="mt-card-img" src="${prog.image_url}" alt="${prog.program_name}">
+            <span class="mt-badge mt-badge-${status_key}">${status_text}</span>
+            <div class="mt-card-overlay">
+                <h2 class="mt-card-title">${prog.program_name}</h2>
+                <p class="mt-card-meta">${formatDateRange(prog.start_date, prog.end_date)} · ${prog.category}</p>
+            </div>
+        </div>
+        <div class="mt-card-footer">
+            ${footerRight}
+            <button class="btn mt-card-btn" type="button">${button_text}</button>
+        </div>
+    `;
+
+    card.querySelector("button").addEventListener("click", () => {
+        window.location.href = `trip_homepage.html?id=${pid}`;
+    });
+    card.querySelector(".mt-card-media").addEventListener("click", () => {
+        window.location.href = `trip_homepage.html?id=${pid}`;
+    });
+
+    return card;
+}
 
 function setupTabs(){
     document.querySelectorAll(".my-trips-tab").forEach(tab => {

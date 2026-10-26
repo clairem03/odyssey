@@ -1,6 +1,8 @@
 const userId = localStorage.getItem("userId");
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
+    const auth = await checkAuth();
+    if (!auth) return;
     loadhomepage();
 });
 

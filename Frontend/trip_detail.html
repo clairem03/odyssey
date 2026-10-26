@@ -15,7 +15,8 @@
     <img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;">
     <span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span>
   </a>
-  <div class="profile-header"><a href="organization_profile.html" class="avatar" title="Profile" style="text-decoration:none;margin-left:auto;">JS</a></div>
+  <div class="top-nav"></div>
+  <div class="profile-header"><a href="organization_profile.html" class="avatar" title="Profile" style="text-decoration:none;margin-left:auto;"></a></div>
 </header>
 
 <main class="page">
@@ -118,6 +119,26 @@
     <div id="roster-list">
       <p style="color:#666;font-size:13px;">Loading participants...</p>
     </div>
+  </section>
+  <section class="about-box" style="margin-top:24px;">
+    <h2 style="margin-top:0;">Trip Leaders</h2>
+    <div id="leader-list">
+      <p style="color:#666;font-size:13px;">Loading trip leaders...</p>
+    </div>
+  </section>
+
+  <!-- Announcement -->
+  <section class="about-box" style="margin-top:24px;">
+    <h2 style="margin-top:0;">Send Announcement to Participants</h2>
+    <p style="color:#666;font-size:13px;margin-top:0;">Sends an email to all active registrants of this trip.</p>
+    <label for="announce-subject">Subject</label>
+    <input type="text" id="announce-subject" placeholder="Trip update, packing reminder…" />
+    <label for="announce-message" style="margin-top:12px;">Message</label>
+    <textarea id="announce-message" rows="5" placeholder="Write your message here…"></textarea>
+    <div style="display:flex;gap:10px;margin-top:14px;">
+      <button class="primary-btn" id="announce-btn" type="button" style="flex:1;">Send to All Participants</button>
+    </div>
+    <p id="announce-status" style="margin-top:10px;font-size:13px;"></p>
   </section>
 
 </main>

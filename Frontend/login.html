@@ -4,9 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Odyssey — Log in</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css" />
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  />
 </head>
 <body class="login-body">
 
@@ -22,9 +24,9 @@
       </a>
       <div class="login-tagline">
         <h1>Your next adventure starts here.</h1>
-        <p>Student-led trips, skill clinics, and wilderness expeditions through ISU Adventure Rec. Sign in to browse and register.</p>
+        <p>Student-led trips, skill clinics, and wilderness expeditions. Sign in to browse and register.</p>
       </div>
-      <p class="login-left-foot">Iowa State University Recreation Services</p>
+      <p class="login-left-foot">Odyssey</p>
     </div>
   </aside>
 
@@ -49,7 +51,13 @@
         <input type="email" id="email-l" placeholder="you@iastate.edu" autocomplete="email" />
 
         <label for="login-password">Password</label>
-        <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password" />
+        <div class="circle">
+          <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password" />
+          <button type="button" onclick="togglePassword()">
+                <i id="eye-icon" class="fa-solid fa-eye-slash"></i>
+          </button>
+        </div>
+        
 
         <div class="remember-row">
           <input type="checkbox" id="remember" />
@@ -82,7 +90,7 @@
 
         <label for="password">Password</label>
         <input type="password" id="password" placeholder="At least 8 characters" autocomplete="new-password" />
-
+        
         <div class="remember-row">
           <input type="checkbox" id="remember-r" />
           <label for="remember-r">Keep me signed in</label>

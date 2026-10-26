@@ -27,13 +27,11 @@ exports.createOrganization = async (req, res) => { // Adjust this to put / reput
     res.status(500).send("Failed to create organization");
   }
 };
-
-exports.getOrganizationById = async (req, res) => {
-  const { id } = req.params;
+exports.getMyOrganization = async (req, res) => {
   try {
     const result = await pool.query(
-      "SELECT * FROM organizations WHERE organization_id = $1",
-      [id]
+      "SELECT * FROM organizations WHERE user_id = $1",
+      [req.user.id]
     );
     if (!result.rows[0]) {
       return res.status(404).json({ message: "Organization not found" });
@@ -45,34 +43,65 @@ exports.getOrganizationById = async (req, res) => {
   }
 };
 
-exports.updateOrganization = async (req, res) => {
+exports.getOrganizationById = async (req, res) => {
   const { id } = req.params;
-  const {contact_email, name, description, organization_type, founded_date, email, phone, website, address, city, state, zip_code, country, is_verified, is_active} = req.body;
   try {
-    const result = await pool.query( // Adjust this to put / reput all the current info of the org table
-      `UPDATE organizations 
-       SET
-        user_id = (SELECT user_id FROM users WHERE email = $1),
-        name = $2, 
-        description = $3,
-        organization_type = $4,
-        founded_date = $5, 
-        email = $6,
-        phone = $7, 
-        website = $8,
-        address = $9, 
-        city = $10,
-        state = $11,
-        zip_code = $12,
-        country = $13,
-        is_verified = $14, 
-        is_active = $15
-       WHERE organization_id = $16 RETURNING *`,
-     [contact_email, name, description, organization_type, founded_date, email, phone, website, address, city, state, zip_code, country, is_verified, is_active, id]
+    const result = await pool.query(
+      "SELECT * FROM organizations WHERE organization_id = $1",
+      [id]
     );
     if (!result.rows[0]) {
       return res.status(404).json({ message: "Organization not found" });
     }
+    if (req.user.role === "organization" && String(result.rows[0].user_id) !== String(req.user.id)) {
+      return res.status(403).json({ message: "Forbidden" });
+    }
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to fetch organization");
+  }
+};
+
+exports.updateOrganization = async (req, res) => {
+  const { id } = req.params;
+  try {
+    const existing = await pool.query(
+      "SELECT user_id FROM organizations WHERE organization_id = $1",
+      [id]
+    );
+    if (!existing.rows[0]) {
+      return res.status(404).json({ message: "Organization not found" });
+    }
+
+    if (req.user.role === "organization") {
+      if (String(existing.rows[0].user_id) !== String(req.user.id)) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+      // Orgs cannot change is_verified or user_id
+      const { name, description, organization_type, founded_date, email, phone, website, address, city, state, zip_code, country, is_active } = req.body;
+      const result = await pool.query(
+        `UPDATE organizations
+         SET name=$1, description=$2, organization_type=$3, founded_date=$4, email=$5,
+             phone=$6, website=$7, address=$8, city=$9, state=$10, zip_code=$11,
+             country=$12, is_active=$13
+         WHERE organization_id=$14 RETURNING *`,
+        [name, description, organization_type, founded_date, email, phone, website, address, city, state, zip_code, country, is_active, id]
+      );
+      return res.json(result.rows[0]);
+    }
+
+    // Admin path — can update all fields including is_verified and user_id
+    const { contact_email, name, description, organization_type, founded_date, email, phone, website, address, city, state, zip_code, country, is_verified, is_active } = req.body;
+    const result = await pool.query(
+      `UPDATE organizations
+       SET user_id=(SELECT user_id FROM users WHERE email=$1),
+           name=$2, description=$3, organization_type=$4, founded_date=$5, email=$6,
+           phone=$7, website=$8, address=$9, city=$10, state=$11, zip_code=$12,
+           country=$13, is_verified=$14, is_active=$15
+       WHERE organization_id=$16 RETURNING *`,
+      [contact_email, name, description, organization_type, founded_date, email, phone, website, address, city, state, zip_code, country, is_verified, is_active, id]
+    );
     res.json(result.rows[0]);
   } catch (err) {
     console.error(err);
@@ -83,6 +112,19 @@ exports.updateOrganization = async (req, res) => {
 exports.deleteOrganization = async (req, res) => {
   const { id } = req.params;
   try {
+    if (req.user.role === "organization") {
+      const existing = await pool.query(
+        "SELECT user_id FROM organizations WHERE organization_id = $1",
+        [id]
+      );
+      if (!existing.rows[0]) {
+        return res.status(404).json({ message: "Organization not found" });
+      }
+      if (String(existing.rows[0].user_id) !== String(req.user.id)) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+    }
+
     const result = await pool.query(
       "DELETE FROM organizations WHERE organization_id = $1 RETURNING organization_id",
       [id]
@@ -96,3 +138,12 @@ exports.deleteOrganization = async (req, res) => {
     res.status(500).send("Failed to delete organization");
   }
 };
+
+const ownsOrg = async (userId, orgId) => {
+  const result = await pool.query(
+    "SELECT 1 FROM organizations WHERE organization_id = $1 AND user_id = $2",
+    [orgId, userId]
+  );
+  return result.rows.length > 0;
+};
+

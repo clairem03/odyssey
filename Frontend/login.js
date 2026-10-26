@@ -17,7 +17,7 @@ const register_btn       = document.getElementById("register-btn");
 const login_btn          = document.getElementById("login-btn");
 const banner             = document.getElementById("auth-banner");
 
-const REDIRECT_DELAY_MS = 1500;
+const REDIRECT_DELAY_MS = 2000;
 
 
 // ---------- banner helpers ----------
@@ -132,6 +132,9 @@ register_btn.addEventListener("click", async function () {
         if (data.user && data.user.id) {
             localStorage.setItem("userId", data.user.id);
             localStorage.setItem("role",   data.user.role);
+            if (data.user.organization_id) {
+                localStorage.setItem("organizationId", data.user.organization_id);
+            }
         }
 
         showBanner("Account created. Welcome to Odyssey!", "success");
@@ -192,9 +195,12 @@ login_btn.addEventListener("click", async function () {
         }
 
         // Success — store user info and redirect
-        // Expected response shape: { user: { id, email, role } }
+        // Expected response shape: { user: { id, email, role, organization_id } }
         localStorage.setItem("userId", data.user.id);
         localStorage.setItem("role",   data.user.role);
+        if (data.user.organization_id) {
+            localStorage.setItem("organizationId", data.user.organization_id);
+        }
 
         showBanner("Logged in successfully. Redirecting...", "success");
 
@@ -216,3 +222,17 @@ login_btn.addEventListener("click", async function () {
         login_btn.textContent = "Log in";
     }
 });
+
+function togglePassword() {
+    const password = document.getElementById("login-password");
+    const icon = document.getElementById("eye-icon");
+    if (password.type === "password") {
+        password.type = "text";
+        icon.classList.remove("fa-eye-slash");
+        icon.classList.add("fa-eye");
+    } else {
+        password.type = "password";
+        icon.classList.remove("fa-eye");
+        icon.classList.add("fa-eye-slash");
+    }
+}

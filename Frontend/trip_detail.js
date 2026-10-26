@@ -24,12 +24,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 async function loadTripDetails() {
     try {
-        const [progRes, regRes] = await Promise.all([
+        const [progRes, regRes, leadersRes] = await Promise.all([
             fetch(`/programs/${programId}`),
-            fetch(`/registrations/full?program_id=${programId}`)
+            fetch(`/registrations/full?program_id=${programId}`),
+            fetch(`/programs/${programId}/leaders`, { credentials: "include" })
         ]);
 
         const program = await progRes.json();
+        const leaderIds = await leadersRes.json();
 
         if (!program || !program.program_id) {
             showStatus("Trip not found.", true);
@@ -42,12 +44,47 @@ async function loadTripDetails() {
 
         // registrations — using /full for joined user info
         let registrations = [];
+    
         if (regRes.ok) {
             registrations = await regRes.json();
-            // /full endpoint doesn't filter by program_id server-side yet, so filter here
-            registrations = registrations.filter(r => Number(r.program_id) === Number(programId));
+
+            // Only registrations for this program
+            registrations = registrations.filter(
+                r => Number(r.program_id) === Number(programId)
+            );
+
+            // Get all leader user IDs
+            const leaderUserIds = leaderIds.map(
+                leader => Number(leader.user_id)
+            );
+
+            // Remove registered users who are also trip leaders
+            registrations = registrations.filter(
+                registration =>
+                    !leaderUserIds.includes(Number(registration.user_id))
+            );
         }
+
         populateRoster(registrations, program);
+        
+        const userRequests = leaderIds.map(leader =>
+                fetch(`/users/${leader.user_id}`, {
+                credentials: "include"
+            })
+        );
+        
+        const userResponses = await Promise.all(userRequests);
+        // Convert every response to JSON
+        const leaders = await Promise.all(
+            userResponses.map(response => response.json())
+        );
+
+       
+
+        console.log("Leader users:", leaders);
+
+        populateLeaders(leaders);
+       
 
     } catch (error) {
         console.error("Error loading trip:", error);
@@ -106,15 +143,88 @@ function populateRoster(registrations, program) {
                 <strong>${escapeHtml(r.first_name || "")} ${escapeHtml(r.last_name || "")}</strong>
                 <p>${escapeHtml(r.email || "")} · Status: ${escapeHtml(r.status || "active")} · ${r.paid ? "Paid" : "Unpaid"}</p>
             </div>
+            <button class="btn" data-program-id="${programId}" data-user-id="${r.user_id}">Make Trip Leader</button>
             <button class="btn" data-reg-id="${r.registration_id}" type="button">Remove</button>
         </div>
     `).join("");
 
-    // wire up remove buttons
     list.querySelectorAll("button[data-reg-id]").forEach(btn => {
         btn.addEventListener("click", () => removeRegistration(btn.dataset.regId));
     });
+    list.querySelectorAll("button[data-program-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const programId = btn.dataset.programId;
+            const userId = btn.dataset.userId;
+            addTripLeader(programId, userId);
+        });
+    });
 }
+
+function populateLeaders(leaders) {
+    const list = document.getElementById("leader-list");
+
+    if (leaders.length === 0) {
+        list.innerHTML = `<p style="color:#666;font-size:13px;">No trip leaders assigned yet.</p>`;
+        return;
+    }
+
+    list.innerHTML = leaders.map(l => `
+        <div class="org-trip-row">
+            <div>
+                <strong>${escapeHtml(l.first_name || "")} ${escapeHtml(l.last_name || "")}</strong>
+                <p>${escapeHtml(l.email || "")}</p>
+            </div>
+            <button onclick="removeTripLeader(${l.user_id})">Remove</button>
+        </div>
+    `).join("");
+}
+
+async function addTripLeader(programId,userId){
+    try{
+        const res = await fetch(`/programs/${programId}/leaders`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ user_id: userId })
+        });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            showStatus(err.message || "Failed to add trip leader.", true);
+            return;
+        }
+        showStatus("Trip leader added successfully.", false);
+        loadTripDetails();
+    } catch (error) {
+        console.error("Error adding trip leader:", error);
+        showStatus("Could not reach the server.", true);
+    }
+};
+
+async function removeTripLeader(userId) {
+    try {
+        const response = await fetch(
+            `/programs/${programId}/leaders/${userId}`,
+            {
+                method: "DELETE",
+                credentials: "include"
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Failed to remove trip leader");
+        }
+
+        console.log("Leader removed:", data);
+
+        // Refresh trip information
+        await loadTripDetails();
+
+    } catch (error) {
+        console.error("Error removing trip leader:", error);
+    }
+};
 
 async function removeRegistration(registrationId) {
     if (!confirm("Remove this participant from the trip?")) return;
@@ -146,6 +256,7 @@ function wireButtons() {
     document.getElementById("view-as-traveler-btn").addEventListener("click", () => {
         window.location.href=`trip_homepage_register.html?id=${programId}`;
     });
+    document.getElementById("announce-btn").addEventListener("click", sendAnnouncement);
 }
 
 async function saveChanges() {
@@ -232,6 +343,49 @@ async function cancelTrip() {
     } catch (err) {
         console.error(err);
         alert("Could not reach the server.");
+    }
+}
+
+async function sendAnnouncement() {
+    const btn = document.getElementById("announce-btn");
+    const statusEl = document.getElementById("announce-status");
+    const subject = document.getElementById("announce-subject").value.trim();
+    const message = document.getElementById("announce-message").value.trim();
+
+    if (!subject || !message) {
+        statusEl.textContent = "Subject and message are required.";
+        statusEl.style.color = "#b23b3b";
+        return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Sending…";
+
+    try {
+        const res = await fetch(`/programs/${programId}/announce`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ subject, message })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            statusEl.textContent = `Sent to ${data.sent} participant${data.sent === 1 ? "" : "s"}.`;
+            statusEl.style.color = "#2e7d32";
+            document.getElementById("announce-subject").value = "";
+            document.getElementById("announce-message").value = "";
+            setTimeout(() => { statusEl.textContent = ""; }, 5000);
+        } else {
+            statusEl.textContent = data.message || "Failed to send.";
+            statusEl.style.color = "#b23b3b";
+        }
+    } catch (err) {
+        console.error(err);
+        statusEl.textContent = "Could not reach server.";
+        statusEl.style.color = "#b23b3b";
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "Send to All Participants";
     }
 }
 
