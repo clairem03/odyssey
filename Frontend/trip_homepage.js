@@ -26,169 +26,261 @@ document.addEventListener("DOMContentLoaded", () => {
   if (role === "admin") {
     homeLink.href = "organization_home.html";
   } else {
-    homeLink.href = "home_traveler.html";
+    homeLink.href = "browse_trips.html";
   }
 });
 
 async function loadTripHomePage(){
-    const response = await fetch("/programs/"+String(programId));
-    const trip = await response.json();
-    const res = await fetch("/registrations");
-    const registrations = await res.json();
+    const [tripRes, regRes, leadersRes] = await Promise.all([
+        fetch("/programs/" + String(programId)),
+        fetch("/registrations"),
+        fetch("/programs/" + String(programId) + "/leaders", { credentials: "include" })
+    ]);
 
-    let user_reg_id;
-    let reg_status;
-    let user_paid;
+    const trip = await tripRes.json();
+    const registrations = await regRes.json();
+    const leaders = leadersRes.ok ? await leadersRes.json() : [];
+
+    const isLeader = leaders.some(l => Number(l.user_id) === Number(userId));
+
+    let user_reg_id, reg_status, user_paid;
     registrations.forEach(reg => {
-            const r_pid = reg.program_id;
-            const r_user = reg.user_id;
-                
-            if (Number(programId) === Number(r_pid) && Number(userId) === Number(r_user)) {
-                user_reg_id = reg.registration_id;
-                reg_status = reg.status;
-                user_apid = reg.paid;//to indicate if user is registered
-                console.log(user_reg_id);
-            }
+        if (Number(programId) === Number(reg.program_id) && Number(userId) === Number(reg.user_id)) {
+            user_reg_id = reg.registration_id;
+            reg_status = reg.status;
+            user_paid = reg.paid;
+        }
     });
-           
 
-    
     const start = new Date(trip.start_date);
     const end = new Date(trip.end_date);
     const today = new Date();
+    const diffDays = Math.ceil((start - today) / (1000 * 60 * 60 * 24));
+    const diffD = (end - start) / (1000 * 60 * 60 * 24);
 
-    const diffTime = start - today; // milliseconds
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    const isPast = today > start;
+    const status_text = isPast ? "Past" : "Upcoming";
+    const class_pill = isPast ? "pill-full" : "pill-open";
+    const days_until = isPast ? "Trip has passed" : `${diffDays} ${diffDays === 1 ? "day" : "days"} until trip`;
 
-    const diffT = end-start;
-    const diffD = diffT / (1000 * 60 * 60 * 24);
+    const r_count = registrations.filter(reg => Number(reg.program_id) === Number(programId)).length;
+    const fill_width = (r_count / trip.max_participants) * 100;
 
-    let status_text="Upcoming";
-    let class_pill = "pill-open";
-    let days_until = diffDays + " " + (diffDays+1 === 1 ? "day" : "days") + " until trip";
-    if(today>start){
-        status_text = "Past";
-        class_pill = "pill-full";
-        days_until = "See what happend on this trip";
-    }
+    document.getElementById("trip-reg-image").innerHTML =
+        `<img src="${trip.image_url}" alt="${trip.program_name}">`;
 
-    const r_count = registrations.filter(reg => reg.program_id === trip.program_id).length;
-    const fill_width = (r_count/trip.max_participants)*100;
-
-
-    let trip_image_container = document.getElementById("trip-reg-image");
-    trip_image_container.innerHTML = `
-      <img src="${trip.image_url}" alt="${trip.program_name}">
-    `
-    
-
-    let trip_container = document.getElementById("trip-home-left");
-    trip_container.innerHTML=`
+    const statsHtml = `
         <div class="trip-tags">
-          <span class="pill ${class_pill}">${status_text}</span>
-          <span class="pill pill-gray">${days_until+1}</span>
+            <span class="pill ${class_pill}">${status_text}</span>
+            <span class="pill pill-gray">${days_until}</span>
+            ${isLeader ? `<span class="pill pill-open">Trip Leader</span>` : ""}
         </div>
-
         <h1 class="trip-h1">${trip.program_name}</h1>
-        <p class="trip-organizer">Organized by Rec Dept · Led by T. Wilson</p>
-
         <div class="trip-stats">
-          <div class="stat-box">
-            <div class="stat-label">Date</div>
-            <div class="stat-value">${formatDateRange(trip.start_date, trip.end_date)}</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Duration</div>
-            <div class="stat-value">${diffD+1} ${diffD+1===1 ? "day" : "days"}</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Fee</div>
-            <div class="stat-value">${trip.cost}</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Capacity</div>
-            <div class="stat-value">${r_count} / ${trip.max_participants} spots</div>
-            <div class="progress-track">
-              <div class="progress-fill" style="width:${fill_width}%"></div>
+            <div class="stat-box">
+                <div class="stat-label">Date</div>
+                <div class="stat-value">${formatDateRange(trip.start_date, trip.end_date)}</div>
             </div>
-          </div>
+            <div class="stat-box">
+                <div class="stat-label">Duration</div>
+                <div class="stat-value">${diffD + 1} ${diffD + 1 === 1 ? "day" : "days"}</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Fee</div>
+                <div class="stat-value">$${Number(trip.cost).toFixed(2)}</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Capacity</div>
+                <div class="stat-value">${r_count} / ${trip.max_participants} spots</div>
+                <div class="progress-track">
+                    <div class="progress-fill" style="width:${fill_width}%"></div>
+                </div>
+            </div>
         </div>
+    `;
+
+    if (isLeader) {
+        renderLeaderView(trip, statsHtml);
+    } else {
+        renderParticipantView(trip, statsHtml, user_reg_id, reg_status, user_paid);
+    }
+}
+
+function renderLeaderView(trip, statsHtml) {
+    // leaders don't see the right-side registration panel or the leave/waiver buttons
+    document.querySelector(".trip-right").style.display = "none";
+    document.getElementById("leave-trip-btn").style.display = "none";
+    document.querySelector(".trip-right .btn.full-width")?.style && (document.querySelector(".trip-right .btn.full-width").style.display = "none");
+
+    document.getElementById("trip-home-left").innerHTML = `
+        ${statsHtml}
 
         <h2 class="trip-h2">About This Trip</h2>
-        <div class="about-box">
-          ${trip.description}
-        </div>
+        <textarea id="edit-description" class="create-trip-panel" rows="5" style="width:100%;padding:10px;font-size:14px;border:1px solid #cfcfcf;border-radius:4px;resize:vertical;">${escapeHtml(trip.description || "")}</textarea>
 
         <h2 class="trip-h2">Itinerary</h2>
-        <div class="about-box">
-          ${trip.itinerary}
-        </div>
+        <textarea id="edit-itinerary" class="create-trip-panel" rows="6" style="width:100%;padding:10px;font-size:14px;border:1px solid #cfcfcf;border-radius:4px;resize:vertical;">${escapeHtml(trip.itinerary || "")}</textarea>
 
         <h2 class="trip-h2">Packing List</h2>
-        <div class="about-box">
-          ${trip.packing_list}
+        <textarea id="edit-packing" class="create-trip-panel" rows="5" style="width:100%;padding:10px;font-size:14px;border:1px solid #cfcfcf;border-radius:4px;resize:vertical;">${escapeHtml(trip.packing_list || "")}</textarea>
+
+        <div style="display:flex;gap:10px;margin-top:16px;">
+            <button class="primary-btn" id="leader-save-btn" type="button" style="flex:1;">Save Changes</button>
         </div>
+        <p id="leader-save-status" style="margin-top:8px;font-size:13px;"></p>
 
-    `
-    let status
-    if(reg_status==="active"){
-      status="Registered"
-    }else{
-      status="Unregistered"
-    }
-    let paid;
-    if(!user_paid){
-      paid="Unpaid"
-    }else{
-      paid="Paid"
-    }
-    
-    let r_user;
-    if(role==="admin"){
-      r_user="Trip Administrator"
-    }else{
-      r_user="Trip Goer"
-    }
-    let trip_registration = document.getElementById("trip-home-right");
-    trip_registration.innerHTML=`
-      <h2 class="form-title">Your Registration</h2>
+        <h2 class="trip-h2" style="margin-top:32px;">Send Announcement</h2>
+        <p style="color:#666;font-size:13px;margin:0 0 12px 0;">Sends an email to all active registrants of this trip.</p>
+        <label for="announce-subject" style="font-size:13px;font-weight:600;">Subject</label>
+        <input type="text" id="announce-subject" placeholder="Trip update, packing reminder…" style="width:100%;padding:9px;margin:4px 0 12px;border:1px solid #cfcfcf;border-radius:4px;font-size:14px;box-sizing:border-box;">
+        <label for="announce-message" style="font-size:13px;font-weight:600;">Message</label>
+        <textarea id="announce-message" rows="5" placeholder="Write your message here…" style="width:100%;padding:9px;margin:4px 0 0;border:1px solid #cfcfcf;border-radius:4px;font-size:14px;resize:vertical;box-sizing:border-box;"></textarea>
+        <div style="display:flex;gap:10px;margin-top:12px;">
+            <button class="primary-btn" id="announce-btn" type="button" style="flex:1;">Send to All Participants</button>
+        </div>
+        <p id="announce-status" style="margin-top:8px;font-size:13px;"></p>
+    `;
 
-      <div class="stat-box">
-        <div class="stat-label">Status</div>
-        <div class="stat-value">${status}</div>
-      </div>
+    document.getElementById("leader-save-btn").addEventListener("click", saveLeaderEdits);
+    document.getElementById("announce-btn").addEventListener("click", sendAnnouncement);
+}
 
-      <div class="stat-box">
-        <div class="stat-label">Fee</div>
-        <div class="stat-value">${trip.cost} - ${paid}</div>
-      </div>
+async function saveLeaderEdits() {
+    const btn = document.getElementById("leader-save-btn");
+    const statusEl = document.getElementById("leader-save-status");
+    btn.disabled = true;
+    btn.textContent = "Saving...";
 
-      <div class="stat-box">
-        <div class="stat-label">Role</div>
-        <div class="stat-value">${r_user}</div>
-      </div>
-
-      
-    `
-    leave_trip_btn.addEventListener("click", async function(e){
     try {
-            const response = await fetch("/registrations/"+String(user_reg_id), {
-            method: "DELETE",
-            });
-            const data = await response.json();
-            console.log(data.message);
-        
-            window.location.href = `my_trips.html`;
+        // fetch current program first so we don't wipe fields we're not editing
+        const current = await fetch("/programs/" + String(programId)).then(r => r.json());
 
-        }catch (error) {
-            console.error(error);
-            
+        const res = await fetch("/programs/" + String(programId), {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({
+                ...current,
+                description: document.getElementById("edit-description").value,
+                itinerary: document.getElementById("edit-itinerary").value,
+                packing_list: document.getElementById("edit-packing").value,
+            })
+        });
+
+        if (res.ok) {
+            statusEl.textContent = "Changes saved.";
+            statusEl.style.color = "#2e7d32";
+            setTimeout(() => { statusEl.textContent = ""; }, 3500);
+        } else {
+            statusEl.textContent = "Failed to save changes.";
+            statusEl.style.color = "#b23b3b";
         }
-            
-  });
-   
+    } catch (err) {
+        console.error(err);
+        statusEl.textContent = "Could not reach server.";
+        statusEl.style.color = "#b23b3b";
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Changes";
+    }
+}
 
-};
+function renderParticipantView(trip, statsHtml, user_reg_id, reg_status, user_paid) {
+    document.getElementById("trip-home-left").innerHTML = `
+        ${statsHtml}
+
+        <h2 class="trip-h2">About This Trip</h2>
+        <div class="about-box">${trip.description || ""}</div>
+
+        <h2 class="trip-h2">Itinerary</h2>
+        <div class="about-box">${trip.itinerary || ""}</div>
+
+        <h2 class="trip-h2">Packing List</h2>
+        <div class="about-box">${trip.packing_list || ""}</div>
+    `;
+
+    const status = reg_status === "active" ? "Registered" : "Unregistered";
+    const paid = user_paid ? "Paid" : "Unpaid";
+
+    document.getElementById("trip-home-right").innerHTML = `
+        <h2 class="form-title">Your Registration</h2>
+        <div class="stat-box">
+            <div class="stat-label">Status</div>
+            <div class="stat-value">${status}</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Fee</div>
+            <div class="stat-value">$${Number(trip.cost).toFixed(2)} · ${paid}</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Role</div>
+            <div class="stat-value">Participant</div>
+        </div>
+    `;
+
+    leave_trip_btn.addEventListener("click", async () => {
+        try {
+            const res = await fetch("/registrations/" + String(user_reg_id), { method: "DELETE" });
+            const data = await res.json();
+            console.log(data.message);
+            window.location.href = "my_trips.html";
+        } catch (error) {
+            console.error(error);
+        }
+    });
+}
+
+async function sendAnnouncement() {
+    const btn = document.getElementById("announce-btn");
+    const statusEl = document.getElementById("announce-status");
+    const subject = document.getElementById("announce-subject").value.trim();
+    const message = document.getElementById("announce-message").value.trim();
+
+    if (!subject || !message) {
+        statusEl.textContent = "Subject and message are required.";
+        statusEl.style.color = "#b23b3b";
+        return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Sending…";
+
+    try {
+        const res = await fetch(`/programs/${programId}/announce`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ subject, message })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            statusEl.textContent = `Sent to ${data.sent} participant${data.sent === 1 ? "" : "s"}.`;
+            statusEl.style.color = "#2e7d32";
+            document.getElementById("announce-subject").value = "";
+            document.getElementById("announce-message").value = "";
+            setTimeout(() => { statusEl.textContent = ""; }, 5000);
+        } else {
+            statusEl.textContent = data.message || "Failed to send.";
+            statusEl.style.color = "#b23b3b";
+        }
+    } catch (err) {
+        console.error(err);
+        statusEl.textContent = "Could not reach server.";
+        statusEl.style.color = "#b23b3b";
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "Send to All Participants";
+    }
+}
+
+function escapeHtml(str) {
+    return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
 
  
 

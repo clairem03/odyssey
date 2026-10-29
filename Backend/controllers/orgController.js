@@ -138,3 +138,12 @@ exports.deleteOrganization = async (req, res) => {
     res.status(500).send("Failed to delete organization");
   }
 };
+
+const ownsOrg = async (userId, orgId) => {
+  const result = await pool.query(
+    "SELECT 1 FROM organizations WHERE organization_id = $1 AND user_id = $2",
+    [orgId, userId]
+  );
+  return result.rows.length > 0;
+};
+
