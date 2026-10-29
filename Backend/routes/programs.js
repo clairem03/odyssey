@@ -26,6 +26,7 @@ const orgOrLeader = async (req, res, next) => {
     return res.status(500).json({ message: "Server error" });
   }
 };
+//list of org names
 router.get("/orgnames", programController.getOrgNames);
 
 router.put("/:id", authMiddleware, orgOrLeader, programController.updateProgram);

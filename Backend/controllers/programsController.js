@@ -197,7 +197,7 @@ exports.getOrgPrograms = async (req, res) => {
 exports.getOrgNames =async(req,res)=>{
   try {
     const result = await pool.query(
-      "SELECT organization_id, name FROM organizations ORDER BY name ASC"
+      "SELECT o.organization_id, o.name FROM organizations o ORDER BY name ASC"
     );
     res.json(result.rows);
   } catch (err) {
