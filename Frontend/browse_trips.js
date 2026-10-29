@@ -43,9 +43,7 @@ async function loadPrograms() {
 
 async function loadOrganizations() {
     try {
-        const response = await fetch("/orgnames", {
-            credentials: "include"
-        });
+        const response = await fetch("/orgnames");
 
         if (!response.ok) {
             throw new Error("Failed to load organizations");
