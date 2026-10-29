@@ -43,13 +43,14 @@ async function loadPrograms() {
 
 async function loadOrganizations() {
     try {
-        const response = await fetch("/organizations/", {
+        const response = await fetch("/orgnames", {
             credentials: "include"
         });
 
         if (!response.ok) {
             throw new Error("Failed to load organizations");
         }
+        console.log("response", response);
 
         allOrganizations = await response.json();
 

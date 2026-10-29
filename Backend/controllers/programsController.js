@@ -194,6 +194,19 @@ exports.getOrgPrograms = async (req, res) => {
   }
 };
 
+exports.getOrgNames =async(req,res)=>{
+  try {
+    const result = await pool.query(
+      "SELECT organization_id, name FROM organizations ORDER BY name ASC"
+    );
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to fetch programs");
+  }
+};
+
+
 exports.deleteProgram = async (req, res) => {
   const { id } = req.params;
   try {
