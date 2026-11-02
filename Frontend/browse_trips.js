@@ -11,7 +11,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const role = localStorage.getItem("role");
     const homeLink = document.getElementById("home-link");
     if (homeLink) {
-        homeLink.href = role === "admin" ? "organization_home.html" : "home_traveler.html";
+        homeLink.href = role === "admin" ? "organization_home.html" : "browse_trips.html";
     }
 
     
@@ -74,6 +74,7 @@ function renderCards() {
 
         const r_count = allRegistrations.filter(reg => reg.program_id === program.program_id).length;
         const isFull = r_count >= program.max_participants;
+        if (isFull) return;
 
         const card = document.createElement("article");
         card.classList.add("trip-card-new");
@@ -85,7 +86,7 @@ function renderCards() {
             <div class="trip-card-body">
                 <h3 class="trip-card-name">${program.program_name}</h3>
                 <div class="trip-card-row">
-                    <span class="trip-card-registered">&#9733; ${r_count} registered</span>
+                    <span class="trip-card-registered"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg> ${r_count} / ${program.max_participants}</span>
                     <span class="trip-card-price">$${program.cost}</span>
                 </div>
             </div>
