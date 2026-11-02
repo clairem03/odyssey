@@ -63,7 +63,10 @@ async function loadTripHomePage(){
     const class_pill = isPast ? "pill-full" : "pill-open";
     const days_until = isPast ? "Trip has passed" : `${diffDays} ${diffDays === 1 ? "day" : "days"} until trip`;
 
-    const r_count = registrations.filter(reg => Number(reg.program_id) === Number(programId)).length;
+    const leaderUserIds = new Set(leaders.map(l => Number(l.user_id)));
+    const r_count = registrations.filter(
+        reg => Number(reg.program_id) === Number(programId) && !leaderUserIds.has(Number(reg.user_id))
+    ).length;
     const fill_width = (r_count / trip.max_participants) * 100;
 
     document.getElementById("trip-reg-image").innerHTML =
