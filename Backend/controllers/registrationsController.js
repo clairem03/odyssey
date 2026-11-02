@@ -1,4 +1,5 @@
 const pool = require("../db");
+const { sendEmail } = require("../utils/mailer");
 
 exports.getAllRegistrations = async (req, res) => {
   const { user_id, program_id } = req.query;
@@ -118,6 +119,56 @@ exports.createRegistration = async (req, res) => {
     );
     await client.query("COMMIT");
     res.status(201).json(result.rows[0]);
+
+    // Post-commit emails — fire and forget
+    const newCount = parseInt(countRes.rows[0].count) + 1;
+    const maxParticipants = prog.rows[0].max_participants;
+
+    pool.query(
+      `SELECT u.email, u.first_name, u.last_name,
+              p.program_name, p.start_date, p.end_date, p.cost,
+              o.email AS org_email
+       FROM users u
+       JOIN programs p ON p.program_id = $2
+       JOIN organizations o ON o.organization_id = p.organization_id
+       WHERE u.user_id = $1`,
+      [req.user.id, program_id]
+    ).then(({ rows }) => {
+      if (!rows[0]) return;
+      const { email, first_name, last_name, program_name, start_date, end_date, cost, org_email } = rows[0];
+      const fmt = d => new Date(d).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+
+      sendEmail({
+        to: email,
+        subject: `Registration Confirmed — ${program_name}`,
+        html: `<p>Hi ${first_name},</p>
+               <p>You're registered for <strong>${program_name}</strong>.</p>
+               <p><strong>Dates:</strong> ${fmt(start_date)} – ${fmt(end_date)}</p>
+               <p><strong>Cost:</strong> $${Number(cost).toFixed(2)}</p>
+               <p>Log in to Odyssey to view your trip details.</p>
+               <p>— The Odyssey Team</p>`
+      }).catch(err => console.error("Registration confirmation email failed:", err));
+
+      if (org_email) {
+        sendEmail({
+          to: org_email,
+          subject: `New Registration — ${program_name}`,
+          html: `<p>A new participant has registered for <strong>${program_name}</strong>.</p>
+                 <p><strong>Participant:</strong> ${first_name} ${last_name}</p>
+                 <p>Log in to Odyssey to view the roster.</p>
+                 <p>— Odyssey</p>`
+        }).catch(err => console.error("Org new-registration alert failed:", err));
+
+        if (newCount >= maxParticipants) {
+          sendEmail({
+            to: org_email,
+            subject: `Trip Full — ${program_name}`,
+            html: `<p><strong>${program_name}</strong> has reached its maximum capacity of ${maxParticipants} participants.</p>
+                   <p>— Odyssey</p>`
+          }).catch(err => console.error("Trip full email failed:", err));
+        }
+      }
+    }).catch(err => console.error("Post-registration email query failed:", err));
   } catch (err) {
     await client.query("ROLLBACK").catch(() => {});
     if (err.code === "23505") {
@@ -154,6 +205,31 @@ exports.payRegistrations = async (req, res) => {
     }
     await client.query("COMMIT");
     res.json({ paid: result.rows.map((r) => r.registration_id) });
+
+    // Receipt email — fire and forget
+    pool.query(
+      `SELECT u.email, u.first_name, p.program_name, p.cost, p.start_date
+       FROM registrations r
+       JOIN users u ON u.user_id = r.user_id
+       JOIN programs p ON p.program_id = r.program_id
+       WHERE r.registration_id = ANY($1::int[])`,
+      [unique]
+    ).then(({ rows }) => {
+      if (!rows.length) return;
+      const { email, first_name } = rows[0];
+      const total = rows.reduce((sum, r) => sum + Number(r.cost), 0);
+      const fmt = d => new Date(d).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+      const lines = rows.map(r => `<li>${r.program_name} (${fmt(r.start_date)}) — $${Number(r.cost).toFixed(2)}</li>`).join("");
+      sendEmail({
+        to: email,
+        subject: "Payment Receipt — Odyssey",
+        html: `<p>Hi ${first_name},</p>
+               <p>Your payment has been processed. Here's your receipt:</p>
+               <ul>${lines}</ul>
+               <p><strong>Total: $${total.toFixed(2)}</strong></p>
+               <p>— The Odyssey Team</p>`
+      }).catch(err => console.error("Payment receipt email failed:", err));
+    }).catch(err => console.error("Receipt email query failed:", err));
   } catch (err) {
     await client.query("ROLLBACK").catch(() => {});
     console.error(err);
@@ -167,7 +243,7 @@ exports.updateRegistration = async (req, res) => {
   const { id } = req.params;
   try {
     const existing = await pool.query(
-      "SELECT user_id FROM registrations WHERE registration_id=$1",
+      "SELECT user_id, status AS old_status FROM registrations WHERE registration_id=$1",
       [id]
     );
     if (!existing.rows[0]) {
@@ -183,6 +259,30 @@ exports.updateRegistration = async (req, res) => {
       [status, id]
     );
     res.json(result.rows[0]);
+
+    // Waitlist promotion email — fire and forget
+    if (existing.rows[0].old_status === "waitlisted" && status === "active") {
+      pool.query(
+        `SELECT u.email, u.first_name, p.program_name, p.start_date
+         FROM registrations r
+         JOIN users u ON u.user_id = r.user_id
+         JOIN programs p ON p.program_id = r.program_id
+         WHERE r.registration_id = $1`,
+        [id]
+      ).then(({ rows }) => {
+        if (!rows[0]) return;
+        const { email, first_name, program_name, start_date } = rows[0];
+        const date = new Date(start_date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+        return sendEmail({
+          to: email,
+          subject: `You're In! — ${program_name}`,
+          html: `<p>Hi ${first_name},</p>
+                 <p>Great news! A spot has opened up and you've been confirmed for <strong>${program_name}</strong> (${date}).</p>
+                 <p>Log in to Odyssey to view your trip details.</p>
+                 <p>— The Odyssey Team</p>`
+        });
+      }).catch(err => console.error("Waitlist promotion email failed:", err));
+    }
   } catch (err) {
     console.error(err);
     res.status(500).send("Failed to update registration");
@@ -193,7 +293,11 @@ exports.deleteRegistration = async (req, res) => {
   const { id } = req.params;
   try {
     const existing = await pool.query(
-      "SELECT user_id FROM registrations WHERE registration_id=$1",
+      `SELECT r.user_id, u.email, u.first_name, p.program_name, p.start_date
+       FROM registrations r
+       JOIN users u ON u.user_id = r.user_id
+       JOIN programs p ON p.program_id = r.program_id
+       WHERE r.registration_id = $1`,
       [id]
     );
     if (!existing.rows[0]) {
@@ -205,6 +309,18 @@ exports.deleteRegistration = async (req, res) => {
 
     await pool.query("DELETE FROM registrations WHERE registration_id=$1", [id]);
     res.json({ message: "Registration deleted" });
+
+    // Cancellation confirmation — fire and forget
+    const { email, first_name, program_name, start_date } = existing.rows[0];
+    const date = new Date(start_date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+    sendEmail({
+      to: email,
+      subject: `Registration Cancelled — ${program_name}`,
+      html: `<p>Hi ${first_name},</p>
+             <p>Your registration for <strong>${program_name}</strong> (${date}) has been cancelled.</p>
+             <p>If this was a mistake, log in to Odyssey to re-register.</p>
+             <p>— The Odyssey Team</p>`
+    }).catch(err => console.error("Cancellation email failed:", err));
   } catch (err) {
     console.error(err);
     res.status(500).send("Failed to delete registration");

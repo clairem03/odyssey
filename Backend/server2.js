@@ -24,6 +24,9 @@ app.use((req, res, next) => {
 //Rate limiting
 // const rateLimit = require('express-rate-limit');
 // app.use('/users/login', rateLimit({windowMs: 15 * 60 * 1000, max: 20})); 
+// Background jobs
+require("./utils/scheduler");
+
 // Routes
 app.use("/users", require("./routes/auth"));
 app.use("/users", require("./routes/users"));
