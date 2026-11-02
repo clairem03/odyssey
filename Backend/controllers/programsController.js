@@ -226,7 +226,7 @@ exports.announceToParticipants = async (req, res) => {
     }
 
     const result = await pool.query(
-      `SELECT u.email, u.first_name, p.program_name
+      `SELECT r.user_id, u.email, u.first_name, p.program_name
        FROM registrations r
        JOIN users u ON u.user_id = r.user_id
        JOIN programs p ON p.program_id = r.program_id
@@ -254,7 +254,16 @@ exports.announceToParticipants = async (req, res) => {
       }).catch(err => console.error(`Failed to email ${email}:`, err))
     );
 
-    await Promise.all(sends);
+    // also save an in-app notification per participant (issue #42)
+    const notifies = result.rows.map(({ user_id }) =>
+      pool.query(
+        `INSERT INTO notifications (user_id, program_id, type, title, body)
+         VALUES ($1, $2, 'announcement', $3, $4)`,
+        [user_id, id, subject, message]
+      ).catch(err => console.error(`Failed to save notification for user ${user_id}:`, err))
+    );
+
+    await Promise.all([...sends, ...notifies]);
     res.json({ message: "Announcement sent", sent: result.rows.length });
 
   } catch (err) {

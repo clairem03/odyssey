@@ -10,6 +10,7 @@
 | `programs`            | Trips/programs created by organizations                |
 | `registrations`       | Tracks which users have registered for which programs  |
 | `program_leaders`     | Tracks participants appointed as trip leaders          |
+| `notifications`       | In-app notifications for users (e.g. trip announcements) |
 
 ---
 
@@ -124,6 +125,25 @@ Tracks which participants have been appointed as trip leaders for specific progr
 | `id`         | SERIAL  | Primary key, unique identifier for each record                                         |
 | `program_id` | INTEGER | Foreign key referencing `programs.program_id` — the program the leader is appointed to |
 | `user_id`    | INTEGER | Foreign key referencing `users.user_id` — the participant appointed as leader          |
+
+---
+
+## `notifications`
+
+Stores in-app notifications for users. The first source is trip announcements
+(see `programs.announceToParticipants`); `type` leaves room for other sources
+to be added later without a schema change.
+
+| Column            | Type         | Description                                                            |
+| ------------------ | ------------ | ----------------------------------------------------------------------- |
+| `notification_id` | SERIAL       | Primary key, unique identifier for each notification                   |
+| `user_id`          | INTEGER      | Foreign key referencing `users.user_id` — the recipient                 |
+| `program_id`       | INTEGER      | Foreign key referencing `programs.program_id`, nullable — related trip  |
+| `type`             | VARCHAR(30)  | Notification source, e.g. `announcement`                                |
+| `title`            | VARCHAR(255) | Short title shown in the notification list                              |
+| `body`             | TEXT         | Full notification text                                                  |
+| `is_read`          | BOOLEAN      | Whether the recipient has read it, defaults to `false`                  |
+| `created_at`       | TIMESTAMPTZ  | Timestamp of when the notification was created                         |
 
 ---
 

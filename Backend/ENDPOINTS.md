@@ -69,3 +69,11 @@
 | country | Country |
 | is_verified | Boolean — verified status |
 | is_active | Boolean — active status |
+
+## Notifications (`/notifications`)
+| Method | Path | Who | Description |
+|--------|------|-----|-------------|
+| GET | /notifications | Authenticated | Get the caller's notifications, newest first |
+| GET | /notifications/unread-count | Authenticated | Get the caller's unread notification count |
+| PUT | /notifications/:id/read | Owner | Mark one notification as read |
+| PUT | /notifications/read-all | Authenticated | Mark all of the caller's notifications as read |
