@@ -30,7 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
     homeLink.href = "organization_home.html";
     profileLink.href = "organization_profile.html"
   } else {
-    homeLink.href = "home_traveler.html";
+    homeLink.href = "browse_trips.html";
     profileLink.href = "profile.html"
     
   }

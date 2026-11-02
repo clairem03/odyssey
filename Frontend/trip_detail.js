@@ -182,7 +182,6 @@ function populateRoster(registrations, program) {
     list.querySelectorAll("button[data-reg-id]").forEach(btn => {
         btn.addEventListener("click", () => removeRegistration(btn.dataset.regId));
     });
-    // wire up make trip leader buttons
     list.querySelectorAll("button[data-program-id]").forEach(btn => {
         btn.addEventListener("click", () => {
             const programId = btn.dataset.programId;
@@ -196,21 +195,14 @@ function populateLeaders(leaders) {
     const list = document.getElementById("leader-list");
 
     if (leaders.length === 0) {
-        list.innerHTML = `
-            <p style="color:#666;font-size:13px;">
-                No trip leaders assigned yet.
-            </p>
-        `;
+        list.innerHTML = `<p style="color:#666;font-size:13px;">No trip leaders assigned yet.</p>`;
         return;
     }
 
     list.innerHTML = leaders.map(l => `
         <div class="org-trip-row">
             <div>
-                <strong>
-                    ${escapeHtml(l.first_name || "")}
-                    ${escapeHtml(l.last_name || "")}
-                </strong>
+                <strong>${escapeHtml(l.first_name || "")} ${escapeHtml(l.last_name || "")}</strong>
                 <p>${escapeHtml(l.email || "")}</p>
             </div>
             ${isOrgView ? `<button onclick="removeTripLeader(${l.user_id})">Remove</button>` : ""}
@@ -227,14 +219,14 @@ async function addTripLeader(programId,userId){
             body: JSON.stringify({ user_id: userId })
         });
         if (!res.ok) {
-            throw new Error("Failed to add trip leader");
+            const err = await res.json().catch(() => ({}));
+            showStatus(err.message || "Failed to add trip leader.", true);
+            return;
         }
-        if(res.ok){
-            showStatus("Trip leader added successfully.", false);
-            loadTripDetails();
-        }
+        showStatus("Trip leader added successfully.", false);
+        loadTripDetails();
     } catch (error) {
-        console.error("Error adding trips leader:", error);
+        console.error("Error adding trip leader:", error);
         showStatus("Could not reach the server.", true);
     }
 };
@@ -295,6 +287,7 @@ function wireButtons() {
     document.getElementById("view-as-traveler-btn").addEventListener("click", () => {
         window.location.href=`trip_homepage_register.html?id=${programId}`;
     });
+    document.getElementById("announce-btn").addEventListener("click", sendAnnouncement);
 }
 
 async function saveChanges() {
@@ -381,6 +374,49 @@ async function cancelTrip() {
     } catch (err) {
         console.error(err);
         alert("Could not reach the server.");
+    }
+}
+
+async function sendAnnouncement() {
+    const btn = document.getElementById("announce-btn");
+    const statusEl = document.getElementById("announce-status");
+    const subject = document.getElementById("announce-subject").value.trim();
+    const message = document.getElementById("announce-message").value.trim();
+
+    if (!subject || !message) {
+        statusEl.textContent = "Subject and message are required.";
+        statusEl.style.color = "#b23b3b";
+        return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Sending…";
+
+    try {
+        const res = await fetch(`/programs/${programId}/announce`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ subject, message })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            statusEl.textContent = `Sent to ${data.sent} participant${data.sent === 1 ? "" : "s"}.`;
+            statusEl.style.color = "#2e7d32";
+            document.getElementById("announce-subject").value = "";
+            document.getElementById("announce-message").value = "";
+            setTimeout(() => { statusEl.textContent = ""; }, 5000);
+        } else {
+            statusEl.textContent = data.message || "Failed to send.";
+            statusEl.style.color = "#b23b3b";
+        }
+    } catch (err) {
+        console.error(err);
+        statusEl.textContent = "Could not reach server.";
+        statusEl.style.color = "#b23b3b";
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "Send to All Participants";
     }
 }
 

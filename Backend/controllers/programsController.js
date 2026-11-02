@@ -1,4 +1,5 @@
 const pool = require("../db");
+const { sendEmail } = require("../utils/mailer");
 
 async function isOwner(programId, userId) {
   const orgResult = await pool.query(
@@ -64,9 +65,7 @@ exports.updateProgram = async (req, res) => {
   const { id } = req.params;
   const { program_name, description, max_participants, start_date, end_date, cost, category, image_url, itinerary, packing_list, status } = req.body;
   try {
-    if (!(await isOwner(id, req.user.id))) {
-      return res.status(403).json({ message: "Forbidden" });
-    }
+    // ownership/leader authorization is enforced by the orgOrLeader route middleware
     const result = await pool.query(
       `UPDATE programs SET program_name=$1, description=$2, max_participants=$3, start_date=$4, end_date=$5, cost=$6, category=$7, image_url=$8, itinerary=$9, packing_list=$10, status=$11
        WHERE program_id=$12 RETURNING *`,
@@ -76,6 +75,21 @@ exports.updateProgram = async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).send("Failed to update program");
+  }
+};
+
+exports.getLeadingPrograms = async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT p.* FROM programs p
+       JOIN program_leaders pl ON pl.program_id = p.program_id
+       WHERE pl.user_id = $1`,
+      [req.user.id]
+    );
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to fetch leading programs");
   }
 };
 
@@ -102,13 +116,8 @@ exports.addLeader = async (req, res) => {
   const { id } = req.params;
   const { user_id } = req.body;
 
-  console.log("program_id:", id);
-  console.log("user_id:", user_id);
-
   if (!user_id) {
-    return res.status(400).json({
-      message: "user_id is required"
-    });
+    return res.status(400).json({ message: "user_id is required" });
   }
 
   try {
@@ -131,11 +140,33 @@ exports.addLeader = async (req, res) => {
       [id, user_id]
     );
 
+    // fetch user + program details for the notification email
+    const infoResult = await pool.query(
+      `SELECT u.email, u.first_name, p.program_name, p.start_date
+       FROM users u, programs p
+       WHERE u.user_id = $1 AND p.program_id = $2`,
+      [user_id, id]
+    );
+
+    if (infoResult.rows.length > 0) {
+      const { email, first_name, program_name, start_date } = infoResult.rows[0];
+      const date = new Date(start_date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+      sendEmail({
+        to: email,
+        subject: `You've been assigned as a Trip Leader — ${program_name}`,
+        html: `
+          <p>Hi ${first_name},</p>
+          <p>You've been assigned as a <strong>Trip Leader</strong> for <strong>${program_name}</strong> (${date}).</p>
+          <p>Log in to Odyssey to view and manage your trip.</p>
+          <p>— The Odyssey Team</p>
+        `
+      }).catch(err => console.error("Leader notification email failed:", err));
+    }
+
     res.status(201).json(result.rows[0]);
 
   } catch (err) {
     console.error("ADD LEADER ERROR:", err);
-
     res.status(500).json({
       message: "Failed to add program leader",
       error: err.message,
@@ -201,10 +232,68 @@ exports.deleteProgram = async (req, res) => {
     if (!(await isOwner(id, req.user.id))) {
       return res.status(403).json({ message: "Forbidden" });
     }
+    await pool.query("DELETE FROM program_leaders WHERE program_id = $1", [id]);
+    await pool.query("DELETE FROM registrations WHERE program_id = $1", [id]);
     await pool.query("DELETE FROM programs WHERE program_id = $1", [id]);
     res.json({ message: "Program deleted" });
   } catch (err) {
     console.error(err);
     res.status(500).send("Failed to delete program");
+  }
+};
+
+exports.announceToParticipants = async (req, res) => {
+  const { id } = req.params;
+  const { subject, message } = req.body;
+
+  if (!subject?.trim() || !message?.trim()) {
+    return res.status(400).json({ message: "Subject and message are required" });
+  }
+
+  try {
+    // verify sender is a leader of this program
+    const leaderCheck = await pool.query(
+      "SELECT 1 FROM program_leaders WHERE program_id = $1 AND user_id = $2",
+      [id, req.user.id]
+    );
+    if (leaderCheck.rows.length === 0) {
+      return res.status(403).json({ message: "Only trip leaders can send announcements" });
+    }
+
+    const result = await pool.query(
+      `SELECT u.email, u.first_name, p.program_name
+       FROM registrations r
+       JOIN users u ON u.user_id = r.user_id
+       JOIN programs p ON p.program_id = r.program_id
+       WHERE r.program_id = $1 AND r.status = 'active'`,
+      [id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(200).json({ message: "No active participants to notify", sent: 0 });
+    }
+
+    const programName = result.rows[0].program_name;
+
+    const sends = result.rows.map(({ email, first_name }) =>
+      sendEmail({
+        to: email,
+        subject,
+        html: `
+          <p>Hi ${first_name},</p>
+          <p>${message.replace(/\n/g, "<br>")}</p>
+          <p style="color:#888;font-size:12px;margin-top:24px;">
+            This message was sent by your trip leader for <strong>${programName}</strong> via Odyssey.
+          </p>
+        `
+      }).catch(err => console.error(`Failed to email ${email}:`, err))
+    );
+
+    await Promise.all(sends);
+    res.json({ message: "Announcement sent", sent: result.rows.length });
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to send announcement");
   }
 };
