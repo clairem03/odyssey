@@ -7,6 +7,8 @@ const orgMiddleware = require("../middleware/organization");
 
 
 router.get("/", programController.getAllPrograms);
+//list of org names
+router.get("/orgnames", programController.getOrgNames);
 router.get("/mine", authMiddleware, orgMiddleware, programController.getOrgPrograms);
 router.get("/leading", authMiddleware, programController.getLeadingPrograms);
 router.get("/:id", programController.getProgramById);
@@ -26,8 +28,7 @@ const orgOrLeader = async (req, res, next) => {
     return res.status(500).json({ message: "Server error" });
   }
 };
-//list of org names
-router.get("/orgnames", programController.getOrgNames);
+
 
 router.put("/:id", authMiddleware, orgOrLeader, programController.updateProgram);
 router.delete("/:id", authMiddleware, orgMiddleware, programController.deleteProgram);
