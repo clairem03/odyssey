@@ -7,10 +7,11 @@ const orgMiddleware = require("../middleware/organization");
 
 
 router.get("/", programController.getAllPrograms);
-//list of org names
-router.get("/orgnames", programController.getOrgNames);
+
 router.get("/mine", authMiddleware, orgMiddleware, programController.getOrgPrograms);
 router.get("/leading", authMiddleware, programController.getLeadingPrograms);
+//list of org names
+router.get("/orgnames", programController.getOrgNames);
 router.get("/:id", programController.getProgramById);
 router.post("/", authMiddleware, orgMiddleware, programController.createProgram);
 // org users OR trip leaders can update a program

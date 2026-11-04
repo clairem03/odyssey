@@ -43,7 +43,7 @@ async function loadPrograms() {
 
 async function loadOrganizations() {
     try {
-        const response = await fetch("/orgnames");
+        const response = await fetch("/programs/orgnames");
 
         if (!response.ok) {
             throw new Error("Failed to load organizations");
