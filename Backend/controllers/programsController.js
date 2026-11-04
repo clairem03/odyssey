@@ -194,6 +194,32 @@ exports.getOrgPrograms = async (req, res) => {
   }
 };
 
+exports.getOrgInfo = async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const result = await pool.query(
+      `SELECT o.*
+       FROM organizations o
+       JOIN programs p
+         ON o.organization_id = p.organization_id
+       WHERE p.program_id = $1`,
+      [id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        message: "Organization not found"
+      });
+    }
+
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Failed to fetch organization info");
+  }
+};
+
 exports.getOrgNames =async(req,res)=>{
   try {
     const result = await pool.query(

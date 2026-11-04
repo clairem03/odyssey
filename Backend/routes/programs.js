@@ -12,6 +12,8 @@ router.get("/mine", authMiddleware, orgMiddleware, programController.getOrgProgr
 router.get("/leading", authMiddleware, programController.getLeadingPrograms);
 //list of org names
 router.get("/orgnames", programController.getOrgNames);
+//get org of individual program
+router.get("/:id/orginfo", programController.getOrgInfo);
 router.get("/:id", programController.getProgramById);
 router.post("/", authMiddleware, orgMiddleware, programController.createProgram);
 // org users OR trip leaders can update a program

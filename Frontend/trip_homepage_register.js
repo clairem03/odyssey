@@ -36,6 +36,23 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
+async function getOrgInfo(programId) {
+  try {
+    const response = await fetch(`/programs/${programId}/orginfo`);
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch organization info");
+    }
+
+    const org = await response.json();
+    return org;
+
+  } catch (error) {
+    console.error("Error loading organization:", error);
+    return null;
+  }
+}
+
 async function loadtriphomeWreg(){
     try{
         const response = await fetch("/programs/"+String(programId));
@@ -43,7 +60,13 @@ async function loadtriphomeWreg(){
         const reg_response = await fetch("/registrations");
         const registrations = await reg_response.json();
         console.log(trip);
+        const org = await getOrgInfo(trip.program_id);
 
+        if (org) {
+          console.log(org.name);
+          console.log(org.description);
+          console.log(org.organization_type);
+        }
 
         const startDate = new Date(trip.start_date);
         const endDate = new Date(trip.end_date);
@@ -75,7 +98,7 @@ async function loadtriphomeWreg(){
           </div>
 
           <h1 class="trip-h1">${trip.program_name}</h1>
-          <p class="trip-organizer">Organized by Rec Dept · Led by T. Wilson</p>
+          <p class="trip-organizer">Organized by ${org.name}</p>
 
           <div class="trip-stats">
             <div class="stat-box">
