@@ -81,6 +81,37 @@ exports.updateUser = async (req, res) => {
   }
 };
 
+exports.changePassword = async (req, res) => {
+  const { id } = req.params;
+
+  if (String(req.user.id) !== String(id)) {
+    return res.status(403).json({ message: "Forbidden" });
+  }
+
+  const { current_password, new_password } = req.body;
+  if (!current_password?.trim() || !new_password?.trim()) {
+    return res.status(400).json({ message: "Current and new password are required" });
+  }
+  if (new_password.length < 8) {
+    return res.status(400).json({ message: "New password must be at least 8 characters" });
+  }
+
+  try {
+    const result = await pool.query("SELECT password_hash FROM users WHERE user_id = $1", [id]);
+    const user = result.rows[0];
+    if (!user || !(await bcrypt.compare(current_password, user.password_hash))) {
+      return res.status(401).json({ message: "Current password is incorrect" });
+    }
+
+    const newHash = await bcrypt.hash(new_password, 10);
+    await pool.query("UPDATE users SET password_hash = $1 WHERE user_id = $2", [newHash, id]);
+    res.json({ message: "Password updated" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Failed to change password" });
+  }
+};
+
 exports.deleteUser = async (req, res) => {
   const { id } = req.params;
 
