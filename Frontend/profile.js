@@ -12,7 +12,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     loadDefault();
     loadDeleteButton();
     loadLogoutButton();
-    loadPasswordButton();
 });
 
 async function loadUserAvatar() {
@@ -263,49 +262,6 @@ async function loadDefault(){
        
     });
 
-}
-
-async function loadPasswordButton(){
-    const savePasswordBtn = document.getElementById("save-password-btn");
-    const currentPasswordInput = document.getElementById("current-password");
-    const newPasswordInput = document.getElementById("new-password");
-
-    savePasswordBtn.addEventListener("click", async function(){
-        const currentPassword = currentPasswordInput.value;
-        const newPassword = newPasswordInput.value;
-
-        if (!currentPassword || !newPassword) {
-            alert("Please fill in both password fields.");
-            return;
-        }
-        if (newPassword.length < 8) {
-            alert("New password must be at least 8 characters.");
-            return;
-        }
-
-        try {
-            const response = await fetch("/users/" + String(userId) + "/password", {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                credentials: "include",
-                body: JSON.stringify({
-                    current_password: currentPassword,
-                    new_password: newPassword
-                })
-            });
-            const data = await response.json();
-            if (response.ok) {
-                alert("Password updated!");
-                currentPasswordInput.value = "";
-                newPasswordInput.value = "";
-            } else {
-                alert(data.message || "Something went wrong");
-            }
-        } catch (error) {
-            console.error(error);
-            alert("Something went wrong");
-        }
-    });
 }
 
 async function loadDeleteButton(){
