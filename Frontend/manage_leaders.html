@@ -2,84 +2,124 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Recreation Program — Manage Trip Leaders</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Odyssey — Manage Trip Leaders</title>
   <link rel="stylesheet" href="css/styles.css">
-
-
 </head>
 <body>
 
 <header class="app-header">
-  <a href="organization_home.html" class="brand" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;">
-    <img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;">
-    <span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span>
+  <a id="home-link" href="organization_home.html" class="brand">
+    <img src="./images/odyssey-logo.png" alt="Odyssey Logo">
+    <span class="brand-name">ODYSSEY</span>
   </a>
-  <div class="top-nav"></div>
-  <div class="profile-header"><a href="organization_profile.html" class="avatar" title="Profile" style="text-decoration:none;margin-left:auto;"></a></div>
+  <nav class="top-nav">
+    <a href="organization_home.html">Dashboard</a>
+    <a href="create_trip.html">Create Trip</a>
+    <a href="manage_leaders.html" class="active">Trip Leaders</a>
+  </nav>
+  <a href="organization_profile.html" class="avatar" title="Profile"></a>
 </header>
 
-<main class="page">
+<main class="org-page">
 
-  <div style="margin-bottom:8px;">
-    <a href="organization_home.html" style="font-size:13px;color:#666;">← Back to Organization Home</a>
+  <a href="organization_home.html" class="org-back">← Back to Organization Home</a>
+
+  <div class="org-head">
+    <div>
+      <h1 class="page-title">Manage Trip Leaders</h1>
+      <p class="page-subtitle">Build your leader pool and assign leaders to trips.</p>
+    </div>
   </div>
 
-  <h1 class="page-title">Manage Trip Leaders</h1>
-  <p class="page-subtitle">Invite leaders, manage your roster, and assign them to trips</p>
-
   <!-- Summary stats -->
-  <section class="org-summary-grid" style="margin-top:18px;">
-    <div class="stat-box">
-      <strong>Active Leaders</strong>
-      <p id="stat-active-leaders">0 in your roster</p>
+  <section class="org-stats">
+    <div class="org-stat org-stat-accent">
+      <span class="org-stat-label">Leader pool</span>
+      <span class="org-stat-value" id="stat-active-leaders">0</span>
+      <span class="org-stat-sub">in your roster</span>
     </div>
-    <div class="stat-box">
-      <strong>Pending Invitations</strong>
-      <p id="stat-pending">0 awaiting response</p>
+    <div class="org-stat">
+      <span class="org-stat-label">Your trips</span>
+      <span class="org-stat-value" id="stat-pending">—</span>
+      <span class="org-stat-sub">leaders can be assigned to</span>
     </div>
-    <div class="stat-box">
-      <strong>Active Assignments</strong>
-      <p id="stat-assignments">0 leader–trip pairings</p>
-    </div>
-  </section>
-
-  <!-- Add to Leader Pool -->
-  <section class="about-box" style="margin-top:24px;">
-    <h2 style="margin-top:0;">Add to Leader Pool</h2>
-    <p style="color:#666;font-size:13px;margin-top:0;">
-      Search for a user by name or email to add them to your organization's leader pool.
-    </p>
-    <input class="search-bar" id="user-search" type="text" placeholder="Search by name or email..." style="margin-bottom:8px;">
-    <div id="search-results"></div>
-    <p id="add-status" style="margin-top:8px;font-size:13px;"></p>
-  </section>
-
-  <!-- Trip Leader Bank -->
-  <section class="about-box" style="margin-top:24px;">
-    <h2 style="margin-top:0;">Trip Leader Bank</h2>
-    <p style="color:#666;font-size:13px;margin-top:0;">
-      Your organization's pool of past and current trip leaders. Use the search to find someone, then assign them to a trip.
-    </p>
-    <input class="search-bar" id="leader-search" type="text" placeholder="Search by name or email...">
-    <div id="leader-list">
-      <p class="empty-state">Loading leaders...</p>
+    <div class="org-stat">
+      <span class="org-stat-label">Upcoming trips</span>
+      <span class="org-stat-value" id="stat-assignments">—</span>
+      <span class="org-stat-sub">haven't started yet</span>
     </div>
   </section>
 
+  <div class="org-two-col">
+
+    <!-- Add to Leader Pool -->
+    <section class="org-panel">
+      <div class="panel-head">
+        <h2>Add to leader pool</h2>
+        <p>Search for a user by name or email to add them to your organization's pool.</p>
+      </div>
+      <input class="search-bar" id="user-search" type="text" placeholder="Search by name or email...">
+      <div id="search-results"></div>
+      <p class="org-form-status" id="add-status"></p>
+    </section>
+
+    <!-- Trip Leader Bank -->
+    <section class="org-panel">
+      <div class="panel-head">
+        <h2>Trip leader bank</h2>
+        <p>Your pool of past and current leaders. Assign them to one or more trips.</p>
+      </div>
+      <input class="search-bar" id="leader-search" type="text" placeholder="Filter your leaders...">
+      <div id="leader-list">
+        <p class="org-empty">Loading leaders...</p>
+      </div>
+    </section>
+
+  </div>
 
 </main>
 
 <!-- Assign to Trip Modal -->
-<div class="modal-overlay" id="assign-modal">
+<div class="modal-overlay org-modal" id="assign-modal">
   <div class="modal-box">
     <h2 id="modal-title">Assign to Trip</h2>
     <p class="modal-sub" id="modal-subtitle"></p>
     <div id="modal-trip-list"></div>
     <div class="modal-actions">
-      <button class="btn" id="modal-cancel" type="button">Done</button>
+      <button class="btn btn-primary" id="modal-cancel" type="button">Done</button>
     </div>
   </div>
 </div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="brand brand-light">
+        <img src="./images/odyssey-logo.png" alt="Odyssey Logo">
+        <span class="brand-name">ODYSSEY</span>
+      </div>
+      <p>An outdoor adventure platform connecting participants with guided trips, skill clinics, and wilderness expeditions.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Organization</h4>
+      <a href="organization_home.html">Dashboard</a>
+      <a href="create_trip.html">Create a trip</a>
+      <a href="manage_leaders.html">Trip leaders</a>
+      <a href="organization_profile.html">Organization profile</a>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <a href="#">Safety guidelines</a>
+      <a href="#">Refund &amp; cancel policy</a>
+      <a href="#">Contact Adventure Rec</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Odyssey</span>
+    <span>Privacy Policy · Terms of Use</span>
+  </div>
+</footer>
 
 <script src="./js/auth.js"></script>
 <script src="manage_leaders.js"></script>

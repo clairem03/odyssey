@@ -13,22 +13,23 @@ async function loadRegistrations(){
     const response = await fetch("/registrations/full");
     const registrations = await response.json();
 
-    let trip_title = document.getElementById("trip-title");
-    trip_title.innerHTML = ` ${programName}`;
-    
+    document.getElementById("trip-title").textContent = programName || "Trip Roster";
+    document.getElementById("manage-trip-link").href = `trip_detail.html?id=${encodeURIComponent(programId)}`;
+
     let table_container = document.getElementById("rosterBody")
-    table_container.innerHTML = ` `
+    table_container.innerHTML = ""
+    let count = 0;
 
      for (const registration of registrations){
-        const r_pid = registration.program_id; 
+        const r_pid = registration.program_id;
         if ((Number(programId) === Number(r_pid))&&(registration.status==="active")) {
             let reg_user = registration.user_id;
             const u_response = await fetch(`/users/${reg_user}`, {
                 credentials: "include"
             });
             if (!u_response.ok) {
-                const text = await response.text();
-                console.error("Server error:", response.status, text);
+                const text = await u_response.text();
+                console.error("Server error:", u_response.status, text);
                 return;
             }
             let user = await u_response.json();
@@ -43,23 +44,35 @@ async function loadRegistrations(){
             let user_info = await s_response.json();
 
             const row = document.createElement("tr");
+            const first = user.first_name ?? "";
+            const last = user.last_name ?? "";
+            const initials = ((first[0] ?? "") + (last[0] ?? "")).toUpperCase() || "?";
 
             row.innerHTML = `
-                <td><button class="btn">Delete Registered User</button></td>
-                <td>${user.first_name ?? ""}</td>
-                <td>${user.last_name ?? ""}</td>
-                <td>${user.email ?? ""}</td>
-                <td>${user_info.dietary_restrictions ?? ""}</td>
-                <td>${user_info.medical_information ?? ""}</td>
-                <td>${user_info.emergency_contact_name ?? ""}</td>
-                <td>${user_info.emergency_contact_phone ?? ""}</td>
+                <td>
+                    <div class="org-person">
+                        <div class="org-person-avatar">${escapeHtml(initials)}</div>
+                        <div class="org-person-info">
+                            <div class="org-person-name">${escapeHtml(first)} ${escapeHtml(last)}</div>
+                            <div class="org-person-meta">${escapeHtml(user.email ?? "")}</div>
+                        </div>
+                    </div>
+                </td>
+                <td>${cell(user_info.dietary_restrictions)}</td>
+                <td>${cell(user_info.medical_information)}</td>
+                <td>
+                    ${cell(user_info.emergency_contact_name)}
+                    ${user_info.emergency_contact_phone ? `<div class="org-person-meta">${escapeHtml(user_info.emergency_contact_phone)}</div>` : ""}
+                </td>
+                <td style="text-align:right;"><button class="btn-danger btn-sm" type="button">Remove</button></td>
             `;
 
             const button = row.querySelector("button");
 
             button.addEventListener("click", async() => {
+                if (!confirm(`Remove ${first} ${last} from this trip?`)) return;
                 try{
-                
+
                     const res = await fetch(`/registrations/${registration.registration_id}`, {
                         method: "DELETE"
                     });
@@ -68,14 +81,32 @@ async function loadRegistrations(){
                     } else {
                         alert("Failed to remove participant.");
                     }
-   
+
                 }catch(error){
                     console.log(error);
                 }
             });
 
             table_container.appendChild(row);
-
+            count++;
         }
      }
-};
+
+    document.getElementById("roster-count").textContent =
+        `${count} ${count === 1 ? "participant" : "participants"} registered`;
+    document.getElementById("roster-empty").style.display = count === 0 ? "" : "none";
+    document.getElementById("rosterTable").style.display = count === 0 ? "none" : "";
+}
+
+function cell(val){
+    return val ? escapeHtml(val) : `<span class="org-table-muted">—</span>`;
+}
+
+function escapeHtml(str) {
+    return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}

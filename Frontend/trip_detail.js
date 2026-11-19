@@ -116,6 +116,23 @@ function applyReadOnlyView() {
     document.getElementById("save-trip-btn").style.display = "none";
     document.getElementById("revert-btn").style.display = "none";
     document.getElementById("cancel-trip-btn").style.display = "none";
+
+    // trip leaders are travelers, so give them the traveler nav instead of the org one
+    document.getElementById("top-nav").innerHTML = `
+        <a href="browse_trips.html">Browse Trips</a>
+        <a href="my_trips.html" class="active">My Trips</a>
+    `;
+    document.getElementById("home-link").href = "browse_trips.html";
+    document.getElementById("header-avatar").href = "profile.html";
+    const back = document.getElementById("back-link");
+    back.href = "my_trips.html";
+    back.textContent = "← Back to My Trips";
+    document.getElementById("footer-links").innerHTML = `
+        <h4>Quick links</h4>
+        <a href="browse_trips.html">Explore all trips</a>
+        <a href="my_trips.html">My trips</a>
+        <a href="profile.html">Profile</a>
+    `;
 }
 
 function populateForm(program) {
@@ -134,6 +151,13 @@ function populateForm(program) {
     setValue("itinerary", program.itinerary);
     setValue("packingList", program.packing_list);
     setValue("tripImage", program.image_url);
+
+    // hero banner
+    const hero = document.getElementById("trip-hero");
+    const imgUrl = program.image_url || "images/trip-demo.jpg";
+    hero.style.backgroundImage = `url("${String(imgUrl).replace(/"/g, "%22")}"), url("images/trip-demo.jpg")`;
+    const meta = [formatDateRange(program.start_date, program.end_date), program.category].filter(Boolean).join(" · ");
+    document.getElementById("hero-meta").textContent = meta;
 }
 
 function populateSummary(program) {
@@ -141,14 +165,23 @@ function populateSummary(program) {
     const today = new Date();
     const daysUntil = Math.ceil((start - today) / (1000 * 60 * 60 * 24));
 
-    document.getElementById("stat-status").textContent = program.status || "open";
+    const status = program.status || "open";
+    document.getElementById("stat-status").textContent = status;
 
+    const pill = document.getElementById("hero-status");
+    pill.textContent = status;
+
+    const daysEl = document.getElementById("stat-days");
+    const daysSub = document.getElementById("stat-days-sub");
     if (daysUntil > 0) {
-        document.getElementById("stat-days").textContent = `${daysUntil} ${daysUntil === 1 ? "day" : "days"}`;
+        daysEl.textContent = daysUntil;
+        daysSub.textContent = `${daysUntil === 1 ? "day" : "days"} until departure`;
     } else if (daysUntil === 0) {
-        document.getElementById("stat-days").textContent = "Starts today";
+        daysEl.textContent = "Today";
+        daysSub.textContent = "trip starts today";
     } else {
-        document.getElementById("stat-days").textContent = "Trip has started / ended";
+        daysEl.textContent = "—";
+        daysSub.textContent = "trip has started or ended";
     }
 }
 
@@ -156,22 +189,29 @@ function populateRoster(registrations, program) {
     const list = document.getElementById("roster-list");
     const countEl = document.getElementById("stat-registrations");
 
-    countEl.textContent = `${registrations.length} / ${program.max_participants || "?"} registered`;
+    countEl.textContent = `${registrations.length} / ${program.max_participants || "?"}`;
+    document.getElementById("roster-sub").textContent =
+        `${registrations.length} ${registrations.length === 1 ? "traveler" : "travelers"} signed up for this trip.`;
 
     if (registrations.length === 0) {
-        list.innerHTML = `<p style="color:#666;font-size:13px;">No participants registered yet.</p>`;
+        list.innerHTML = `<p class="org-empty">No participants registered yet.</p>`;
         return;
     }
 
     list.innerHTML = registrations.map(r => `
-        <div class="org-trip-row">
-            <div>
-                <strong>${escapeHtml(r.first_name || "")} ${escapeHtml(r.last_name || "")}</strong>
-                <p>${escapeHtml(r.email || "")} · Status: ${escapeHtml(r.status || "active")} · ${r.paid ? "Paid" : "Unpaid"}</p>
+        <div class="org-person">
+            <div class="org-person-avatar">${escapeHtml(initials(r.first_name, r.last_name))}</div>
+            <div class="org-person-info">
+                <div class="org-person-name">${escapeHtml(r.first_name || "")} ${escapeHtml(r.last_name || "")}
+                    <span class="org-pill ${r.paid ? "org-pill-green" : "org-pill-red"}">${r.paid ? "Paid" : "Unpaid"}</span>
+                </div>
+                <div class="org-person-meta">${escapeHtml(r.email || "")}</div>
             </div>
             ${isOrgView ? `
-            <button class="btn" data-program-id="${programId}" data-user-id="${r.user_id}">Make Trip Leader</button>
-            <button class="btn" data-reg-id="${r.registration_id}" type="button">Remove</button>
+            <div class="org-person-actions">
+                <button class="btn btn-sm" data-program-id="${programId}" data-user-id="${r.user_id}" type="button">Make leader</button>
+                <button class="btn-danger btn-sm" data-reg-id="${r.registration_id}" type="button">Remove</button>
+            </div>
             ` : ""}
         </div>
     `).join("");
@@ -195,17 +235,21 @@ function populateLeaders(leaders) {
     const list = document.getElementById("leader-list");
 
     if (leaders.length === 0) {
-        list.innerHTML = `<p style="color:#666;font-size:13px;">No trip leaders assigned yet.</p>`;
+        list.innerHTML = `<p class="org-empty">No trip leaders assigned yet.</p>`;
         return;
     }
 
     list.innerHTML = leaders.map(l => `
-        <div class="org-trip-row">
-            <div>
-                <strong>${escapeHtml(l.first_name || "")} ${escapeHtml(l.last_name || "")}</strong>
-                <p>${escapeHtml(l.email || "")}</p>
+        <div class="org-person">
+            <div class="org-person-avatar">${escapeHtml(initials(l.first_name, l.last_name))}</div>
+            <div class="org-person-info">
+                <div class="org-person-name">${escapeHtml(l.first_name || "")} ${escapeHtml(l.last_name || "")}</div>
+                <div class="org-person-meta">${escapeHtml(l.email || "")}</div>
             </div>
-            ${isOrgView ? `<button onclick="removeTripLeader(${l.user_id})">Remove</button>` : ""}
+            ${isOrgView ? `
+            <div class="org-person-actions">
+                <button class="btn-danger btn-sm" type="button" onclick="removeTripLeader(${Number(l.user_id)})">Remove</button>
+            </div>` : ""}
         </div>
     `).join("");
 }
@@ -340,7 +384,7 @@ async function saveChanges() {
             const updated = await res.json();
             originalProgram = updated;
             populateSummary(updated);
-            document.getElementById("trip-title").textContent = updated.program_name;
+            populateForm(updated);
             showStatus("Changes saved successfully.", false);
         } else {
             showStatus("Failed to save changes.", true);
@@ -451,6 +495,27 @@ function showStatus(msg, isError) {
     if (!isError) {
         setTimeout(() => { el.textContent = ""; }, 3500);
     }
+}
+
+function initials(first, last) {
+    return ((first?.[0] ?? "") + (last?.[0] ?? "")).toUpperCase() || "?";
+}
+
+function formatDateRange(startDate, endDate) {
+    const start = new Date(startDate);
+    const end = new Date(endDate || startDate);
+    if (isNaN(start)) return "";
+
+    const startMonth = start.toLocaleString("default", { month: "short" });
+    const endMonth = end.toLocaleString("default", { month: "short" });
+    const year = end.getFullYear();
+
+    if (startMonth === endMonth) {
+        return start.getDate() === end.getDate()
+            ? `${startMonth} ${start.getDate()}, ${year}`
+            : `${startMonth} ${start.getDate()}–${end.getDate()}, ${year}`;
+    }
+    return `${startMonth} ${start.getDate()} – ${endMonth} ${end.getDate()}, ${year}`;
 }
 
 function escapeHtml(str) {
