@@ -71,7 +71,7 @@ async function loadTripHomePage(){
 
     const heroEl = document.getElementById("trip-reg-image");
     const heroImgUrl = trip.image_url || "images/trip-demo.jpg";
-    heroEl.style.backgroundImage = `url("${heroImgUrl.replace(/"/g, "%22")}"), url("images/trip-demo.jpg")`;
+    heroEl.innerHTML = `<img src="${heroImgUrl}" alt="${trip.program_name}" onerror="this.src='images/trip-demo.jpg'">`;
 
     const statsHtml = `
         <div class="trip-tags">

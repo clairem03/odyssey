@@ -73,7 +73,7 @@ async function loadtriphomeWreg(){
 
         const trip_image_container = document.getElementById("trip-hero-image");
         const heroImgUrl = trip.image_url || "images/trip-demo.jpg";
-        trip_image_container.style.backgroundImage = `url("${heroImgUrl.replace(/"/g, "%22")}"), url("images/trip-demo.jpg")`;
+        trip_image_container.innerHTML = `<img src="${heroImgUrl}" alt="${trip.program_name}" onerror="this.src='images/trip-demo.jpg'">`;
 
         const trip_content_container = document.getElementById("trip-left-prereg");
 
