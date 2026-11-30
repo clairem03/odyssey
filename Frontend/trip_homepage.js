@@ -69,8 +69,9 @@ async function loadTripHomePage(){
     ).length;
     const fill_width = (r_count / trip.max_participants) * 100;
 
-    document.getElementById("trip-reg-image").innerHTML =
-        `<img src="${trip.image_url}" alt="${trip.program_name}">`;
+    const heroEl = document.getElementById("trip-reg-image");
+    const heroImgUrl = trip.image_url || "images/trip-demo.jpg";
+    heroEl.style.backgroundImage = `url("${heroImgUrl.replace(/"/g, "%22")}"), url("images/trip-demo.jpg")`;
 
     const statsHtml = `
         <div class="trip-tags">

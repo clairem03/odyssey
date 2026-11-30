@@ -124,7 +124,7 @@ function buildTripCard(prog, pid, type, registration) {
 
     card.innerHTML = `
         <div class="mt-card-media">
-            <img class="mt-card-img" src="${prog.image_url}" alt="${prog.program_name}">
+            <img class="mt-card-img" src="${prog.image_url || 'images/trip-demo.jpg'}" alt="${prog.program_name}">
             <span class="mt-badge mt-badge-${status_key}">${status_text}</span>
             <div class="mt-card-overlay">
                 <h2 class="mt-card-title">${prog.program_name}</h2>
@@ -136,6 +136,9 @@ function buildTripCard(prog, pid, type, registration) {
             <button class="btn mt-card-btn" type="button">${button_text}</button>
         </div>
     `;
+
+    const cardImg = card.querySelector(".mt-card-img");
+    cardImg.onerror = () => { cardImg.onerror = null; cardImg.src = "images/trip-demo.jpg"; };
 
     card.querySelector("button").addEventListener("click", () => {
         window.location.href = `trip_homepage.html?id=${pid}`;
