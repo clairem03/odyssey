@@ -75,9 +75,12 @@ exports.getRegistrationById = async (req, res) => {
 };
 
 exports.createRegistration = async (req, res) => {
-  const { program_id } = req.body;
+  const { program_id, waiver } = req.body;
   if (!program_id) {
     return res.status(400).json({ message: "program_id is required" });
+  }
+  if (waiver !== true) {
+    return res.status(400).json({ message: "You must agree to the waiver to register" });
   }
   const client = await pool.connect();
   try {
@@ -111,11 +114,13 @@ exports.createRegistration = async (req, res) => {
       return res.status(409).json({ message: "User is already registered for this program" });
     }
 
+    // waiver records *when* the user agreed; registrations.waiver is just checked for
+    // truthiness elsewhere (e.g. organization_profile.js's "forms pending" count).
     const result = await client.query(
-      `INSERT INTO registrations (user_id, program_id, status)
-       VALUES ($1, $2, $3)
-       RETURNING registration_id, user_id, program_id, registration_date, status`,
-      [req.user.id, program_id, "active"]
+      `INSERT INTO registrations (user_id, program_id, status, waiver)
+       VALUES ($1, $2, $3, $4)
+       RETURNING registration_id, user_id, program_id, registration_date, status, waiver`,
+      [req.user.id, program_id, "active", new Date().toISOString()]
     );
     await client.query("COMMIT");
     res.status(201).json(result.rows[0]);

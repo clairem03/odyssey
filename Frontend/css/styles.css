@@ -2093,3 +2093,398 @@ tr:nth-child(even) {
   .activity-list,
   .account-features { grid-template-columns: 1fr; }
 }
+/* ============================================================
+   ORGANIZATION LEADER REDESIGN
+   Org pages (home, create trip, trip detail, roster, manage
+   leaders, org profile) styled to match My Trips / Browse.
+   Everything is scoped to .org-page / .org-* so traveler
+   pages are unaffected.
+============================================================ */
+.org-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 40px 40px 64px;
+  width: 100%;
+}
+.org-page-narrow { max-width: 900px; }
+
+.org-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.org-head .page-title { font-size: 30px; letter-spacing: -0.3px; }
+.org-head .page-subtitle { font-size: 14px; margin: 8px 0 0; }
+.org-head-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.org-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+.org-back:hover { color: var(--green-dark); }
+
+/* Buttons inside org pages get a little more room */
+.org-page .btn,
+.org-modal .btn {
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.org-page .btn-primary:hover { background: var(--green-dark); border-color: var(--green-dark); }
+.org-page .btn-danger {
+  width: auto;
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.org-page a.primary-btn { display: inline-block; text-align: center; }
+.org-page .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+/* Stat tiles */
+.org-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.org-stat {
+  background: var(--surface);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.org-stat-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.org-stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text);
+}
+.org-stat-sub { font-size: 13px; color: var(--muted); }
+
+.org-stat-accent {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+.org-stat-accent .org-stat-label,
+.org-stat-accent .org-stat-sub { color: rgba(255, 255, 255, 0.8); }
+.org-stat-accent .org-stat-value { color: #fff; }
+
+/* Panels */
+.org-panel {
+  background: var(--surface);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 24px 28px;
+}
+.org-panel .panel-head { padding-bottom: 14px; margin-bottom: 16px; }
+.org-panel .panel-head h2 { font-size: 18px; }
+.org-panel .panel-head + label,
+.org-panel .panel-head + .two-col label { margin-top: 0; }
+
+.org-stack { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+.org-field-hint { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
+.org-field-hint a { color: var(--green-dark); font-weight: 600; }
+.org-field-hint a:hover { text-decoration: underline; }
+
+.org-form-status { margin: 10px 0 0; font-size: 13px; min-height: 18px; }
+.org-form-actions { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+.org-form-actions .primary-btn { flex: 1; min-width: 160px; }
+
+.org-page input.org-invalid,
+.org-page textarea.org-invalid { border-color: var(--danger); box-shadow: 0 0 0 3px var(--danger-soft); }
+
+/* Trip cards (reuse .mt-card from My Trips) */
+.mt-badge-full { background: var(--danger); }
+
+.org-card-body {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: auto;
+}
+.org-card-fill-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted);
+}
+.org-card-fill-row strong { color: var(--text); font-weight: 600; }
+.org-card .progress-track { margin: 6px 0 0; height: 6px; background: #e6e9e2; }
+.org-card-actions { display: flex; gap: 8px; }
+.org-card-actions .btn { flex: 1; text-align: center; }
+
+/* Create trip layout + live preview */
+.org-form-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
+  align-items: start;
+}
+.org-preview { position: sticky; top: 24px; }
+.org-preview-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+.org-preview .mt-card-media { cursor: default; }
+.org-preview-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Trip detail hero */
+.org-hero {
+  position: relative;
+  border-radius: var(--radius);
+  overflow: hidden;
+  min-height: 230px;
+  background: #2d3a2f center / cover no-repeat;
+  color: #fff;
+  display: flex;
+  align-items: flex-end;
+  padding: 28px 32px;
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+}
+.org-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(10, 18, 12, 0.88) 0%, rgba(10, 18, 12, 0.45) 55%, rgba(10, 18, 12, 0.15) 100%);
+}
+.org-hero-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.org-hero .org-back { color: rgba(255, 255, 255, 0.85); }
+.org-hero .org-back:hover { color: #fff; }
+.org-hero-title { margin: 8px 0 6px; font-size: 30px; font-weight: 700; letter-spacing: -0.3px; line-height: 1.2; }
+.org-hero-meta { margin: 0; font-size: 14px; opacity: 0.85; }
+.org-hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.org-hero .btn {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #fff;
+}
+.org-hero .btn:hover { background: rgba(255, 255, 255, 0.26); border-color: #fff; }
+.org-hero .btn-danger {
+  background: #fff;
+  border-color: #fff;
+  color: var(--danger);
+}
+.org-hero .btn-danger:hover { background: var(--danger-soft); }
+
+.org-detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* Pills */
+.org-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: #eef0ea;
+  color: var(--muted);
+  text-transform: capitalize;
+}
+.org-pill-green { background: var(--green-soft); color: var(--green-dark); }
+.org-pill-red { background: var(--danger-soft); color: var(--danger); }
+.org-hero .org-pill { background: rgba(255, 255, 255, 0.92); color: var(--green-dark); }
+
+/* People rows (participants, leaders, search results) */
+.org-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--card-line);
+}
+.org-person:first-child { border-top: none; padding-top: 0; }
+.org-person-avatar {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+.org-person-info { flex: 1; min-width: 0; }
+.org-person-name {
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.org-person-meta {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.org-person-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+.org-empty { margin: 0; padding: 6px 0; font-size: 13px; color: var(--muted); }
+
+/* Search inputs */
+.org-page .search-bar {
+  padding: 10px 12px 10px 36px;
+  border: 1px solid var(--input-line);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236b716c' stroke-width='2' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 12px center;
+  margin-bottom: 14px;
+}
+.org-page .search-bar:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px var(--green-soft); }
+
+.org-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+/* Roster table */
+.org-table-wrap { overflow-x: auto; margin: 0 -28px -24px; }
+.org-table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 13.5px; }
+.org-table th,
+.org-table td {
+  border: none;
+  border-bottom: 1px solid var(--card-line);
+  padding: 12px 14px;
+  text-align: left;
+  vertical-align: middle;
+}
+.org-table th {
+  background: var(--green-tint);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.org-table th:first-child,
+.org-table td:first-child { padding-left: 28px; }
+.org-table th:last-child,
+.org-table td:last-child { padding-right: 28px; }
+.org-table tr:nth-child(even) { background: transparent; }
+.org-table tbody tr:hover td { background: var(--green-tint); }
+.org-table tbody tr:last-child td { border-bottom: none; }
+.org-table .org-person { padding: 0; border: none; }
+.org-table .org-person-meta { white-space: normal; }
+.org-table-muted { color: var(--muted); }
+
+/* Modal (manage leaders) */
+.org-modal .modal-box {
+  border-radius: var(--radius);
+  padding: 26px 28px;
+  box-shadow: 0 20px 50px rgba(10, 18, 12, 0.25);
+}
+.org-modal .modal-box h2 { font-size: 19px; font-weight: 600; }
+.org-modal .modal-trip-option {
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  transition: border-color 0.15s, background 0.15s;
+}
+.org-modal .modal-trip-option:hover { background: var(--green-tint); border-color: var(--green); }
+.org-modal .modal-trip-option.assigned { background: var(--green-soft); border-color: var(--green); }
+.org-modal .modal-trip-option p { color: var(--muted) !important; }
+
+/* Org profile tweaks */
+.profile-panel .org-stats { margin-bottom: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.org-trip-list-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 12px;
+  margin: 0 -12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.org-trip-list-row + .org-trip-list-row { border-top: 1px solid var(--card-line); }
+.org-trip-list-row:hover { background: var(--green-tint); }
+.org-trip-list-row p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.org-trip-list-right { text-align: right; flex-shrink: 0; }
+
+@media (max-width: 900px) {
+  .org-page { padding: 24px 20px 48px; }
+  .org-form-layout,
+  .org-detail-layout,
+  .org-two-col { grid-template-columns: 1fr; }
+  .org-preview { position: static; }
+  .org-hero { padding: 22px 20px; min-height: 200px; }
+  .org-hero-title { font-size: 24px; }
+  .org-panel { padding: 20px; }
+  .org-table-wrap { margin: 0 -20px -20px; }
+  .org-table th:first-child, .org-table td:first-child { padding-left: 20px; }
+  .org-person { flex-wrap: wrap; }
+  .org-person-actions { width: 100%; justify-content: flex-start; padding-left: 50px; }
+}
+
+@media (max-width: 600px) {
+  .org-stats { grid-template-columns: 1fr 1fr; }
+  .org-stat-value { font-size: 24px; }
+  .profile-panel .org-stats { grid-template-columns: 1fr; }
+}
+
+/* Small screens: keep the header on one row with 3 nav links */
+@media (max-width: 600px) {
+  .app-header { padding: 0 16px; grid-template-columns: auto 1fr auto; gap: 10px; }
+  .app-header .brand-name { display: none; }
+  .app-header .brand img { height: 36px; }
+  .top-nav { gap: 14px; }
+  .top-nav a { font-size: 13px; white-space: nowrap; }
+}
