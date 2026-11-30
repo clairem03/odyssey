@@ -1,3 +1,5 @@
 node_modules/
 client/build/
 .env
+Backend/uploads/trips/*
+!Backend/uploads/trips/.gitkeep
