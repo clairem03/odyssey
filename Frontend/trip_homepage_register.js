@@ -26,9 +26,13 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!homeLink) return;
 
   if (role === "organization") {
-    topNavBar.textContent = " "
+    topNavBar.textContent = " ";
     homeLink.href = "organization_home.html";
-    profileLink.href = "organization_profile.html"
+    profileLink.href = "organization_profile.html";
+    const backContainer = document.getElementById("org-back-container");
+    if (backContainer) {
+      backContainer.innerHTML = `<a href="trip_detail.html?id=${programId}" class="org-back">← Back to Trip Details</a>`;
+    }
   } else {
     homeLink.href = "browse_trips.html";
     profileLink.href = "profile.html"
