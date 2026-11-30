@@ -54,7 +54,7 @@ router.post("/:id/image", authMiddleware, orgMiddleware, upload.single("image"),
   if (!req.file) return res.status(400).json({ message: "No image file provided" });
   const imageUrl = `/uploads/trips/${req.file.filename}`;
   try {
-    await db.query("UPDATE programs SET image_url=$1 WHERE id=$2", [imageUrl, req.params.id]);
+    await db.query("UPDATE programs SET image_url=$1 WHERE program_id=$2", [imageUrl, req.params.id]);
     res.json({ image_url: imageUrl });
   } catch (err) {
     console.error(err);
