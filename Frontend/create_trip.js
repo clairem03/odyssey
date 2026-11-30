@@ -1,5 +1,6 @@
 document.addEventListener("DOMContentLoaded", async () => {
     await checkOrg();
+    setupPreview();
     createTrip();
 });
 
@@ -19,6 +20,26 @@ async function createTrip(){
         let trip_packinglist = document.getElementById("packingList").value;
         let trip_waiver = document.getElementById("tripWaiver").value;
 
+        // basic validation before hitting the server
+        clearInvalid();
+        const missing = [];
+        if (!trip_name.trim()) missing.push("tripName");
+        if (!trip_startdate) missing.push("tripStartDate");
+        if (!trip_enddate) missing.push("tripEndDate");
+        if (!trip_capacity || Number(trip_capacity) < 1) missing.push("tripCapacity");
+        if (missing.length) {
+            missing.forEach(id => document.getElementById(id).classList.add("org-invalid"));
+            showCreateStatus("Please fill in the trip name, dates, and capacity.", true);
+            return;
+        }
+        if (new Date(trip_enddate) < new Date(trip_startdate)) {
+            document.getElementById("tripEndDate").classList.add("org-invalid");
+            showCreateStatus("End date must be on or after the start date.", true);
+            return;
+        }
+
+        create_trip_btn.disabled = true;
+        create_trip_btn.textContent = "Creating...";
 
         try {
             const response = await fetch("/programs/", {
@@ -33,7 +54,7 @@ async function createTrip(){
                     max_participants: trip_capacity,
                     start_date: trip_startdate,
                     end_date: trip_enddate,
-                    cost: trip_cost,
+                    cost: trip_cost || 0,
                     category: trip_category,
                     image_url: trip_image,
                     itinerary: trip_itinerary,
@@ -42,20 +63,81 @@ async function createTrip(){
                 })
             });
 
-            const text = await response.json();
+            const text = await response.json().catch(() => ({}));
 
             if (response.ok) {
                 window.location.href="/organization_home.html";
                 console.log(text);
             } else {
-                
                 console.log(response.status);
+                showCreateStatus(text.message || "Couldn't create the trip. Try again.", true);
             }
         }catch (error) {
             console.error(error);
-            
+            showCreateStatus("Could not reach the server.", true);
+        } finally {
+            create_trip_btn.disabled = false;
+            create_trip_btn.textContent = "Create Trip";
         }
 
     });
 }
-    
+
+// keeps the preview card on the right in sync with the form
+function setupPreview(){
+    const ids = ["tripName", "tripAbout", "tripStartDate", "tripEndDate", "tripCapacity", "tripCost", "tripCategory", "tripImage"];
+    ids.forEach(id => document.getElementById(id).addEventListener("input", updatePreview));
+
+    const img = document.getElementById("preview-img");
+    img.onerror = () => { img.src = "images/trip-demo.jpg"; };
+
+    updatePreview();
+}
+
+function updatePreview(){
+    const val = id => document.getElementById(id).value.trim();
+
+    document.getElementById("preview-title").textContent = val("tripName") || "Your trip name";
+    document.getElementById("preview-desc").textContent = val("tripAbout") || "Your trip description will show here.";
+
+    const start = val("tripStartDate");
+    const end = val("tripEndDate") || start;
+    const dates = start ? formatDateRange(start, end) : "Dates";
+    document.getElementById("preview-meta").textContent = `${dates} · ${val("tripCategory") || "Category"}`;
+
+    const cap = Number(val("tripCapacity")) || 0;
+    document.getElementById("preview-capacity").textContent = `${cap} ${cap === 1 ? "spot" : "spots"}`;
+    document.getElementById("preview-cost").textContent = `$${(Number(val("tripCost")) || 0).toFixed(2)}`;
+
+    const img = document.getElementById("preview-img");
+    const url = val("tripImage") || "images/trip-demo.jpg";
+    if (img.getAttribute("src") !== url) img.src = url;
+}
+
+function formatDateRange(startDate, endDate) {
+    // date inputs give YYYY-MM-DD; parse as local time so the day doesn't shift
+    const start = new Date(startDate + "T00:00:00");
+    const end = new Date(endDate + "T00:00:00");
+    if (isNaN(start) || isNaN(end)) return "Dates";
+
+    const startMonth = start.toLocaleString("default", { month: "short" });
+    const endMonth = end.toLocaleString("default", { month: "short" });
+    const year = end.getFullYear();
+
+    if (startMonth === endMonth) {
+        return start.getDate() === end.getDate()
+            ? `${startMonth} ${start.getDate()}, ${year}`
+            : `${startMonth} ${start.getDate()}–${end.getDate()}, ${year}`;
+    }
+    return `${startMonth} ${start.getDate()} – ${endMonth} ${end.getDate()}, ${year}`;
+}
+
+function clearInvalid(){
+    document.querySelectorAll(".org-invalid").forEach(el => el.classList.remove("org-invalid"));
+}
+
+function showCreateStatus(msg, isError){
+    const el = document.getElementById("create-status");
+    el.textContent = msg;
+    el.style.color = isError ? "#b23b3b" : "#2e7d32";
+}

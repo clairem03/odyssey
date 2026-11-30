@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Recreation Program — Organization Profile</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Odyssey — Organization Profile</title>
   <link rel="stylesheet" href="css/styles.css" />
 
   <script src="./js/auth.js"></script>
@@ -17,8 +18,12 @@
     <img src="./images/odyssey-logo.png" alt="Odyssey Logo">
     <span class="brand-name">ODYSSEY</span>
   </a>
-  <div class="top-nav"></div>
-  <a href="organization_profile.html" class="avatar" id="profile-avatar" title="Profile"></a>
+  <nav class="top-nav">
+    <a href="organization_home.html">Dashboard</a>
+    <a href="create_trip.html">Create Trip</a>
+    <a href="manage_leaders.html">Trip Leaders</a>
+  </nav>
+  <a href="organization_profile.html" class="avatar avatar-active" id="profile-avatar" title="Profile"></a>
 </header>
 
 <main class="page profile-page">
@@ -47,7 +52,7 @@
           <button class="tab-link" data-tab="org-stats">Organization stats</button>
           <button class="tab-link" data-tab="org-trips">Organization trips</button>
           <button class="tab-link" data-tab="account-settings">Account &amp; security</button>
-          
+      </nav>
     </aside>
     <section class="profile-main">
 
@@ -95,8 +100,8 @@
       <div id="org-info" class="profile-tab" style="display:none;">
         <div class="profile-panel">
           <div class="panel-head">
-            <h2>Organization Information</h2>
-            <p>Edit Organization Details</p>
+            <h2>Organization information</h2>
+            <p>Your organization's name and description, shown to travelers.</p>
           </div>
 
           <!-- profile.js renders label/input pairs into #change-profile via innerHTML -->
@@ -138,26 +143,26 @@
       <div id="org-stats" class="profile-tab" style="display:none;">
         <div class="profile-panel">
           <div class="panel-head">
-            <h2>Organization Stats</h2>
-            <p>See Organization Details</p>
+            <h2>Organization stats</h2>
+            <p>A quick look at your trips and registrations.</p>
           </div>
 
-          <section class="org-summary-grid" style="margin-top:12px;">
-            <div class="stat-box">
-              <strong>Trips Created</strong>
-              <p id="stat-trips-created">—</p>
+          <section class="org-stats">
+            <div class="org-stat org-stat-accent">
+              <span class="org-stat-label">Trips created</span>
+              <span class="org-stat-value" id="stat-trips-created">—</span>
             </div>
-            <div class="stat-box">
-              <strong>Active Trips</strong>
-              <p id="stat-active-trips">—</p>
+            <div class="org-stat">
+              <span class="org-stat-label">Active trips</span>
+              <span class="org-stat-value" id="stat-active-trips">—</span>
             </div>
-            <div class="stat-box">
-              <strong>Total Registrations</strong>
-              <p id="stat-total-regs">—</p>
+            <div class="org-stat">
+              <span class="org-stat-label">Total registrations</span>
+              <span class="org-stat-value" id="stat-total-regs">—</span>
             </div>
-            <div class="stat-box">
-              <strong>Forms Pending</strong>
-              <p id="stat-forms-pending">—</p>
+            <div class="org-stat">
+              <span class="org-stat-label">Forms pending</span>
+              <span class="org-stat-value" id="stat-forms-pending">—</span>
             </div>
           </section>
 
@@ -168,14 +173,12 @@
       <div id="org-trips" class="profile-tab" style="display:none;">
           <div class="profile-panel">
             <div class="panel-head">
-              <h2>Organization Trips</h2>
-              <p>View Trip Details</p>
+              <h2>Organization trips</h2>
+              <p>Click a trip to manage it.</p>
             </div>
 
-            
-            <hr>
-            <div id="org-trip-list" style="margin-top:8px;">
-              <p style="color:#666;font-size:13px;">Loading trips...</p>
+            <div id="org-trip-list">
+              <p class="org-empty">Loading trips...</p>
             </div>
           </div>
  
@@ -184,7 +187,7 @@
       <div id="account-settings" class="profile-tab" style="display:none;">
           <div class="profile-panel">
             <div class="panel-head">
-              <h2>Account Settings</h2>
+              <h2>Account &amp; security</h2>
               <p>Manage your account preferences</p>
             </div>
 
@@ -210,6 +213,35 @@
   
 
 </main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="brand brand-light">
+        <img src="./images/odyssey-logo.png" alt="Odyssey Logo">
+        <span class="brand-name">ODYSSEY</span>
+      </div>
+      <p>An outdoor adventure platform connecting participants with guided trips, skill clinics, and wilderness expeditions.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Organization</h4>
+      <a href="organization_home.html">Dashboard</a>
+      <a href="create_trip.html">Create a trip</a>
+      <a href="manage_leaders.html">Trip leaders</a>
+      <a href="organization_profile.html">Organization profile</a>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <a href="#">Safety guidelines</a>
+      <a href="#">Refund &amp; cancel policy</a>
+      <a href="#">Contact Adventure Rec</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Odyssey</span>
+    <span>Privacy Policy · Terms of Use</span>
+  </div>
+</footer>
 
 </body>
 </html>
