@@ -22,14 +22,7 @@ module.exports = defineConfig({
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
   ],
 
-  // Reuse a manually-started server locally; CI starts its own via the workflow.
-  webServer: {
-    command:              `node server2.js`,
-    url:                  `http://localhost:${PORT}`,
-    reuseExistingServer:  !process.env.CI,
-    env: {
-      EXPRESS_SERVER_PORT: String(PORT),
-      DB_NAME: process.env.E2E_DB_NAME || 'odyssey_e2e',
-    },
-  },
+  // Start the server manually before running E2E tests:
+  //   DB_NAME=odyssey_e2e node server2.js
+  // The server must be running and pointed at the E2E database before tests run.
 });
