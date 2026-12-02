@@ -62,10 +62,10 @@ exports.createUser = async (req, res) => {
              <p>— The Odyssey Team</p>`
     }).catch(err => console.error("Welcome email failed:", err));
   } catch (err) {
-    console.error(err);
     if (err.code === "23505") {
       return res.status(409).json({ message: "Email already exists" });
     }
+    console.error(err);
     res.status(500).send("Failed to create user");
   }
 };

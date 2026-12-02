@@ -41,13 +41,10 @@ router.post('/register', async (req, res) => {
       }
     });
   } catch (err) {
-    console.log(err.message);
-
-    // Friendly message for duplicate email (Postgres unique-constraint violation)
     if (err.code === '23505') {
       return res.status(409).json({ error: 'An account with that email already exists.' });
     }
-
+    console.error(err.message);
     res.status(400).json({ error: 'Registration failed. Please try again.' });
   }
 });
