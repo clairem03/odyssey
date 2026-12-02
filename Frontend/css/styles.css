@@ -1558,6 +1558,7 @@ tr:nth-child(even) {
 ============================================================ */
 .my-trips-page {
   max-width: 1100px;
+  width: 100%;
   margin: 0 auto;
   padding: 40px 40px 64px;
   min-height: 60vh;
