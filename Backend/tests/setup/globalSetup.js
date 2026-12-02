@@ -4,6 +4,8 @@ const fs = require('fs');
 const path = require('path');
 
 module.exports = async function globalSetup() {
+  const testDb = process.env.TEST_DB_NAME || 'odyssey_test';
+
   // Connect to the default postgres DB to create the test DB
   const admin = new Client({
     user: process.env.DB_USER,
@@ -16,15 +18,15 @@ module.exports = async function globalSetup() {
   await admin.connect();
 
   // Drop and recreate for a clean slate each run
-  await admin.query('DROP DATABASE IF EXISTS odyssey_test');
-  await admin.query('CREATE DATABASE odyssey_test');
+  await admin.query(`DROP DATABASE IF EXISTS ${testDb}`);
+  await admin.query(`CREATE DATABASE ${testDb}`);
   await admin.end();
 
-  // Now connect to odyssey_test and apply the schema
+  // Now connect to the test DB and apply the schema
   const test = new Client({
     user: process.env.DB_USER,
     host: process.env.DB_HOST,
-    database: 'odyssey_test',
+    database: testDb,
     password: process.env.DB_PASSWORD,
     port: process.env.DB_PORT,
   });

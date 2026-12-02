@@ -241,3 +241,108 @@ describe('PUT /registrations/:id', () => {
     expect(res.status).toBe(403);
   });
 });
+
+// ─── GET /registrations/:id ──────────────────────────────────────────────────
+
+describe('GET /registrations/:id', () => {
+  test('existing registration → 200 with row data', async () => {
+    const user = await seedUser();
+    const org  = await seedOrg(user.user_id);
+    const prog = await seedProgram(org.organization_id);
+    const reg  = await seedRegistration(user.user_id, prog.program_id);
+
+    const res = await request(app).get(`/registrations/${reg.registration_id}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.registration_id).toBe(reg.registration_id);
+  });
+
+  test('nonexistent id → 200 with empty object (controller returns {})', async () => {
+    const res = await request(app).get('/registrations/999999');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({});
+  });
+});
+
+// ─── POST /registrations/pay ─────────────────────────────────────────────────
+
+describe('POST /registrations/pay', () => {
+  test('valid unpaid registration → 200, marked paid', async () => {
+    const user  = await seedUser();
+    const org   = await seedOrg(user.user_id);
+    const prog  = await seedProgram(org.organization_id);
+    const reg   = await seedRegistration(user.user_id, prog.program_id, { paid: false });
+    const token = makeToken(user);
+
+    const res = await request(app)
+      .post('/registrations/pay')
+      .set('Cookie', `token=${token}`)
+      .send({ registration_ids: [reg.registration_id] });
+
+    expect(res.status).toBe(200);
+    expect(res.body.paid).toContain(reg.registration_id);
+  });
+
+  test('already paid → 409', async () => {
+    const user  = await seedUser();
+    const org   = await seedOrg(user.user_id);
+    const prog  = await seedProgram(org.organization_id);
+    const reg   = await seedRegistration(user.user_id, prog.program_id, { paid: true });
+    const token = makeToken(user);
+
+    const res = await request(app)
+      .post('/registrations/pay')
+      .set('Cookie', `token=${token}`)
+      .send({ registration_ids: [reg.registration_id] });
+
+    expect(res.status).toBe(409);
+  });
+
+  test("paying another user's registration → 409 (ownership check)", async () => {
+    const owner    = await seedUser();
+    const intruder = await seedUser();
+    const org      = await seedOrg(owner.user_id);
+    const prog     = await seedProgram(org.organization_id);
+    const reg      = await seedRegistration(owner.user_id, prog.program_id, { paid: false });
+    const token    = makeToken(intruder);
+
+    const res = await request(app)
+      .post('/registrations/pay')
+      .set('Cookie', `token=${token}`)
+      .send({ registration_ids: [reg.registration_id] });
+
+    expect(res.status).toBe(409);
+  });
+
+  test('invalid body (non-array) → 400', async () => {
+    const user  = await seedUser();
+    const token = makeToken(user);
+
+    const res = await request(app)
+      .post('/registrations/pay')
+      .set('Cookie', `token=${token}`)
+      .send({ registration_ids: 'not-an-array' });
+
+    expect(res.status).toBe(400);
+  });
+
+  test('empty array → 400', async () => {
+    const user  = await seedUser();
+    const token = makeToken(user);
+
+    const res = await request(app)
+      .post('/registrations/pay')
+      .set('Cookie', `token=${token}`)
+      .send({ registration_ids: [] });
+
+    expect(res.status).toBe(400);
+  });
+
+  test('unauthenticated → 401', async () => {
+    const res = await request(app)
+      .post('/registrations/pay')
+      .send({ registration_ids: [1] });
+
+    expect(res.status).toBe(401);
+  });
+});

@@ -7,10 +7,14 @@ const jwt = require('jsonwebtoken');
 const pool = new Pool({
   user: process.env.DB_USER,
   host: process.env.DB_HOST,
-  database: 'odyssey_test',
+  database: process.env.TEST_DB_NAME || 'odyssey_test',
   password: process.env.DB_PASSWORD,
   port: process.env.DB_PORT,
 });
+
+// 57P01 = "terminating connection due to administrator command"
+// This fires when globalTeardown drops the test DB while the pool has idle connections.
+pool.on('error', (err) => { if (err.code !== '57P01') throw err; });
 
 // Call in beforeEach to start each test with empty tables
 async function clearTables() {

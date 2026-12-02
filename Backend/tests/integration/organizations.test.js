@@ -203,6 +203,26 @@ describe('PUT /organizations/:id', () => {
     expect(res.status).toBe(403);
   });
 
+  test('admin updates org via contact_email → 200', async () => {
+    const { token }  = await makeAdminToken();
+    const { org, user } = await makeOrgToken();
+
+    const res = await request(app)
+      .put(`/organizations/${org.organization_id}`)
+      .set('Cookie', `token=${token}`)
+      .send({
+        contact_email:     user.email,
+        name:              'Admin Renamed',
+        organization_type: 'nonprofit',
+        is_verified:       true,
+        is_active:         true,
+      });
+
+    expect(res.status).toBe(200);
+    expect(res.body.name).toBe('Admin Renamed');
+    expect(res.body.is_verified).toBe(true);
+  });
+
   test('unauthenticated → 401', async () => {
     const { org } = await makeOrgToken();
 

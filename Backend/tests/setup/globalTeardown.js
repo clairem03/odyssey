@@ -2,6 +2,8 @@ require('dotenv').config();
 const { Client } = require('pg');
 
 module.exports = async function globalTeardown() {
+  const testDb = process.env.TEST_DB_NAME || 'odyssey_test';
+
   const admin = new Client({
     user: process.env.DB_USER,
     host: process.env.DB_HOST,
@@ -16,9 +18,9 @@ module.exports = async function globalTeardown() {
   await admin.query(`
     SELECT pg_terminate_backend(pid)
     FROM pg_stat_activity
-    WHERE datname = 'odyssey_test' AND pid <> pg_backend_pid()
-  `);
+    WHERE datname = $1 AND pid <> pg_backend_pid()
+  `, [testDb]);
 
-  await admin.query('DROP DATABASE IF EXISTS odyssey_test');
+  await admin.query(`DROP DATABASE IF EXISTS ${testDb}`);
   await admin.end();
 };

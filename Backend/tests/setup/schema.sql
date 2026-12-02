@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS users (
 
 CREATE TABLE IF NOT EXISTS user_sensitive_info (
   sensitive_info_id       SERIAL PRIMARY KEY,
-  user_id                 INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
+  user_id                 INTEGER UNIQUE REFERENCES users(user_id) ON DELETE CASCADE,
   dietary_restrictions    TEXT,
   medical_info            TEXT,
   emergency_contact_name  TEXT,

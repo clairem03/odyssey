@@ -4,6 +4,93 @@ const { clearTables, seedUser, makeToken } = require('../setup/testDb');
 
 beforeEach(clearTables);
 
+// ─── GET /users ───────────────────────────────────────────────────────────────
+
+describe('GET /users', () => {
+  test('authenticated → 200, array of users', async () => {
+    const user  = await seedUser();
+    const token = makeToken(user);
+
+    const res = await request(app)
+      .get('/users')
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body)).toBe(true);
+    expect(res.body.length).toBeGreaterThanOrEqual(1);
+  });
+
+  test('?role=participant filter → only participants returned', async () => {
+    const participant = await seedUser({ role: 'participant' });
+    const admin       = await seedUser({ role: 'admin' });
+    const token       = makeToken(participant);
+
+    const res = await request(app)
+      .get('/users?role=participant')
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.every(u => u.role === 'participant')).toBe(true);
+    expect(res.body.some(u => u.user_id === admin.user_id)).toBe(false);
+  });
+
+  test('unauthenticated → 401', async () => {
+    const res = await request(app).get('/users');
+    expect(res.status).toBe(401);
+  });
+});
+
+// ─── POST /users ──────────────────────────────────────────────────────────────
+
+describe('POST /users', () => {
+  test('valid payload → 201 with new user (no password_hash)', async () => {
+    const actor = await seedUser();
+    const token = makeToken(actor);
+
+    const res = await request(app)
+      .post('/users')
+      .set('Cookie', `token=${token}`)
+      .send({ first_name: 'New', last_name: 'Person', email: 'newperson@test.com', password: 'Password1!' });
+
+    expect(res.status).toBe(201);
+    expect(res.body.email).toBe('newperson@test.com');
+    expect(res.body).not.toHaveProperty('password_hash');
+  });
+
+  test('missing required field → 400', async () => {
+    const actor = await seedUser();
+    const token = makeToken(actor);
+
+    const res = await request(app)
+      .post('/users')
+      .set('Cookie', `token=${token}`)
+      .send({ first_name: 'No', last_name: 'Email' });
+
+    expect(res.status).toBe(400);
+  });
+
+  test('duplicate email → 409', async () => {
+    const existing = await seedUser({ email: 'dupe@test.com' });
+    const actor    = await seedUser();
+    const token    = makeToken(actor);
+
+    const res = await request(app)
+      .post('/users')
+      .set('Cookie', `token=${token}`)
+      .send({ first_name: 'Dupe', last_name: 'User', email: existing.email, password: 'Password1!' });
+
+    expect(res.status).toBe(409);
+  });
+
+  test('unauthenticated → 401', async () => {
+    const res = await request(app)
+      .post('/users')
+      .send({ first_name: 'Ghost', last_name: 'User', email: 'ghost@test.com', password: 'Password1!' });
+
+    expect(res.status).toBe(401);
+  });
+});
+
 // ─── GET /users/:id ──────────────────────────────────────────────────────────
 
 describe('GET /users/:id', () => {

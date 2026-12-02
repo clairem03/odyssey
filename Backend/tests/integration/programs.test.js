@@ -1,6 +1,6 @@
 const request = require('supertest');
 const app     = require('../../app');
-const { clearTables, seedUser, seedOrg, seedProgram, makeToken } = require('../setup/testDb');
+const { pool, clearTables, seedUser, seedOrg, seedProgram, seedRegistration, makeToken } = require('../setup/testDb');
 
 beforeEach(clearTables);
 
@@ -177,5 +177,222 @@ describe('DELETE /programs/:id', () => {
 
     const res = await request(app).delete(`/programs/${prog.program_id}`);
     expect(res.status).toBe(401);
+  });
+});
+
+// ─── GET /programs/mine ──────────────────────────────────────────────────────
+
+describe('GET /programs/mine', () => {
+  test('org token → 200, only own programs', async () => {
+    const { org, token } = await makeOrgUser();
+    const { org: org2 }  = await makeOrgUser();
+    await seedProgram(org.organization_id,  { program_name: 'Mine' });
+    await seedProgram(org2.organization_id, { program_name: 'Not Mine' });
+
+    const res = await request(app)
+      .get('/programs/mine')
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.every(p => p.organization_id === org.organization_id)).toBe(true);
+    expect(res.body.some(p => p.program_name === 'Mine')).toBe(true);
+    expect(res.body.some(p => p.program_name === 'Not Mine')).toBe(false);
+  });
+
+  test('participant token → 403', async () => {
+    const user  = await seedUser({ role: 'participant' });
+    const token = makeToken(user);
+
+    const res = await request(app)
+      .get('/programs/mine')
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(403);
+  });
+
+  test('unauthenticated → 401', async () => {
+    const res = await request(app).get('/programs/mine');
+    expect(res.status).toBe(401);
+  });
+});
+
+// ─── GET /programs/leading ───────────────────────────────────────────────────
+
+describe('GET /programs/leading', () => {
+  test('authenticated user with no leading programs → 200, empty array', async () => {
+    const user  = await seedUser();
+    const token = makeToken(user);
+
+    const res = await request(app)
+      .get('/programs/leading')
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([]);
+  });
+
+  test('user assigned as leader → 200, that program returned', async () => {
+    const { org, token: orgToken } = await makeOrgUser();
+    const leader = await seedUser();
+    const prog   = await seedProgram(org.organization_id);
+
+    // assign leader via the API
+    await request(app)
+      .post(`/programs/${prog.program_id}/leaders`)
+      .set('Cookie', `token=${orgToken}`)
+      .send({ user_id: leader.user_id });
+
+    const res = await request(app)
+      .get('/programs/leading')
+      .set('Cookie', `token=${makeToken(leader)}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.some(p => p.program_id === prog.program_id)).toBe(true);
+  });
+
+  test('unauthenticated → 401', async () => {
+    const res = await request(app).get('/programs/leading');
+    expect(res.status).toBe(401);
+  });
+});
+
+// ─── GET /programs/:id/leaders ───────────────────────────────────────────────
+
+describe('GET /programs/:id/leaders', () => {
+  test('authenticated → 200, array of leader user_ids', async () => {
+    const { org, token } = await makeOrgUser();
+    const prog   = await seedProgram(org.organization_id);
+    const leader = await seedUser();
+
+    await pool.query(
+      'INSERT INTO program_leaders (program_id, user_id) VALUES ($1, $2)',
+      [prog.program_id, leader.user_id]
+    );
+
+    const res = await request(app)
+      .get(`/programs/${prog.program_id}/leaders`)
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.some(r => r.user_id === leader.user_id)).toBe(true);
+  });
+
+  test('unauthenticated → 401', async () => {
+    const { org } = await makeOrgUser();
+    const prog = await seedProgram(org.organization_id);
+
+    const res = await request(app).get(`/programs/${prog.program_id}/leaders`);
+    expect(res.status).toBe(401);
+  });
+});
+
+// ─── POST /programs/:id/leaders ──────────────────────────────────────────────
+
+describe('POST /programs/:id/leaders', () => {
+  test('org owner adds a leader → 201', async () => {
+    const { org, token } = await makeOrgUser();
+    const prog   = await seedProgram(org.organization_id);
+    const leader = await seedUser();
+
+    const res = await request(app)
+      .post(`/programs/${prog.program_id}/leaders`)
+      .set('Cookie', `token=${token}`)
+      .send({ user_id: leader.user_id });
+
+    expect(res.status).toBe(201);
+  });
+
+  test('duplicate leader → 409', async () => {
+    const { org, token } = await makeOrgUser();
+    const prog   = await seedProgram(org.organization_id);
+    const leader = await seedUser();
+
+    await request(app)
+      .post(`/programs/${prog.program_id}/leaders`)
+      .set('Cookie', `token=${token}`)
+      .send({ user_id: leader.user_id });
+
+    const res = await request(app)
+      .post(`/programs/${prog.program_id}/leaders`)
+      .set('Cookie', `token=${token}`)
+      .send({ user_id: leader.user_id });
+
+    expect(res.status).toBe(409);
+  });
+
+  test('non-owner org → 403', async () => {
+    const { org }          = await makeOrgUser();
+    const { token: t2 }    = await makeOrgUser();
+    const prog   = await seedProgram(org.organization_id);
+    const leader = await seedUser();
+
+    const res = await request(app)
+      .post(`/programs/${prog.program_id}/leaders`)
+      .set('Cookie', `token=${t2}`)
+      .send({ user_id: leader.user_id });
+
+    expect(res.status).toBe(403);
+  });
+
+  test('missing user_id → 400', async () => {
+    const { org, token } = await makeOrgUser();
+    const prog = await seedProgram(org.organization_id);
+
+    const res = await request(app)
+      .post(`/programs/${prog.program_id}/leaders`)
+      .set('Cookie', `token=${token}`)
+      .send({});
+
+    expect(res.status).toBe(400);
+  });
+});
+
+// ─── DELETE /programs/:id/leaders/:userId ────────────────────────────────────
+
+describe('DELETE /programs/:id/leaders/:userId', () => {
+  test('org owner removes a leader → 200', async () => {
+    const { org, token } = await makeOrgUser();
+    const prog   = await seedProgram(org.organization_id);
+    const leader = await seedUser();
+
+    await pool.query(
+      'INSERT INTO program_leaders (program_id, user_id) VALUES ($1, $2)',
+      [prog.program_id, leader.user_id]
+    );
+
+    const res = await request(app)
+      .delete(`/programs/${prog.program_id}/leaders/${leader.user_id}`)
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(200);
+  });
+
+  test('leader not found → 404', async () => {
+    const { org, token } = await makeOrgUser();
+    const prog = await seedProgram(org.organization_id);
+
+    const res = await request(app)
+      .delete(`/programs/${prog.program_id}/leaders/999999`)
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(404);
+  });
+
+  test('non-owner org → 403', async () => {
+    const { org }       = await makeOrgUser();
+    const { token: t2 } = await makeOrgUser();
+    const prog   = await seedProgram(org.organization_id);
+    const leader = await seedUser();
+
+    await pool.query(
+      'INSERT INTO program_leaders (program_id, user_id) VALUES ($1, $2)',
+      [prog.program_id, leader.user_id]
+    );
+
+    const res = await request(app)
+      .delete(`/programs/${prog.program_id}/leaders/${leader.user_id}`)
+      .set('Cookie', `token=${t2}`);
+
+    expect(res.status).toBe(403);
   });
 });
