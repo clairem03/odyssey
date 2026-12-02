@@ -34,8 +34,7 @@ test('browse trips page loads trip cards', async ({ page }) => {
 
   // Wait for at least one trip card to appear (populated by browse_trips.js)
   await page.waitForSelector('.trip-card-new', { timeout: 8000 });
-  const cards = page.locator('.trip-card-new');
-  await expect(cards).toHaveCount({ minimum: 1 });
+  await expect(page.locator('.trip-card-new').first()).toBeVisible();
 });
 
 test('seeded E2E trip appears on browse page', async ({ page }) => {
@@ -68,19 +67,11 @@ test('participant registers for a trip → confirmation shown', async ({ page })
 
 // ─── My Trips ─────────────────────────────────────────────────────────────────
 
+// globalSetup seeds a registration for PARTICIPANT so this test is self-contained
+// and doesn't depend on the "registers for a trip" test having run first.
 test('registered trip appears on My Trips page', async ({ page }) => {
   await loginAs(page, PARTICIPANT);
 
-  // Register for the trip first
-  await page.waitForSelector('.trip-card-new', { timeout: 8000 });
-  await page.locator('.trip-card-new').first().click();
-  await page.waitForURL('**/trip_homepage_register.html**');
-  await page.check('#waiver');
-  await page.click('#home-reg-btn');
-  await page.click('#confirm-reg-yes');
-  await page.locator('#home-reg-btn').waitFor({ state: 'hidden' });
-
-  // Navigate to My Trips
   await page.goto('/my_trips.html');
   await page.waitForSelector('#my-trip-grid', { timeout: 8000 });
 

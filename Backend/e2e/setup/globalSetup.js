@@ -64,14 +64,21 @@ module.exports = async function globalSetup() {
      'e2e_org_contact@test.com', true, true]
   );
 
-  await pool.query(
+  const { rows: [program] } = await pool.query(
     `INSERT INTO programs
        (organization_id, program_name, description, max_participants,
         start_date, end_date, cost, category, status)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
     [org.organization_id, PROGRAM.program_name, PROGRAM.description,
      PROGRAM.max_participants, PROGRAM.start_date, PROGRAM.end_date,
      PROGRAM.cost, PROGRAM.category, PROGRAM.status]
+  );
+
+  // Pre-seed a registration so the "My Trips" test is self-contained
+  await pool.query(
+    `INSERT INTO registrations (user_id, program_id, status, waiver)
+     VALUES ($1, $2, 'active', NOW())`,
+    [participant.user_id, program.program_id]
   );
 
   await pool.end();
