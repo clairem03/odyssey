@@ -1,0 +1,243 @@
+const request = require('supertest');
+const app     = require('../../app');
+const { pool, clearTables, seedUser, seedOrg, seedProgram, seedRegistration, makeToken } = require('../setup/testDb');
+
+beforeEach(clearTables);
+
+// ─── GET /registrations ──────────────────────────────────────────────────────
+
+describe('GET /registrations', () => {
+  test('no filters → 200, returns all registrations', async () => {
+    const user = await seedUser();
+    const org  = await seedOrg(user.user_id);
+    const prog = await seedProgram(org.organization_id);
+    await seedRegistration(user.user_id, prog.program_id);
+
+    const res = await request(app).get('/registrations');
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body)).toBe(true);
+    expect(res.body.length).toBeGreaterThanOrEqual(1);
+  });
+
+  test('?user_id= filter → returns only that user\'s registrations', async () => {
+    const u1  = await seedUser();
+    const u2  = await seedUser();
+    const org = await seedOrg(u1.user_id);
+    const p1  = await seedProgram(org.organization_id);
+    const p2  = await seedProgram(org.organization_id);
+    await seedRegistration(u1.user_id, p1.program_id);
+    await seedRegistration(u2.user_id, p2.program_id);
+
+    const res = await request(app).get(`/registrations?user_id=${u1.user_id}`);
+    expect(res.status).toBe(200);
+    expect(res.body.every(r => String(r.user_id) === String(u1.user_id))).toBe(true);
+  });
+});
+
+// ─── POST /registrations ─────────────────────────────────────────────────────
+
+describe('POST /registrations', () => {
+  test('valid registration → 201, registration row returned', async () => {
+    const user  = await seedUser();
+    const org   = await seedOrg(user.user_id);
+    const prog  = await seedProgram(org.organization_id, { max_participants: 5 });
+    const token = makeToken(user);
+
+    const res = await request(app)
+      .post('/registrations')
+      .set('Cookie', `token=${token}`)
+      .send({ program_id: prog.program_id, waiver: true });
+
+    expect(res.status).toBe(201);
+    expect(res.body.program_id).toBe(prog.program_id);
+    expect(res.body.user_id).toBe(user.user_id);
+  });
+
+  test('missing program_id → 400', async () => {
+    const user  = await seedUser();
+    const token = makeToken(user);
+
+    const res = await request(app)
+      .post('/registrations')
+      .set('Cookie', `token=${token}`)
+      .send({ waiver: true });
+
+    expect(res.status).toBe(400);
+  });
+
+  test('waiver not accepted → 400', async () => {
+    const user  = await seedUser();
+    const org   = await seedOrg(user.user_id);
+    const prog  = await seedProgram(org.organization_id);
+    const token = makeToken(user);
+
+    const res = await request(app)
+      .post('/registrations')
+      .set('Cookie', `token=${token}`)
+      .send({ program_id: prog.program_id, waiver: false });
+
+    expect(res.status).toBe(400);
+  });
+
+  test('full program → 409', async () => {
+    const orgUser  = await seedUser();
+    const org      = await seedOrg(orgUser.user_id);
+    const prog     = await seedProgram(org.organization_id, { max_participants: 1 });
+
+    // Fill the one slot
+    const occupant = await seedUser();
+    await seedRegistration(occupant.user_id, prog.program_id);
+
+    const lateUser  = await seedUser();
+    const lateToken = makeToken(lateUser);
+
+    const res = await request(app)
+      .post('/registrations')
+      .set('Cookie', `token=${lateToken}`)
+      .send({ program_id: prog.program_id, waiver: true });
+
+    expect(res.status).toBe(409);
+    expect(res.body.message).toMatch(/capacity/i);
+  });
+
+  test('duplicate registration → 409', async () => {
+    const user  = await seedUser();
+    const org   = await seedOrg(user.user_id);
+    const prog  = await seedProgram(org.organization_id, { max_participants: 10 });
+    const token = makeToken(user);
+
+    // First registration — should succeed
+    await request(app)
+      .post('/registrations')
+      .set('Cookie', `token=${token}`)
+      .send({ program_id: prog.program_id, waiver: true });
+
+    // Second attempt — same user, same program
+    const res = await request(app)
+      .post('/registrations')
+      .set('Cookie', `token=${token}`)
+      .send({ program_id: prog.program_id, waiver: true });
+
+    expect(res.status).toBe(409);
+  });
+
+  test('unauthenticated → 401', async () => {
+    const user = await seedUser();
+    const org  = await seedOrg(user.user_id);
+    const prog = await seedProgram(org.organization_id);
+
+    const res = await request(app)
+      .post('/registrations')
+      .send({ program_id: prog.program_id, waiver: true });
+
+    expect(res.status).toBe(401);
+  });
+
+  test('nonexistent program → 404', async () => {
+    const user  = await seedUser();
+    const token = makeToken(user);
+
+    const res = await request(app)
+      .post('/registrations')
+      .set('Cookie', `token=${token}`)
+      .send({ program_id: 999999, waiver: true });
+
+    expect(res.status).toBe(404);
+  });
+});
+
+// ─── DELETE /registrations/:id ───────────────────────────────────────────────
+
+describe('DELETE /registrations/:id', () => {
+  test('own registration → 200, deleted', async () => {
+    const user  = await seedUser();
+    const org   = await seedOrg(user.user_id);
+    const prog  = await seedProgram(org.organization_id);
+    const reg   = await seedRegistration(user.user_id, prog.program_id);
+    const token = makeToken(user);
+
+    const res = await request(app)
+      .delete(`/registrations/${reg.registration_id}`)
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(200);
+
+    // Confirm it's gone
+    const { rows } = await pool.query(
+      'SELECT 1 FROM registrations WHERE registration_id = $1', [reg.registration_id]
+    );
+    expect(rows.length).toBe(0);
+  });
+
+  test("another user's registration → 403", async () => {
+    const owner    = await seedUser();
+    const intruder = await seedUser();
+    const org      = await seedOrg(owner.user_id);
+    const prog     = await seedProgram(org.organization_id);
+    const reg      = await seedRegistration(owner.user_id, prog.program_id);
+    const token    = makeToken(intruder);
+
+    const res = await request(app)
+      .delete(`/registrations/${reg.registration_id}`)
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(403);
+  });
+
+  test('nonexistent registration → 404', async () => {
+    const user  = await seedUser();
+    const token = makeToken(user);
+
+    const res = await request(app)
+      .delete('/registrations/999999')
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(404);
+  });
+
+  test('unauthenticated → 401', async () => {
+    const user = await seedUser();
+    const org  = await seedOrg(user.user_id);
+    const prog = await seedProgram(org.organization_id);
+    const reg  = await seedRegistration(user.user_id, prog.program_id);
+
+    const res = await request(app).delete(`/registrations/${reg.registration_id}`);
+    expect(res.status).toBe(401);
+  });
+});
+
+// ─── PUT /registrations/:id ──────────────────────────────────────────────────
+
+describe('PUT /registrations/:id', () => {
+  test('owner updates own registration status → 200', async () => {
+    const user  = await seedUser();
+    const org   = await seedOrg(user.user_id);
+    const prog  = await seedProgram(org.organization_id);
+    const reg   = await seedRegistration(user.user_id, prog.program_id);
+    const token = makeToken(user);
+
+    const res = await request(app)
+      .put(`/registrations/${reg.registration_id}`)
+      .set('Cookie', `token=${token}`)
+      .send({ status: 'cancelled' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('cancelled');
+  });
+
+  test("updating another user's registration → 403", async () => {
+    const owner    = await seedUser();
+    const intruder = await seedUser();
+    const org      = await seedOrg(owner.user_id);
+    const prog     = await seedProgram(org.organization_id);
+    const reg      = await seedRegistration(owner.user_id, prog.program_id);
+    const token    = makeToken(intruder);
+
+    const res = await request(app)
+      .put(`/registrations/${reg.registration_id}`)
+      .set('Cookie', `token=${token}`)
+      .send({ status: 'cancelled' });
+
+    expect(res.status).toBe(403);
+  });
+});
