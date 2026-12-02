@@ -2621,7 +2621,7 @@ tr:nth-child(even) {
 
 .calendar-page .calendar-layout {
   display: grid;
-  grid-template-columns: 1fr 340px;
+  grid-template-columns: minmax(0, 1fr) 340px;
   gap: 24px;
   align-items: start;
 }
@@ -2658,7 +2658,7 @@ tr:nth-child(even) {
 
 .calendar-page .weekday-row {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   margin-bottom: 4px;
 }
 .calendar-page .weekday-row span {
@@ -2671,7 +2671,7 @@ tr:nth-child(even) {
 
 .calendar-page .calendar-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   grid-auto-rows: 92px;
   border-top: 1px solid #edece5;
   border-left: 1px solid #edece5;
@@ -2696,6 +2696,8 @@ tr:nth-child(even) {
 
 .calendar-page .event-chip {
   margin-top: 5px;
+  height: 14px;
+  line-height: 14px;
   font-size: 10px;
   font-weight: 600;
   color: #2e7d32;
@@ -2708,7 +2710,7 @@ tr:nth-child(even) {
   text-decoration: underline;
 }
 .calendar-page .event-bar {
-  margin: 4px -9px 0 -8px;
+  margin: 22px -9px 0 -8px;
   height: 5px;
   background: #9aa89a;
   cursor: pointer;
