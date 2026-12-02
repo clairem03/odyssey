@@ -1,59 +1,94 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Recreation Programn - Trip Roster</title>
-    <link rel="stylesheet" href="css/styles.css">
-
-   
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Odyssey — Trip Roster</title>
+  <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-    <header class="app-header">
 
-        <a href="organization_home.html" class="brand" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;">
-            <img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;">
-            <span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span>
-        </a>
-        <div class="top-nav"></div>
-        <div class="profile-header"><a href="organization_profile.html" class="avatar" title="Profile" style="text-decoration:none;margin-left:auto;"></a></div>
-    
-    </header>
+<header class="app-header">
+  <a id="home-link" href="organization_home.html" class="brand">
+    <img src="./images/odyssey-logo.png" alt="Odyssey Logo">
+    <span class="brand-name">ODYSSEY</span>
+  </a>
+  <nav class="top-nav">
+    <a href="organization_home.html">Dashboard</a>
+    <a href="create_trip.html">Create Trip</a>
+    <a href="manage_leaders.html">Trip Leaders</a>
+  </nav>
+  <a href="organization_profile.html" class="avatar" title="Profile"></a>
+</header>
 
-    <main class="page">
-         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <a href="organization_home.html" style="font-size:13px;color:#666;">← Back to Organization Home</a>
-        </div>
-        <h1 class="page-title">Trip Roster</h1>
-        <p class="page-subtitle">Organization Leader · View Registrations</p>
+<main class="org-page">
 
-        <section class="about-box" >
-            <h1 class="page-title" id="trip-title">Trip Roster</h1>
-            <table id="rosterTable">
-                <thead>
-                <tr>
-                    <th>    </th>
-                    <th>First Name</th>
-                    <th>Last Name</th>
-                    <th>Email</th>
-                    <th>Dietary Restrictions</th>
-                    <th>Medical Information</th>
-                    <th>Emergency Contact Name</th>
-                    <th>Emergency Contact Phone</th>
-                </tr>
-                </thead>
-                <tbody id="rosterBody">
-               
-                </tbody>
-            </table>
-        </section>
-        
-    </main>
-    
-   
-    <script src="./js/auth.js"></script>
-    <script src="./trip_roster.js"></script>
-       
-    
+  <a href="organization_home.html" class="org-back">← Back to Organization Home</a>
+
+  <div class="org-head">
+    <div>
+      <h1 class="page-title" id="trip-title">Trip Roster</h1>
+      <p class="page-subtitle" id="roster-count">Loading registrations...</p>
+    </div>
+    <div class="org-head-actions">
+      <a href="#" class="btn" id="manage-trip-link">Manage trip</a>
+    </div>
+  </div>
+
+  <section class="org-panel">
+    <div class="panel-head">
+      <h2>Registered participants</h2>
+      <p>Contact, dietary, medical, and emergency info for everyone on this trip. Keep it private.</p>
+    </div>
+    <div class="org-table-wrap">
+      <table class="org-table" id="rosterTable">
+        <thead>
+          <tr>
+            <th>Participant</th>
+            <th>Dietary Restrictions</th>
+            <th>Medical Information</th>
+            <th>Emergency Contact</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="rosterBody"></tbody>
+      </table>
+    </div>
+    <p class="org-empty" id="roster-empty" style="display:none;padding-top:16px;">No one has registered for this trip yet.</p>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="brand brand-light">
+        <img src="./images/odyssey-logo.png" alt="Odyssey Logo">
+        <span class="brand-name">ODYSSEY</span>
+      </div>
+      <p>An outdoor adventure platform connecting participants with guided trips, skill clinics, and wilderness expeditions.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Organization</h4>
+      <a href="organization_home.html">Dashboard</a>
+      <a href="create_trip.html">Create a trip</a>
+      <a href="manage_leaders.html">Trip leaders</a>
+      <a href="organization_profile.html">Organization profile</a>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <a href="#">Safety guidelines</a>
+      <a href="#">Refund &amp; cancel policy</a>
+      <a href="#">Contact Adventure Rec</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Odyssey</span>
+    <span>Privacy Policy · Terms of Use</span>
+  </div>
+</footer>
+
+<script src="./js/auth.js"></script>
+<script src="./trip_roster.js"></script>
 </body>
 </html>

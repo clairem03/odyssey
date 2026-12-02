@@ -66,22 +66,25 @@ async function handleUserSearch(e) {
       const users = res.ok ? await res.json() : [];
 
       if (users.length === 0) {
-        resultsEl.innerHTML = `<p class="empty-state">No users found.</p>`;
+        resultsEl.innerHTML = `<p class="org-empty">No users found.</p>`;
         return;
       }
 
       resultsEl.innerHTML = users.map(u => {
         const inPool = poolMembers.some(p => p.user_id === u.user_id);
         return `
-          <div class="search-result-row">
-            <div>
-              <strong>${escapeHtml(u.first_name)} ${escapeHtml(u.last_name)}</strong>
-              <span style="color:#666;font-size:13px;margin-left:8px;">${escapeHtml(u.email)}</span>
+          <div class="org-person">
+            <div class="org-person-avatar">${escapeHtml(initials(u))}</div>
+            <div class="org-person-info">
+              <div class="org-person-name">${escapeHtml(u.first_name)} ${escapeHtml(u.last_name)}</div>
+              <div class="org-person-meta">${escapeHtml(u.email)}</div>
             </div>
-            ${inPool
-              ? `<span style="color:#888;font-size:13px;">Already in pool</span>`
-              : `<button class="btn btn-primary" data-email="${escapeHtml(u.email)}" type="button">Add to Pool</button>`
-            }
+            <div class="org-person-actions">
+              ${inPool
+                ? `<span class="org-pill org-pill-green">In pool</span>`
+                : `<button class="btn btn-primary btn-sm" data-email="${escapeHtml(u.email)}" type="button">Add to pool</button>`
+              }
+            </div>
           </div>
         `;
       }).join("");
@@ -112,7 +115,7 @@ async function addToPool(email) {
     poolMembers.push(data);
     document.getElementById("user-search").value = "";
     document.getElementById("search-results").innerHTML = "";
-    showStatus(statusEl, `${escapeHtml(data.first_name)} ${escapeHtml(data.last_name)} added to pool.`, false);
+    showStatus(statusEl, `${data.first_name} ${data.last_name} added to pool.`, false);
     renderStats();
     renderLeaders();
   } catch (err) {
@@ -145,9 +148,11 @@ async function removeFromPool(userId) {
 // STATS
 // ============================================================
 function renderStats() {
-  document.getElementById("stat-active-leaders").textContent = `${poolMembers.length} in your roster`;
-  document.getElementById("stat-pending").textContent = "—";
-  document.getElementById("stat-assignments").textContent = "—";
+  const today = new Date();
+  document.getElementById("stat-active-leaders").textContent = poolMembers.length;
+  document.getElementById("stat-pending").textContent = orgTrips.length;
+  document.getElementById("stat-assignments").textContent =
+    orgTrips.filter(t => new Date(t.start_date) >= today).length;
 }
 
 // ============================================================
@@ -161,7 +166,7 @@ function renderLeaders() {
   });
 
   if (filtered.length === 0) {
-    list.innerHTML = `<p class="empty-state">${
+    list.innerHTML = `<p class="org-empty">${
       poolMembers.length === 0
         ? "No leaders in your pool yet. Search for a user above to add one."
         : "No leaders match your search."
@@ -170,14 +175,15 @@ function renderLeaders() {
   }
 
   list.innerHTML = filtered.map(l => `
-    <div class="leader-row">
-      <div class="leader-info">
-        <div class="leader-name">${escapeHtml(l.first_name)} ${escapeHtml(l.last_name)}</div>
-        <div class="leader-email">${escapeHtml(l.email)}</div>
+    <div class="org-person">
+      <div class="org-person-avatar">${escapeHtml(initials(l))}</div>
+      <div class="org-person-info">
+        <div class="org-person-name">${escapeHtml(l.first_name)} ${escapeHtml(l.last_name)}</div>
+        <div class="org-person-meta">${escapeHtml(l.email)}</div>
       </div>
-      <div class="leader-actions">
-        <button class="btn btn-primary" data-action="assign" data-user-id="${l.user_id}" type="button">Assign to Trip...</button>
-        <button class="btn-danger" data-action="remove" data-user-id="${l.user_id}" type="button" style="width:auto;">Remove</button>
+      <div class="org-person-actions">
+        <button class="btn btn-primary btn-sm" data-action="assign" data-user-id="${l.user_id}" type="button">Assign to trip</button>
+        <button class="btn-danger btn-sm" data-action="remove" data-user-id="${l.user_id}" type="button">Remove</button>
       </div>
     </div>
   `).join("");
@@ -204,7 +210,7 @@ async function openAssignModal(userId) {
   document.getElementById("modal-subtitle").textContent =
     "Click a trip to assign or remove this leader.";
   document.getElementById("modal-trip-list").innerHTML =
-    `<p class="empty-state">Loading trips...</p>`;
+    `<p class="org-empty">Loading trips...</p>`;
   document.getElementById("assign-modal").classList.add("active");
 
   try {
@@ -220,14 +226,14 @@ async function openAssignModal(userId) {
   } catch (err) {
     console.error(err);
     document.getElementById("modal-trip-list").innerHTML =
-      `<p class="empty-state">Could not load trips.</p>`;
+      `<p class="org-empty">Could not load trips.</p>`;
   }
 }
 
 function renderModalTripList() {
   const list = document.getElementById("modal-trip-list");
   if (orgTrips.length === 0) {
-    list.innerHTML = `<p class="empty-state">No trips to assign to.</p>`;
+    list.innerHTML = `<p class="org-empty">No trips to assign to.</p>`;
     return;
   }
 
@@ -297,6 +303,10 @@ function closeModal() {
 // ============================================================
 // HELPERS
 // ============================================================
+function initials(u) {
+  return ((u.first_name?.[0] ?? "") + (u.last_name?.[0] ?? "")).toUpperCase() || "?";
+}
+
 function escapeHtml(str) {
   return String(str ?? "")
     .replace(/&/g, "&amp;")
