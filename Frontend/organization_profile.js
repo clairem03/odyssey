@@ -315,7 +315,7 @@ function renderOrgTrips(programs, registrations) {
     if (!container) return;
 
     if (programs.length === 0) {
-        container.innerHTML = '<p style="color:#666;font-size:13px;">No trips created yet.</p>';
+        container.innerHTML = '<p class="org-empty">No trips created yet.</p>';
         return;
     }
 
@@ -329,20 +329,19 @@ function renderOrgTrips(programs, registrations) {
         const startLabel   = new Date(p.start_date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
         const row = document.createElement("div");
-        row.className = "org-trip-row";
-        row.style.cursor = "pointer";
+        row.className = "org-trip-list-row";
         row.innerHTML = `
             <div>
                 <strong style="font-size:14px;">${p.program_name}</strong>
                 <p>${startLabel} · ${p.category || "Outdoor"} · $${p.cost}</p>
             </div>
-            <div style="text-align:right;flex-shrink:0;margin-left:16px;">
-                <span style="font-size:13px;font-weight:600;color:${isActive ? "#2e7d32" : "#888"};">${isActive ? "Active" : "Past"}</span>
+            <div class="org-trip-list-right">
+                <span class="org-pill ${isActive ? "org-pill-green" : ""}">${isActive ? "Active" : "Past"}</span>
                 <p>${regCount} / ${p.max_participants} registered${pendingCount > 0 ? ` · <span style="color:#b23b3b;">${pendingCount} pending</span>` : ""}</p>
             </div>
         `;
         row.addEventListener("click", () => {
-            window.location.href = `trip_homepage.html?id=${p.program_id}`;
+            window.location.href = `trip_detail.html?id=${p.program_id}`;
         });
         container.appendChild(row);
     });

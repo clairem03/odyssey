@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Recreation Program — Organization Home</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Odyssey — Organization Home</title>
   <link rel="stylesheet" href="css/styles.css">
-
   <script src="./js/auth.js"></script>
   <script>checkAuth();</script>
   <script src="./organization_home.js"></script>
@@ -12,46 +12,101 @@
 <body>
 
 <header class="app-header">
-  <a href="organization_home.html" class="brand" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;">
-    <img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;">
-    <span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span>
+  <a id="home-link" href="organization_home.html" class="brand">
+    <img src="./images/odyssey-logo.png" alt="Odyssey Logo">
+    <span class="brand-name">ODYSSEY</span>
   </a>
-  <div class="top-nav"></div>
-  <div class="profile-header"><a href="organization_profile.html" class="avatar" title="Profile" style="text-decoration:none;margin-left:auto;"></a></div>
+  <nav class="top-nav">
+    <a href="organization_home.html" class="active">Dashboard</a>
+    <a href="create_trip.html">Create Trip</a>
+    <a href="manage_leaders.html">Trip Leaders</a>
+  </nav>
+  <a href="organization_profile.html" class="avatar" title="Profile"></a>
 </header>
 
-<main class="page">
+<main class="org-page">
 
-  <!-- TODO: stats are hardcoded placeholders -->
-  <section class="org-summary-grid">
-    <div class="stat-box">
-      <strong>Active Trips</strong>
-      <p id="trip-amount"> -trips currently listed</p>
+  <div class="org-head">
+    <div>
+      <h1 class="page-title">Organization Home</h1>
+      <p class="page-subtitle" id="org-home-sub">Manage your trips, registrations, and leaders.</p>
     </div>
-    <div class="stat-box">
-      <strong>Total Registrations</strong>
-      <p id="registration-amount">- students across all trips</p>
+    <div class="org-head-actions">
+      <a href="manage_leaders.html" class="btn">Manage leaders</a>
+      <a href="create_trip.html" class="primary-btn">+ Create new trip</a>
     </div>
-    <div class="stat-box">
-      <strong>Forms Pending</strong>
-      <p>- waiver / registration items need review</p>
+  </div>
+
+  <section class="org-stats">
+    <div class="org-stat org-stat-accent">
+      <span class="org-stat-label">Active trips</span>
+      <span class="org-stat-value" id="trip-amount">–</span>
+      <span class="org-stat-sub">currently listed</span>
+    </div>
+    <div class="org-stat">
+      <span class="org-stat-label">Registrations</span>
+      <span class="org-stat-value" id="registration-amount">–</span>
+      <span class="org-stat-sub">students across all trips</span>
+    </div>
+    <div class="org-stat">
+      <span class="org-stat-label">Spots filled</span>
+      <span class="org-stat-value" id="fill-amount">–</span>
+      <span class="org-stat-sub">of total capacity</span>
+    </div>
+    <div class="org-stat">
+      <span class="org-stat-label">Forms pending</span>
+      <span class="org-stat-value" id="forms-amount">–</span>
+      <span class="org-stat-sub">unpaid or missing waiver</span>
     </div>
   </section>
 
-  <section class="about-box">
-    <h2>Organization Actions</h2>
-    <div class="action-row">
-      <a href="create_trip.html" class="btn btn-primary">Create New Trip</a>
-      <a href="#" class="btn">View Reports</a>
-    </div>
-  </section>
+  <div class="my-trips-tabs" role="tablist">
+    <button class="my-trips-tab active" type="button" data-filter="all">All trips <span class="tab-count" id="count-all"></span></button>
+    <button class="my-trips-tab" type="button" data-filter="upcoming">Upcoming <span class="tab-count" id="count-upcoming"></span></button>
+    <button class="my-trips-tab" type="button" data-filter="past">Past <span class="tab-count" id="count-past"></span></button>
+  </div>
 
-  <section class="about-box">
-    <h2>Organization Trips</h2>
-    <div id="org-trips"></div>
-  </section>
+  <section class="my-trips-grid" id="org-trips"></section>
+
+  <div class="my-trips-empty" id="org-trips-empty" style="display:none;">
+    <div class="my-trips-empty-icon">
+      <img src="./images/odyssey-logo.png" alt="">
+    </div>
+    <h2 id="empty-title">No trips yet</h2>
+    <p id="empty-text">Create your first trip and it will show up here.</p>
+    <a href="create_trip.html" class="primary-btn my-trips-empty-btn">Create a trip</a>
+  </div>
 
 </main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="brand brand-light">
+        <img src="./images/odyssey-logo.png" alt="Odyssey Logo">
+        <span class="brand-name">ODYSSEY</span>
+      </div>
+      <p>An outdoor adventure platform connecting participants with guided trips, skill clinics, and wilderness expeditions.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Organization</h4>
+      <a href="organization_home.html">Dashboard</a>
+      <a href="create_trip.html">Create a trip</a>
+      <a href="manage_leaders.html">Trip leaders</a>
+      <a href="organization_profile.html">Organization profile</a>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <a href="#">Safety guidelines</a>
+      <a href="#">Refund &amp; cancel policy</a>
+      <a href="#">Contact Adventure Rec</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Odyssey</span>
+    <span>Privacy Policy · Terms of Use</span>
+  </div>
+</footer>
 
 </body>
 </html>

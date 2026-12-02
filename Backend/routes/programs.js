@@ -11,12 +11,22 @@ router.get("/mine", authMiddleware, orgMiddleware, programController.getOrgProgr
 router.get("/leading", authMiddleware, programController.getLeadingPrograms);
 router.get("/:id", programController.getProgramById);
 router.post("/", authMiddleware, orgMiddleware, programController.createProgram);
-// org users OR trip leaders can update a program
+// org owner of this program OR a trip leader assigned to it can update it
 const orgOrLeader = async (req, res, next) => {
-  if (req.user?.role === "organization") return next();
   const { id } = req.params;
+  const db = require("../db");
   try {
-    const result = await require("../db").query(
+    if (req.user?.role === "organization") {
+      const orgResult = await db.query(
+        `SELECT 1 FROM programs p
+         JOIN organizations o ON o.organization_id = p.organization_id
+         WHERE p.program_id = $1 AND o.user_id = $2`,
+        [id, req.user.id]
+      );
+      if (orgResult.rows.length > 0) return next();
+      return res.status(403).json({ message: "Forbidden" });
+    }
+    const result = await db.query(
       "SELECT 1 FROM program_leaders WHERE program_id = $1 AND user_id = $2",
       [id, req.user.id]
     );

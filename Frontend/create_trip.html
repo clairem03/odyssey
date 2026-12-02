@@ -2,85 +2,176 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Recreation Program — Create Trip</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Odyssey — Create Trip</title>
   <link rel="stylesheet" href="css/styles.css">
-  
+
   <script src="./js/auth.js"></script>
   <script>checkAuth();</script>
   <script src="./create_trip.js"></script>
-
-    
 </head>
 <body>
 
 <header class="app-header">
-  <a href="organization_home.html" class="brand" style="display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit;">
-    <img src="./images/odyssey-logo.png" alt="Odyssey Logo" style="height:36px;width:auto;">
-    <span style="font-size:18px;font-weight:700;color:#2e7d32;letter-spacing:2px;">ODYSSEY</span>
+  <a id="home-link" href="organization_home.html" class="brand">
+    <img src="./images/odyssey-logo.png" alt="Odyssey Logo">
+    <span class="brand-name">ODYSSEY</span>
   </a>
-  <div class="top-nav"></div>
-  <div class="profile-header"><a href="organization_profile.html" class="avatar" title="Profile" style="text-decoration:none;margin-left:auto;"></a></div>
+  <nav class="top-nav">
+    <a href="organization_home.html">Dashboard</a>
+    <a href="create_trip.html" class="active">Create Trip</a>
+    <a href="manage_leaders.html">Trip Leaders</a>
+  </nav>
+  <a href="organization_profile.html" class="avatar" title="Profile"></a>
 </header>
 
-<main class="page">
-  <h1 class="page-title">Create a Trip</h1>
-  <p class="page-subtitle">Organization Leader · Admin Access</p>
+<main class="org-page">
 
-  <section class="create-trip-panel" id="create-trip-container">
-    <h2>Trip Information</h2>
-    
-    <label for="tripName">Trip Name</label>
-    <input type="text" id="tripName" placeholder="Cascade Peak Hike">
+  <a href="organization_home.html" class="org-back">← Back to Organization Home</a>
 
-    <label for="tripAbout">About Section</label>
-    <textarea id="tripAbout" rows="4" placeholder="Enter trip summary"></textarea>
+  <div class="org-head">
+    <div>
+      <h1 class="page-title">Create a Trip</h1>
+      <p class="page-subtitle">Fill in the details travelers will see when they browse trips.</p>
+    </div>
+  </div>
 
-    <div class="two-col">
-      <div>
-        <label for="tripStartDate">Start Date</label>
-        <input type="text" id="tripStartDate" placeholder="Ex. Year-Month-Day xxxx xx xx">
-        <label for="tripEndDate">End Date</label>
-        <input type="text" id="tripEndDate" placeholder="Ex. Year-Month-Day xxxx xx xx">
-      </div>
-      <div>
-        <label for="tripCapacity">Capacity</label>
-        <input type="number" id="tripCapacity" placeholder="Ex. 18">
-      </div>
+  <div class="org-form-layout" id="create-trip-container">
+
+    <div class="org-stack">
+
+      <section class="org-panel">
+        <div class="panel-head">
+          <h2>Trip information</h2>
+          <p>The basics that show up on the trip card and trip page.</p>
+        </div>
+
+        <label for="tripName">Trip Name</label>
+        <input type="text" id="tripName" placeholder="Cascade Peak Hike">
+
+        <label for="tripAbout">About Section</label>
+        <textarea id="tripAbout" rows="4" placeholder="What makes this trip worth signing up for?"></textarea>
+
+        <div class="two-col">
+          <div>
+            <label for="tripCategory">Category / Tags</label>
+            <input type="text" id="tripCategory" placeholder="Hiking, Camping, Kayaking">
+          </div>
+          <div>
+            <label for="tripImage">Trip Image URL</label>
+            <input type="text" id="tripImage" placeholder="https://...">
+          </div>
+        </div>
+      </section>
+
+      <section class="org-panel">
+        <div class="panel-head">
+          <h2>Dates, capacity &amp; cost</h2>
+          <p>Registrations close automatically once the trip is full.</p>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <label for="tripStartDate">Start Date</label>
+            <input type="date" id="tripStartDate">
+          </div>
+          <div>
+            <label for="tripEndDate">End Date</label>
+            <input type="date" id="tripEndDate">
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <label for="tripCapacity">Capacity</label>
+            <input type="number" id="tripCapacity" min="1" placeholder="18">
+          </div>
+          <div>
+            <label for="tripCost">Cost ($)</label>
+            <input type="number" id="tripCost" min="0" step="0.01" placeholder="75.00">
+          </div>
+        </div>
+
+        <label for="tripWaiver">Waiver</label>
+        <input type="text" id="tripWaiver" placeholder="waiver.pdf">
+        <p class="org-field-hint">Travelers agree to the waiver when they register.</p>
+      </section>
+
+      <section class="org-panel">
+        <div class="panel-head">
+          <h2>Trip leader inputs</h2>
+          <p>Helps travelers prepare. You can edit these later from the trip page.</p>
+        </div>
+
+        <label for="itinerary">Itinerary</label>
+        <textarea id="itinerary" rows="4" placeholder="Day-by-day plan..."></textarea>
+
+        <label for="packingList">Packing List</label>
+        <textarea id="packingList" rows="4" placeholder="Gear participants should bring..."></textarea>
+
+        <p class="org-field-hint">Assign trip leaders after the trip is created from <a href="manage_leaders.html">Trip Leaders</a>.</p>
+
+        <div class="org-form-actions">
+          <button class="primary-btn" id="create-trip-btn" type="button">Create Trip</button>
+          <a href="organization_home.html" class="btn">Cancel</a>
+        </div>
+        <p class="org-form-status" id="create-status"></p>
+      </section>
+
     </div>
 
-    <div class="two-col">
-      <div>
-        <label for="tripCost">Cost</label>
-        <input type="text" id="tripCost" placeholder="Ex. $75">
-      </div>
-      <div>
-        <label for="tripCategory">Category / Tags</label>
-        <input type="text" id="tripCategory" placeholder="Hiking, Camping, Kayaking">
-      </div>
-    </div>
+    <aside class="org-preview">
+      <p class="org-preview-label">Live preview</p>
+      <article class="mt-card">
+        <div class="mt-card-media">
+          <img class="mt-card-img" id="preview-img" src="images/trip-demo.jpg" alt="">
+          <span class="mt-badge mt-badge-upcoming">Open</span>
+          <div class="mt-card-overlay">
+            <h2 class="mt-card-title" id="preview-title">Your trip name</h2>
+            <p class="mt-card-meta" id="preview-meta">Dates · Category</p>
+          </div>
+        </div>
+        <div class="org-card-body">
+          <p class="org-preview-desc" id="preview-desc">Your trip description will show here.</p>
+          <div class="org-card-fill-row">
+            <span id="preview-capacity">0 spots</span>
+            <strong id="preview-cost">$0.00</strong>
+          </div>
+        </div>
+      </article>
+    </aside>
 
-    <label for="tripWaiver">Waiver </label>
-    <input type="text" id="tripWaiver" placeholder="waiver.pdf">
-
-    <label for="tripLeaders">Assign Trip Leaders</label>
-    <input type="text" id="tripLeaders" placeholder="Enter leader names">
-
-    <hr>
-
-    <h2>Trip Leader Inputs</h2>
-
-    <label for="itinerary">Itinerary</label>
-    <textarea id="itinerary" rows="4" placeholder="Add itinerary details"></textarea>
-
-    <label for="packingList">Packing List</label>
-    <textarea id="packingList" rows="4" placeholder="Add packing list"></textarea>
-
-    <label for="tripImage">Trip Image</label>
-    <input type="text" id="tripImage" placeholder="Image file or placeholder text">
-
-    <button class="primary-btn full-width" id="create-trip-btn">Create Trip</button>
-  </section>
+  </div>
 </main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="brand brand-light">
+        <img src="./images/odyssey-logo.png" alt="Odyssey Logo">
+        <span class="brand-name">ODYSSEY</span>
+      </div>
+      <p>An outdoor adventure platform connecting participants with guided trips, skill clinics, and wilderness expeditions.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Organization</h4>
+      <a href="organization_home.html">Dashboard</a>
+      <a href="create_trip.html">Create a trip</a>
+      <a href="manage_leaders.html">Trip leaders</a>
+      <a href="organization_profile.html">Organization profile</a>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <a href="#">Safety guidelines</a>
+      <a href="#">Refund &amp; cancel policy</a>
+      <a href="#">Contact Adventure Rec</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Odyssey</span>
+    <span>Privacy Policy · Terms of Use</span>
+  </div>
+</footer>
 
 </body>
 </html>
