@@ -150,7 +150,18 @@ function populateForm(program) {
     setValue("tripStatus", program.status);
     setValue("itinerary", program.itinerary);
     setValue("packingList", program.packing_list);
-    setValue("tripImage", program.image_url);
+
+    const preview = document.getElementById("tripImagePreview");
+    if (preview) {
+        if (program.image_url) {
+            preview.src = program.image_url;
+            preview.style.display = "block";
+        } else {
+            preview.style.display = "none";
+        }
+    }
+    const fileInput = document.getElementById("tripImageFile");
+    if (fileInput) fileInput.value = "";
 
     // hero banner
     const hero = document.getElementById("trip-hero");
@@ -339,6 +350,28 @@ async function saveChanges() {
     saveBtn.disabled = true;
     saveBtn.textContent = "Saving...";
 
+    // Upload new image if one was selected; otherwise keep the existing URL
+    let imageUrl = originalProgram?.image_url || null;
+    const fileInput = document.getElementById("tripImageFile");
+    if (fileInput && fileInput.files[0]) {
+        const formData = new FormData();
+        formData.append("image", fileInput.files[0]);
+        const uploadRes = await fetch(`/programs/${programId}/image`, {
+            method: "POST",
+            credentials: "include",
+            body: formData
+        });
+        if (uploadRes.ok) {
+            const uploadData = await uploadRes.json();
+            imageUrl = uploadData.image_url;
+        } else {
+            showStatus("Failed to upload image.", true);
+            saveBtn.disabled = false;
+            saveBtn.textContent = "Save Changes";
+            return;
+        }
+    }
+
     const payload = {
         program_name: getValue("tripName"),
         description: getValue("tripAbout"),
@@ -350,7 +383,7 @@ async function saveChanges() {
         status: getValue("tripStatus") || "open",
         itinerary: getValue("itinerary"),
         packing_list: getValue("packingList"),
-        image_url: getValue("tripImage")
+        image_url: imageUrl
     };
 
     // basic validation

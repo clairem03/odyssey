@@ -1,0 +1,210 @@
+const request = require('supertest');
+const app     = require('../../app');
+const { clearTables, seedUser, makeToken } = require('../setup/testDb');
+
+beforeEach(clearTables);
+
+// ─── GET /users ───────────────────────────────────────────────────────────────
+
+describe('GET /users', () => {
+  test('authenticated → 200, array of users', async () => {
+    const user  = await seedUser();
+    const token = makeToken(user);
+
+    const res = await request(app)
+      .get('/users')
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body)).toBe(true);
+    expect(res.body.length).toBeGreaterThanOrEqual(1);
+  });
+
+  test('?role=participant filter → only participants returned', async () => {
+    const participant = await seedUser({ role: 'participant' });
+    const admin       = await seedUser({ role: 'admin' });
+    const token       = makeToken(participant);
+
+    const res = await request(app)
+      .get('/users?role=participant')
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.every(u => u.role === 'participant')).toBe(true);
+    expect(res.body.some(u => u.user_id === admin.user_id)).toBe(false);
+  });
+
+  test('unauthenticated → 401', async () => {
+    const res = await request(app).get('/users');
+    expect(res.status).toBe(401);
+  });
+});
+
+// ─── POST /users ──────────────────────────────────────────────────────────────
+
+describe('POST /users', () => {
+  test('valid payload → 201 with new user (no password_hash)', async () => {
+    const actor = await seedUser();
+    const token = makeToken(actor);
+
+    const res = await request(app)
+      .post('/users')
+      .set('Cookie', `token=${token}`)
+      .send({ first_name: 'New', last_name: 'Person', email: 'newperson@test.com', password: 'Password1!' });
+
+    expect(res.status).toBe(201);
+    expect(res.body.email).toBe('newperson@test.com');
+    expect(res.body).not.toHaveProperty('password_hash');
+  });
+
+  test('missing required field → 400', async () => {
+    const actor = await seedUser();
+    const token = makeToken(actor);
+
+    const res = await request(app)
+      .post('/users')
+      .set('Cookie', `token=${token}`)
+      .send({ first_name: 'No', last_name: 'Email' });
+
+    expect(res.status).toBe(400);
+  });
+
+  test('duplicate email → 409', async () => {
+    const existing = await seedUser({ email: 'dupe@test.com' });
+    const actor    = await seedUser();
+    const token    = makeToken(actor);
+
+    const res = await request(app)
+      .post('/users')
+      .set('Cookie', `token=${token}`)
+      .send({ first_name: 'Dupe', last_name: 'User', email: existing.email, password: 'Password1!' });
+
+    expect(res.status).toBe(409);
+  });
+
+  test('unauthenticated → 401', async () => {
+    const res = await request(app)
+      .post('/users')
+      .send({ first_name: 'Ghost', last_name: 'User', email: 'ghost@test.com', password: 'Password1!' });
+
+    expect(res.status).toBe(401);
+  });
+});
+
+// ─── GET /users/:id ──────────────────────────────────────────────────────────
+
+describe('GET /users/:id', () => {
+  test('authenticated, own profile → 200 with user fields', async () => {
+    const user  = await seedUser();
+    const token = makeToken(user);
+
+    const res = await request(app)
+      .get(`/users/${user.user_id}`)
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.user_id).toBe(user.user_id);
+    expect(res.body.email).toBe(user.email);
+    expect(res.body).not.toHaveProperty('password_hash');
+  });
+
+  test('unauthenticated → 401', async () => {
+    const user = await seedUser();
+    const res  = await request(app).get(`/users/${user.user_id}`);
+    expect(res.status).toBe(401);
+  });
+});
+
+// ─── GET /users/me ───────────────────────────────────────────────────────────
+
+describe('GET /users/me', () => {
+  test('authenticated → 200 with user data', async () => {
+    const user  = await seedUser({ first_name: 'Alice', last_name: 'Smith' });
+    const token = makeToken(user);
+
+    const res = await request(app)
+      .get('/users/me')
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.user.first_name).toBe('Alice');
+  });
+
+  test('unauthenticated → 401', async () => {
+    const res = await request(app).get('/users/me');
+    expect(res.status).toBe(401);
+  });
+});
+
+// ─── PUT /users/:id ──────────────────────────────────────────────────────────
+
+describe('PUT /users/:id', () => {
+  test('own account update → 200, fields updated', async () => {
+    const user  = await seedUser({ first_name: 'Old', last_name: 'Name', email: 'old@test.com' });
+    const token = makeToken(user);
+
+    const res = await request(app)
+      .put(`/users/${user.user_id}`)
+      .set('Cookie', `token=${token}`)
+      .send({ first_name: 'New', last_name: 'Name', email: 'new@test.com' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.first_name).toBe('New');
+    expect(res.body.email).toBe('new@test.com');
+  });
+
+  test('updating a different user → 403', async () => {
+    const owner    = await seedUser();
+    const intruder = await seedUser();
+    const token    = makeToken(intruder);
+
+    const res = await request(app)
+      .put(`/users/${owner.user_id}`)
+      .set('Cookie', `token=${token}`)
+      .send({ first_name: 'Hacked', last_name: 'You', email: 'hacked@test.com' });
+
+    expect(res.status).toBe(403);
+  });
+
+  test('unauthenticated → 401', async () => {
+    const user = await seedUser();
+    const res  = await request(app)
+      .put(`/users/${user.user_id}`)
+      .send({ first_name: 'X', last_name: 'Y', email: 'xy@test.com' });
+
+    expect(res.status).toBe(401);
+  });
+});
+
+// ─── DELETE /users/:id ───────────────────────────────────────────────────────
+
+describe('DELETE /users/:id', () => {
+  test('self-delete → 200', async () => {
+    const user  = await seedUser();
+    const token = makeToken(user);
+
+    const res = await request(app)
+      .delete(`/users/${user.user_id}`)
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(200);
+  });
+
+  test('deleting another user → 403', async () => {
+    const owner    = await seedUser();
+    const intruder = await seedUser();
+    const token    = makeToken(intruder);
+
+    const res = await request(app)
+      .delete(`/users/${owner.user_id}`)
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(403);
+  });
+
+  test('unauthenticated → 401', async () => {
+    const user = await seedUser();
+    const res  = await request(app).delete(`/users/${user.user_id}`);
+    expect(res.status).toBe(401);
+  });
+});

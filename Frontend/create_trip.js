@@ -15,7 +15,6 @@ async function createTrip(){
         let trip_enddate = document.getElementById("tripEndDate").value;
         let trip_cost = document.getElementById("tripCost").value;
         let trip_category = document.getElementById("tripCategory").value;
-        let trip_image = document.getElementById("tripImage").value;
         let trip_itinerary = document.getElementById("itinerary").value;
         let trip_packinglist = document.getElementById("packingList").value;
         let trip_waiver = document.getElementById("tripWaiver").value;
@@ -56,7 +55,6 @@ async function createTrip(){
                     end_date: trip_enddate,
                     cost: trip_cost || 0,
                     category: trip_category,
-                    image_url: trip_image,
                     itinerary: trip_itinerary,
                     packing_list: trip_packinglist,
                     status: "open"
@@ -66,8 +64,17 @@ async function createTrip(){
             const text = await response.json().catch(() => ({}));
 
             if (response.ok) {
-                window.location.href="/organization_home.html";
-                console.log(text);
+                const file = document.getElementById("tripImageFile").files[0];
+                if (file && text.program_id) {
+                    const formData = new FormData();
+                    formData.append("image", file);
+                    await fetch(`/programs/${text.program_id}/image`, {
+                        method: "POST",
+                        credentials: "include",
+                        body: formData
+                    });
+                }
+                window.location.href = "/organization_home.html";
             } else {
                 console.log(response.status);
                 showCreateStatus(text.message || "Couldn't create the trip. Try again.", true);
@@ -85,11 +92,16 @@ async function createTrip(){
 
 // keeps the preview card on the right in sync with the form
 function setupPreview(){
-    const ids = ["tripName", "tripAbout", "tripStartDate", "tripEndDate", "tripCapacity", "tripCost", "tripCategory", "tripImage"];
+    const ids = ["tripName", "tripAbout", "tripStartDate", "tripEndDate", "tripCapacity", "tripCost", "tripCategory"];
     ids.forEach(id => document.getElementById(id).addEventListener("input", updatePreview));
 
     const img = document.getElementById("preview-img");
     img.onerror = () => { img.src = "images/trip-demo.jpg"; };
+
+    document.getElementById("tripImageFile").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        img.src = file ? URL.createObjectURL(file) : "images/trip-demo.jpg";
+    });
 
     updatePreview();
 }
@@ -109,9 +121,7 @@ function updatePreview(){
     document.getElementById("preview-capacity").textContent = `${cap} ${cap === 1 ? "spot" : "spots"}`;
     document.getElementById("preview-cost").textContent = `$${(Number(val("tripCost")) || 0).toFixed(2)}`;
 
-    const img = document.getElementById("preview-img");
-    const url = val("tripImage") || "images/trip-demo.jpg";
-    if (img.getAttribute("src") !== url) img.src = url;
+    // preview image is updated by the file input's change listener
 }
 
 function formatDateRange(startDate, endDate) {

@@ -1,5 +1,6 @@
 const pool = require("../db");
 const bcrypt = require("bcrypt");
+const { sendEmail } = require("../utils/mailer");
 
 exports.getAllUsers = async (req, res) => {
   try {
@@ -52,11 +53,19 @@ exports.createUser = async (req, res) => {
       [first_name, last_name, email, hashedPassword]
     );
     res.status(201).json(result.rows[0]);
+
+    sendEmail({
+      to: result.rows[0].email,
+      subject: "Welcome to Odyssey!",
+      html: `<p>Hi ${result.rows[0].first_name},</p>
+             <p>Your Odyssey account is ready. Browse and register for trips any time.</p>
+             <p>— The Odyssey Team</p>`
+    }).catch(err => console.error("Welcome email failed:", err));
   } catch (err) {
-    console.error(err);
     if (err.code === "23505") {
       return res.status(409).json({ message: "Email already exists" });
     }
+    console.error(err);
     res.status(500).send("Failed to create user");
   }
 };
