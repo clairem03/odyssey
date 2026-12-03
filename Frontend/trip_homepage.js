@@ -132,21 +132,27 @@ function renderLeaderView(trip, statsHtml) {
             <button class="primary-btn" id="leader-save-btn" type="button" style="flex:1;">Save Changes</button>
         </div>
         <p id="leader-save-status" style="margin-top:8px;font-size:13px;"></p>
+    `;
 
-        <h2 class="trip-h2" style="margin-top:32px;">Send Announcement</h2>
-        <p style="color:#666;font-size:13px;margin:0 0 12px 0;">Sends an email to all active registrants of this trip.</p>
+    document.getElementById("trip-announcements-panel").innerHTML = `
+        <h2 class="form-title">Post Announcement</h2>
+        <p style="color:#666;font-size:13px;margin:0 0 12px 0;">Shows on this trip page for everyone on the trip and emails all active registrants.</p>
         <label for="announce-subject" style="font-size:13px;font-weight:600;">Subject</label>
         <input type="text" id="announce-subject" placeholder="Trip update, packing reminder…" style="width:100%;padding:9px;margin:4px 0 12px;border:1px solid #cfcfcf;border-radius:4px;font-size:14px;box-sizing:border-box;">
         <label for="announce-message" style="font-size:13px;font-weight:600;">Message</label>
         <textarea id="announce-message" rows="5" placeholder="Write your message here…" style="width:100%;padding:9px;margin:4px 0 0;border:1px solid #cfcfcf;border-radius:4px;font-size:14px;resize:vertical;box-sizing:border-box;"></textarea>
         <div style="display:flex;gap:10px;margin-top:12px;">
-            <button class="primary-btn" id="announce-btn" type="button" style="flex:1;">Send to All Participants</button>
+            <button class="primary-btn" id="announce-btn" type="button" style="flex:1;">Post Announcement</button>
         </div>
         <p id="announce-status" style="margin-top:8px;font-size:13px;"></p>
+
+        <h2 class="form-title" style="margin-top:24px;">Posted Announcements</h2>
+        <div id="trip-announcements"></div>
     `;
 
     document.getElementById("leader-save-btn").addEventListener("click", saveLeaderEdits);
     document.getElementById("announce-btn").addEventListener("click", sendAnnouncement);
+    loadTripAnnouncements(true);
 }
 
 async function saveLeaderEdits() {
@@ -203,6 +209,12 @@ function renderParticipantView(trip, statsHtml, user_reg_id, reg_status, user_pa
         <div class="about-box">${trip.packing_list || ""}</div>
     `;
 
+    document.getElementById("trip-announcements-panel").innerHTML = `
+        <h2 class="form-title">Announcements</h2>
+        <div id="trip-announcements"></div>
+    `;
+
+    loadTripAnnouncements(false);
     const status = reg_status === "active" ? "Registered" : "Unregistered";
     const paid = user_paid ? "Paid" : "Unpaid";
 
@@ -247,24 +259,18 @@ async function sendAnnouncement() {
     }
 
     btn.disabled = true;
-    btn.textContent = "Sending…";
+    btn.textContent = "Posting…";
 
     try {
-        const res = await fetch(`/programs/${programId}/announce`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            credentials: "include",
-            body: JSON.stringify({ subject, message })
-        });
-        const data = await res.json();
-        if (res.ok) {
-            statusEl.textContent = `Sent to ${data.sent} participant${data.sent === 1 ? "" : "s"}.`;
+        const { ok, data } = await postAnnouncement(programId, subject, message);
+        if (ok) {
+            statusEl.textContent = `Posted and emailed to ${data.sent ?? 0} participant${data.sent === 1 ? "" : "s"}.`;
             statusEl.style.color = "#2e7d32";
             document.getElementById("announce-subject").value = "";
             document.getElementById("announce-message").value = "";
             setTimeout(() => { statusEl.textContent = ""; }, 5000);
         } else {
-            statusEl.textContent = data.message || "Failed to send.";
+            statusEl.textContent = data.message || "Failed to post.";
             statusEl.style.color = "#b23b3b";
         }
     } catch (err) {
@@ -273,8 +279,51 @@ async function sendAnnouncement() {
         statusEl.style.color = "#b23b3b";
     } finally {
         btn.disabled = false;
-        btn.textContent = "Send to All Participants";
+        btn.textContent = "Post Announcement";
     }
+}
+
+//announcements list on the trip page (leaders also get a delete button on each one)
+async function loadTripAnnouncements(isLeader) {
+    await announcementsReady;
+    renderTripAnnouncements(isLeader);
+
+    markTripAnnouncementsRead(programId);
+    //^^opening the trip page counts as reading its announcements (they stay highlighted until you leave)
+
+    document.addEventListener("announcements:updated", () => renderTripAnnouncements(isLeader));
+
+    document.getElementById("trip-announcements").addEventListener("click", async (e) => {
+        const btn = e.target.closest(".announcement-delete");
+        if (!btn) return;
+        if (!confirm("Delete this announcement? Travellers will no longer see it.")) return;
+        btn.disabled = true;
+        btn.textContent = "Deleting…";
+        const ok = await deleteAnnouncement(btn.dataset.id);
+        if (!ok) {
+            btn.disabled = false;
+            btn.textContent = "Couldn't delete, try again";
+        }
+    });
+}
+
+function renderTripAnnouncements(isLeader) {
+    const list = document.getElementById("trip-announcements");
+    const tripAnnouncements = getTripAnnouncements(programId);
+
+    if (tripAnnouncements.length === 0) {
+        list.innerHTML = `<p class="announcement-empty">No announcements for this trip yet.</p>`;
+        return;
+    }
+
+    list.innerHTML = tripAnnouncements.map(a => `
+        <div class="announcement-item ${a.is_read ? "" : "unread"}">
+            <h3>${escapeHtml(a.subject)}</h3>
+            <p>${escapeHtml(a.message)}</p>
+            <span class="announcement-date">${formatAnnouncementDate(a.created_at)}</span>
+            ${isLeader ? `<button class="btn-danger announcement-delete" type="button" data-id="${Number(a.announcement_id)}">Delete</button>` : ""}
+        </div>
+    `).join("");
 }
 
 function escapeHtml(str) {

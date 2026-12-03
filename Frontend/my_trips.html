@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="css/styles.css">
 
   <script src="./js/auth.js"></script>
+  <script src="./js/announcements.js"></script>
   <script src="my_trips.js"></script>
 </head>
 <body>
@@ -20,15 +21,34 @@
     <!--<a id="home-link-nav" href="#">Home</a>-->
     <a href="browse_trips.html">Browse Trips</a>
     <a href="my_trips.html" class="active">My Trips</a>
-  </nav>
+    </nav>
   <a href="/profile.html" class="avatar" title="Profile"></a>
 </header>
 
 <main class="page my-trips-page">
 
-  <div class="my-trips-head">
-    <h1 class="page-title">My Trips</h1>
-    <p class="page-subtitle" id="my-trips-sub">Loading your trips...</p>
+    <div class="my-trips-head">
+    <div>
+      <h1 class="page-title">My Trips</h1>
+      <p class="page-subtitle" id="my-trips-sub">Loading your trips...</p>
+    </div>
+    <div class="view-toggle">
+      <button class="active" title="List view" disabled>
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="1" y="1" width="6" height="6" rx="1.2" fill="currentColor" />
+          <rect x="9" y="1" width="6" height="6" rx="1.2" fill="currentColor" />
+          <rect x="1" y="9" width="6" height="6" rx="1.2" fill="currentColor" />
+          <rect x="9" y="9" width="6" height="6" rx="1.2" fill="currentColor" />
+        </svg>
+      </button>
+      <a href="my_trips_calendar.html" title="Calendar view">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="1.5" y="2.5" width="13" height="12" rx="2" stroke="currentColor" stroke-width="1.3" />
+          <path d="M1.5 6H14.5" stroke="currentColor" stroke-width="1.3" />
+          <path d="M4.5 1V3.5M11.5 1V3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+        </svg>
+      </a>
+    </div>
   </div>
 
   <div class="my-trips-tabs" role="tablist">
@@ -37,7 +57,18 @@
     <button class="my-trips-tab" type="button" data-filter="past">Past <span class="tab-count" id="count-past"></span></button>
   </div>
 
-  <section class="my-trips-grid" id="my-trip-grid"></section>
+  <div class="my-trips-layout">
+  <div class="my-trips-main">
+
+  <section class="mt-section" id="upcoming-section">
+    <h2 class="mt-section-title">Upcoming Trips</h2>
+    <div class="my-trips-grid" id="upcoming-grid"></div>
+  </section>
+
+  <section class="mt-section" id="past-section">
+    <h2 class="mt-section-title">Past Trips</h2>
+    <div class="my-trips-grid" id="past-grid"></div>
+  </section>
 
   <div class="my-trips-empty" id="my-trips-empty" style="display:none;">
     <div class="my-trips-empty-icon">
@@ -48,35 +79,11 @@
     <a href="browse_trips.html" class="primary-btn my-trips-empty-btn">Explore trips</a>
   </div>
 
+  </div>
+  <aside class="announcements-panel">
+    <h2 class="mt-section-title">Announcements</h2>
+    <div id="announcement-list"></div>
+  </aside>
+  </div>
+
 </main>
-
-<footer class="site-footer">
-  <div class="footer-inner">
-    <div class="footer-brand">
-      <div class="brand brand-light">
-        <img src="./images/odyssey-logo.png" alt="Odyssey Logo">
-        <span class="brand-name">ODYSSEY</span>
-      </div>
-      <p>An outdoor adventure platform connecting participants with guided trips, skill clinics, and wilderness expeditions.</p>
-    </div>
-    <div class="footer-col">
-      <h4>Quick links</h4>
-      <a href="browse_trips.html">Explore all trips</a>
-      <a href="my_trips.html">My trips</a>
-      <a href="/profile.html">Profile</a>
-    </div>
-    <div class="footer-col">
-      <h4>Support</h4>
-      <a href="#">Safety guidelines</a>
-      <a href="#">Refund &amp; cancel policy</a>
-      <a href="#">Contact Adventure Rec</a>
-    </div>
-  </div>
-  <div class="footer-bottom">
-    <span>© 2026 Odyssey</span>
-    <span>Privacy Policy · Terms of Use</span>
-  </div>
-</footer>
-
-</body>
-</html>
