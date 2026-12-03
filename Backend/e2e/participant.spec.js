@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { loginAs } = require('./helpers/auth');
-const { PARTICIPANT, PROGRAM } = require('./setup/fixtures');
+const { PARTICIPANT, PROGRAM, PROGRAM_BROWSE } = require('./setup/fixtures');
 
 // ─── Register new account ────────────────────────────────────────────────────
 
@@ -37,11 +37,12 @@ test('browse trips page loads trip cards', async ({ page }) => {
   await expect(page.locator('.trip-card-new').first()).toBeVisible();
 });
 
-test('seeded E2E trip appears on browse page', async ({ page }) => {
+test('unregistered trip appears on browse page', async ({ page }) => {
   await loginAs(page, PARTICIPANT);
 
   await page.waitForSelector('.trip-card-new', { timeout: 8000 });
-  await expect(page.getByText(PROGRAM.program_name)).toBeVisible();
+  // PROGRAM_BROWSE has no pre-seeded registration so it appears in the grid
+  await expect(page.getByText(PROGRAM_BROWSE.program_name)).toBeVisible();
 });
 
 // ─── Register for a trip ──────────────────────────────────────────────────────

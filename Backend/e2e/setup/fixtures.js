@@ -25,6 +25,7 @@ const ADMIN = {
   role:       'admin',
 };
 
+// Pre-seeded registration for PARTICIPANT — used by the My Trips test
 const PROGRAM = {
   program_name:     'E2E Hike',
   description:      'A test trip for E2E automation',
@@ -36,4 +37,16 @@ const PROGRAM = {
   status:           'open',
 };
 
-module.exports = { PARTICIPANT, ORG_USER, ADMIN, PROGRAM };
+// No pre-seeded registration — used by the browse/register tests
+const PROGRAM_BROWSE = {
+  program_name:     'E2E Kayak Trip',
+  description:      'A browseable trip for E2E automation',
+  max_participants: 10,
+  start_date:       '2027-09-01',
+  end_date:         '2027-09-03',
+  cost:             50,
+  category:         'Kayaking',
+  status:           'open',
+};
+
+module.exports = { PARTICIPANT, ORG_USER, ADMIN, PROGRAM, PROGRAM_BROWSE };

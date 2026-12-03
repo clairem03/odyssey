@@ -3,7 +3,7 @@ const { Client, Pool } = require('pg');
 const bcrypt = require('bcryptjs');
 const fs   = require('fs');
 const path = require('path');
-const { PARTICIPANT, ORG_USER, ADMIN, PROGRAM } = require('./fixtures');
+const { PARTICIPANT, ORG_USER, ADMIN, PROGRAM, PROGRAM_BROWSE } = require('./fixtures');
 
 const E2E_DB = process.env.E2E_DB_NAME || 'odyssey_e2e';
 
@@ -74,11 +74,22 @@ module.exports = async function globalSetup() {
      PROGRAM.cost, PROGRAM.category, PROGRAM.status]
   );
 
-  // Pre-seed a registration so the "My Trips" test is self-contained
+  // Pre-seed a registration for PROGRAM so the "My Trips" test is self-contained
   await pool.query(
     `INSERT INTO registrations (user_id, program_id, status, waiver)
      VALUES ($1, $2, 'active', NOW())`,
     [participant.user_id, program.program_id]
+  );
+
+  // Second program with no registration — available for browse/register tests
+  await pool.query(
+    `INSERT INTO programs
+       (organization_id, program_name, description, max_participants,
+        start_date, end_date, cost, category, status)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+    [org.organization_id, PROGRAM_BROWSE.program_name, PROGRAM_BROWSE.description,
+     PROGRAM_BROWSE.max_participants, PROGRAM_BROWSE.start_date, PROGRAM_BROWSE.end_date,
+     PROGRAM_BROWSE.cost, PROGRAM_BROWSE.category, PROGRAM_BROWSE.status]
   );
 
   await pool.end();
