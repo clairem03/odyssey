@@ -11,6 +11,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!auth) return;
     setupTabs();
     loadMyRegistrations();
+    loadAnnouncements();
 });
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -34,7 +35,6 @@ async function loadMyRegistrations(){
         const leadingPrograms = leadingResponse.ok ? await leadingResponse.json() : [];
 
         const subtitle = document.getElementById("my-trips-sub");
-        const trip_grid = document.getElementById("my-trip-grid");
 
         let my_trips = 0;
         let upcoming = 0;
@@ -54,8 +54,7 @@ async function loadMyRegistrations(){
                 let prog = await p_response.json();
 
                 const card = buildTripCard(prog, pid, "registered", registration);
-                trip_grid.appendChild(card);
-
+                document.getElementById(`${card.dataset.status}-grid`).appendChild(card);
                 const start = new Date(prog.start_date);
                 const today = new Date();
                 if (today > start) { past++; } else { upcoming++; }
@@ -68,8 +67,7 @@ async function loadMyRegistrations(){
             if (addedIds.has(prog.program_id)) continue;
 
             const card = buildTripCard(prog, prog.program_id, "leader", null);
-            trip_grid.appendChild(card);
-
+            document.getElementById(`${card.dataset.status}-grid`).appendChild(card);
             const start = new Date(prog.start_date);
             const today = new Date();
             if (today > start) { past++; } else { upcoming++; }
@@ -158,7 +156,7 @@ function setupTabs(){
 }
 
 function applyFilter(filter){
-    const cards = document.querySelectorAll("#my-trip-grid .mt-card");
+    const cards = document.querySelectorAll(".my-trips-grid .mt-card");
     let visible = 0;
 
     cards.forEach(card => {
@@ -167,8 +165,13 @@ function applyFilter(filter){
         if (show) visible++;
     });
 
+    //hide a section if none of its cards are showing
+    document.querySelectorAll(".mt-section").forEach(section => {
+        const showing = [...section.querySelectorAll(".mt-card")].some(card => card.style.display !== "none");
+        section.style.display = showing ? "" : "none";
+    });
+
     const empty = document.getElementById("my-trips-empty");
-    const grid = document.getElementById("my-trip-grid");
     const title = document.getElementById("empty-title");
     const text = document.getElementById("empty-text");
 
@@ -184,11 +187,42 @@ function applyFilter(filter){
             text.textContent = "Browse upcoming adventures to find your next expedition.";
         }
         empty.style.display = "";
-        grid.style.display = "none";
     } else {
         empty.style.display = "none";
-        grid.style.display = "";
     }
+}
+
+async function loadAnnouncements(){
+    await announcementsReady;
+    renderAnnouncements();
+    document.addEventListener("announcements:updated", renderAnnouncements);
+    //^^redraws when something is marked read (from the bell or here)
+
+    //clicking an announcement marks it read, then opens the trip
+    document.getElementById("announcement-list").addEventListener("click", async (e) => {
+        const item = e.target.closest(".announcement-item");
+        if (!item) return;
+        e.preventDefault();
+        await markAnnouncementRead(item.dataset.id);
+        window.location.href = item.href;
+    });
+}
+
+function renderAnnouncements(){
+    const list = document.getElementById("announcement-list");
+
+    if (announcements.length === 0) {
+        list.innerHTML = `<p class="announcement-empty">No announcements yet. Updates from your trip leaders will show up here.</p>`;
+        return;
+    }
+
+    list.innerHTML = announcements.map(a => `
+        <a class="announcement-item ${a.is_read ? "" : "unread"}" data-id="${Number(a.announcement_id)}" href="trip_homepage.html?id=${Number(a.program_id)}">
+            <h3>${escapeAnnouncementHtml(a.program_name)}</h3>
+            <p><strong>${escapeAnnouncementHtml(a.subject)}</strong> · ${escapeAnnouncementHtml(a.message)}</p>
+            <span class="announcement-date">${formatAnnouncementDate(a.created_at)}</span>
+        </a>
+    `).join("");
 }
 
 function formatDateRange(startDate, endDate) {
