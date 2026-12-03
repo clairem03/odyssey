@@ -128,8 +128,10 @@ function renderLeaderView(trip, statsHtml) {
             <button class="primary-btn" id="leader-save-btn" type="button" style="flex:1;">Save Changes</button>
         </div>
         <p id="leader-save-status" style="margin-top:8px;font-size:13px;"></p>
+    `;
 
-        <h2 class="trip-h2" style="margin-top:32px;">Post Announcement</h2>
+    document.getElementById("trip-announcements-panel").innerHTML = `
+        <h2 class="form-title">Post Announcement</h2>
         <p style="color:#666;font-size:13px;margin:0 0 12px 0;">Shows on this trip page for everyone on the trip and emails all active registrants.</p>
         <label for="announce-subject" style="font-size:13px;font-weight:600;">Subject</label>
         <input type="text" id="announce-subject" placeholder="Trip update, packing reminder…" style="width:100%;padding:9px;margin:4px 0 12px;border:1px solid #cfcfcf;border-radius:4px;font-size:14px;box-sizing:border-box;">
@@ -139,14 +141,14 @@ function renderLeaderView(trip, statsHtml) {
             <button class="primary-btn" id="announce-btn" type="button" style="flex:1;">Post Announcement</button>
         </div>
         <p id="announce-status" style="margin-top:8px;font-size:13px;"></p>
-        
-        <h2 class="trip-h2" style="margin-top:32px;">Posted Announcements</h2>
+
+        <h2 class="form-title" style="margin-top:24px;">Posted Announcements</h2>
         <div id="trip-announcements"></div>
     `;
 
     document.getElementById("leader-save-btn").addEventListener("click", saveLeaderEdits);
     document.getElementById("announce-btn").addEventListener("click", sendAnnouncement);
-    loadTripAnnouncements(true);   
+    loadTripAnnouncements(true);
 }
 
 async function saveLeaderEdits() {
@@ -201,8 +203,10 @@ function renderParticipantView(trip, statsHtml, user_reg_id, reg_status, user_pa
 
         <h2 class="trip-h2">Packing List</h2>
         <div class="about-box">${trip.packing_list || ""}</div>
-        
-        <h2 class="trip-h2">Announcements</h2>
+    `;
+
+    document.getElementById("trip-announcements-panel").innerHTML = `
+        <h2 class="form-title">Announcements</h2>
         <div id="trip-announcements"></div>
     `;
 

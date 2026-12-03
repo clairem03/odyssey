@@ -668,6 +668,8 @@ select:focus {
   width: 100%;
 }
 
+.trip-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
 .form-title {
   margin: 0 0 12px 0;
   font-size: 14px;
