@@ -74,7 +74,7 @@ test('registered trip appears on My Trips page', async ({ page }) => {
   await loginAs(page, PARTICIPANT);
 
   await page.goto('/my_trips.html');
-  await page.waitForSelector('#my-trip-grid', { timeout: 8000 });
+  await page.waitForSelector('.mt-card', { timeout: 8000 });
 
   await expect(page.getByText(PROGRAM.program_name)).toBeVisible();
 });
