@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Recreation Program — My Trips Calendar</title>
+    <link rel="stylesheet" href="css/styles.css" />
+
+    <script src="./js/auth.js"></script>
+    <script src="./js/announcements.js"></script>
+    <script src="./my_trips_calendar.js"></script>
+  </head>
+  <body>
+    <header class="app-header">
+      <a id="home-link" href="#" class="brand">
+        <img src="./images/odyssey-logo.png" alt="Odyssey Logo">
+        <span class="brand-name">ODYSSEY</span>
+      </a>
+      <nav class="top-nav">
+        <a href="browse_trips.html">Browse Trips</a>
+        <a href="my_trips.html" class="active">My Trips</a>
+      </nav>
+      <a href="/profile.html" class="avatar" title="Profile"></a>
+    </header>
+
+  <main class="page my-trips-page calendar-page">
+    <div class="my-trips-head">
+      <div>
+        <h1 class="page-title">My Trips</h1>
+        <p class="page-subtitle">View your upcoming adventures.</p>
+      </div>
+        <div class="view-toggle">
+          <a href="my_trips.html" title="List view">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 16 16"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <rect x="1" y="1" width="6" height="6" rx="1.2" fill="currentColor" />
+              <rect x="9" y="1" width="6" height="6" rx="1.2" fill="currentColor" />
+              <rect x="1" y="9" width="6" height="6" rx="1.2" fill="currentColor" />
+              <rect x="9" y="9" width="6" height="6" rx="1.2" fill="currentColor" />
+            </svg>
+          </a>
+          <button class="active" title="Calendar view" disabled>
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 16 16"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <rect
+                x="1.5"
+                y="2.5"
+                width="13"
+                height="12"
+                rx="2"
+                stroke="currentColor"
+                stroke-width="1.3"
+              />
+              <path d="M1.5 6H14.5" stroke="currentColor" stroke-width="1.3" />
+              <path
+                d="M4.5 1V3.5M11.5 1V3.5"
+                stroke="currentColor"
+                stroke-width="1.3"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="calendar-layout">
+        <div class="calendar-card">
+          <div class="calendar-nav">
+            <button id="prev-month">‹</button>
+            <h2 id="month-label">Loading…</h2>
+            <button id="next-month">›</button>
+          </div>
+
+          <div class="weekday-row">
+            <span>S</span><span>M</span><span>T</span><span>W</span
+            ><span>T</span><span>F</span><span>S</span>
+          </div>
+
+          <div class="calendar-grid" id="calendar-grid"></div>
+        </div>
+
+        <aside class="trip-sidebar">
+          <div id="selected-trip-panel"></div>
+
+          <div class="upcoming-panel">
+            <h4>UPCOMING TRIPS</h4>
+            <div id="upcoming-trip-list"></div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </body>
+</html>
