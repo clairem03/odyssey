@@ -1,4 +1,5 @@
 const pool = require("../db");
+const { sendEmail } = require("../utils/mailer");
 
 exports.getAllOrganizations = async (req, res) => {
   try {
@@ -67,7 +68,7 @@ exports.updateOrganization = async (req, res) => {
   const { id } = req.params;
   try {
     const existing = await pool.query(
-      "SELECT user_id FROM organizations WHERE organization_id = $1",
+      "SELECT user_id, is_verified FROM organizations WHERE organization_id = $1",
       [id]
     );
     if (!existing.rows[0]) {
@@ -103,6 +104,27 @@ exports.updateOrganization = async (req, res) => {
       [contact_email, name, description, organization_type, founded_date, email, phone, website, address, city, state, zip_code, country, is_verified, is_active, id]
     );
     res.json(result.rows[0]);
+
+    // Verification approval email — fire and forget
+    if (!existing.rows[0].is_verified && is_verified) {
+      pool.query(
+        `SELECT u.email, u.first_name, o.name
+         FROM users u
+         JOIN organizations o ON o.user_id = u.user_id
+         WHERE o.organization_id = $1`,
+        [id]
+      ).then(({ rows }) => {
+        if (!rows[0]) return;
+        const { email: userEmail, first_name, name: orgName } = rows[0];
+        return sendEmail({
+          to: userEmail,
+          subject: `Your Organization Has Been Verified — ${orgName}`,
+          html: `<p>Hi ${first_name},</p>
+                 <p><strong>${orgName}</strong> has been verified by an Odyssey admin. You can now create and manage programs.</p>
+                 <p>— The Odyssey Team</p>`
+        });
+      }).catch(err => console.error("Org verification email failed:", err));
+    }
   } catch (err) {
     console.error(err);
     res.status(500).send("Failed to update organization");

@@ -63,11 +63,15 @@ async function loadTripHomePage(){
     const class_pill = isPast ? "pill-full" : "pill-open";
     const days_until = isPast ? "Trip has passed" : `${diffDays} ${diffDays === 1 ? "day" : "days"} until trip`;
 
-    const r_count = registrations.filter(reg => Number(reg.program_id) === Number(programId)).length;
+    const leaderUserIds = new Set(leaders.map(l => Number(l.user_id)));
+    const r_count = registrations.filter(
+        reg => Number(reg.program_id) === Number(programId) && !leaderUserIds.has(Number(reg.user_id))
+    ).length;
     const fill_width = (r_count / trip.max_participants) * 100;
 
-    document.getElementById("trip-reg-image").innerHTML =
-        `<img src="${trip.image_url}" alt="${trip.program_name}">`;
+    const heroEl = document.getElementById("trip-reg-image");
+    const heroImgUrl = trip.image_url || "images/trip-demo.jpg";
+    heroEl.innerHTML = `<img src="${heroImgUrl}" alt="${trip.program_name}" onerror="this.src='images/trip-demo.jpg'">`;
 
     const statsHtml = `
         <div class="trip-tags">

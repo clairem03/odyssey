@@ -80,7 +80,7 @@ function renderCards() {
         card.classList.add("trip-card-new");
         card.innerHTML = `
             <div class="trip-img-wrap">
-                <img src="${program.image_url}" alt="${program.program_name}" class="trip-img" />
+                <img src="${program.image_url || 'images/trip-demo.jpg'}" alt="${program.program_name}" class="trip-img" />
                 <span class="trip-badge ${isFull ? "trip-badge-full" : "trip-badge-open"}">${isFull ? "FULL" : "FEATURED"}</span>
             </div>
             <div class="trip-card-body">
@@ -91,6 +91,9 @@ function renderCards() {
                 </div>
             </div>
         `;
+
+        const cardImg = card.querySelector(".trip-img");
+        cardImg.onerror = () => { cardImg.onerror = null; cardImg.src = "images/trip-demo.jpg"; };
 
         card.addEventListener("click", () => {
             window.location.href = `trip_homepage_register.html?id=${pid}`;

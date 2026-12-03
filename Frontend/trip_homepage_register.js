@@ -26,9 +26,13 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!homeLink) return;
 
   if (role === "organization") {
-    topNavBar.textContent = " "
+    topNavBar.textContent = " ";
     homeLink.href = "organization_home.html";
-    profileLink.href = "organization_profile.html"
+    profileLink.href = "organization_profile.html";
+    const backContainer = document.getElementById("org-back-container");
+    if (backContainer) {
+      backContainer.innerHTML = `<a href="trip_detail.html?id=${programId}" class="org-back">← Back to Trip Details</a>`;
+    }
   } else {
     homeLink.href = "browse_trips.html";
     profileLink.href = "profile.html"
@@ -38,12 +42,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
 async function loadtriphomeWreg(){
     try{
-        const response = await fetch("/programs/"+String(programId));
+        const [response, reg_response, leadersRes] = await Promise.all([
+            fetch("/programs/" + String(programId)),
+            fetch("/registrations"),
+            fetch("/programs/" + String(programId) + "/leaders", { credentials: "include" })
+        ]);
         const trip = await response.json();
-        const reg_response = await fetch("/registrations");
         const registrations = await reg_response.json();
+        const leaders = leadersRes.ok ? await leadersRes.json() : [];
         console.log(trip);
-
 
         const startDate = new Date(trip.start_date);
         const endDate = new Date(trip.end_date);
@@ -51,7 +58,10 @@ async function loadtriphomeWreg(){
         const diffTime = endDate - startDate; // milliseconds
         const diffDays = diffTime / (1000 * 60 * 60 * 24);
 
-        const r_count = registrations.filter(reg => reg.program_id === trip.program_id).length;
+        const leaderUserIds = new Set(leaders.map(l => Number(l.user_id)));
+        const r_count = registrations.filter(
+            reg => reg.program_id === trip.program_id && !leaderUserIds.has(Number(reg.user_id))
+        ).length;
         
         let status = "open";
         let class_pill = "pill-open";
@@ -62,9 +72,8 @@ async function loadtriphomeWreg(){
         const fill_width = (r_count/trip.max_participants)*100;
 
         const trip_image_container = document.getElementById("trip-hero-image");
-        trip_image_container.innerHTML=`
-          <img src="${trip.image_url}" alt="${trip.program_name}">
-        `
+        const heroImgUrl = trip.image_url || "images/trip-demo.jpg";
+        trip_image_container.innerHTML = `<img src="${heroImgUrl}" alt="${trip.program_name}" onerror="this.src='images/trip-demo.jpg'">`;
 
         const trip_content_container = document.getElementById("trip-left-prereg");
 

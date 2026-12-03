@@ -4,6 +4,8 @@ const programController = require("../controllers/programsController");
 const authMiddleware = require("../middleware/auth");
 // const adminMiddleware = require("../middleware/admin");
 const orgMiddleware = require("../middleware/organization");
+const upload = require("../utils/upload");
+const db = require("../db");
 
 
 router.get("/", programController.getAllPrograms);
@@ -46,4 +48,18 @@ router.delete("/:id/leaders/:userId", authMiddleware, orgMiddleware, programCont
 
 // announcements
 router.post("/:id/announce", authMiddleware, programController.announceToParticipants);
+
+// image upload
+router.post("/:id/image", authMiddleware, orgMiddleware, upload.single("image"), async (req, res) => {
+  if (!req.file) return res.status(400).json({ message: "No image file provided" });
+  const imageUrl = `/uploads/trips/${req.file.filename}`;
+  try {
+    await db.query("UPDATE programs SET image_url=$1 WHERE program_id=$2", [imageUrl, req.params.id]);
+    res.json({ image_url: imageUrl });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Failed to save image" });
+  }
+});
+
 module.exports = router;

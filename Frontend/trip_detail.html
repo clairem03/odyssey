@@ -120,8 +120,9 @@
         <label for="packingList">Packing List</label>
         <textarea id="packingList" rows="4" placeholder="Gear participants should bring..."></textarea>
 
-        <label for="tripImage">Trip Image URL</label>
-        <input type="text" id="tripImage" placeholder="https://..." />
+        <label>Trip Image</label>
+        <img id="tripImagePreview" src="" alt="Current trip image" style="width:100%;border-radius:8px;margin-bottom:8px;display:none;">
+        <input type="file" id="tripImageFile" accept="image/jpeg,image/png,image/gif,image/webp">
 
         <div class="org-form-actions">
           <button class="primary-btn" id="save-trip-btn" type="button">Save Changes</button>

@@ -4,8 +4,13 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
+    "start": "node server2.js",
+    "test": "jest --runInBand",
+    "test:watch": "jest --watch --runInBand",
+    "test:coverage": "jest --coverage --runInBand",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed",
+    "test:e2e:debug": "playwright test --debug"
   },
   "keywords": [],
   "author": "",
@@ -19,11 +24,16 @@
     "express": "^5.2.1",
     "express-validator": "^7.3.2",
     "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
+    "node-cron": "^4.6.0",
     "nodemailer": "^10.0.16",
     "pg": "^8.20.0"
   },
   "devDependencies": {
-    "nodemon": "^1.14.10"
+    "@playwright/test": "^1.65.2",
+    "jest": "^30.5.2",
+    "nodemon": "^1.14.10",
+    "supertest": "^7.3.2"
   },
   "type": "commonjs"
 }
