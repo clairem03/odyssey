@@ -27,8 +27,12 @@ exports.getSensitiveInfo = async (req, res) => {
 exports.updateSensitiveInfo = async (req, res) => {
   const { id } = req.params;
 
-  if (String(req.user.id) !== String(id) && req.user.role !== "admin") {
-    return res.status(403).json({ message: "Forbidden" });
+  if (
+      String(req.user.id) !== String(id) &&
+      req.user.role !== "admin" &&
+      req.user.role !== "organization"
+  ) {
+      return res.status(403).json({ message: "Forbidden" });
   }
 
   const {
