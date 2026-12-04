@@ -16,7 +16,7 @@ async function loadAnnouncementData() {
 
                 const [leadRes, annRes] = await Promise.all([
             fetch("/programs/leading", { credentials: "include" }),
-            fetch("/announcements", { credentials: "include" })
+            fetch("/programs/announcements", { credentials: "include" })
         ]);
 
         const led = leadRes.ok ? await leadRes.json() : [];
