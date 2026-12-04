@@ -223,16 +223,48 @@ login_btn.addEventListener("click", async function () {
     }
 });
 
-function togglePassword() {
-    const password = document.getElementById("login-password");
-    const icon = document.getElementById("eye-icon");
-    if (password.type === "password") {
-        password.type = "text";
-        icon.classList.remove("fa-eye-slash");
-        icon.classList.add("fa-eye");
-    } else {
-        password.type = "password";
-        icon.classList.remove("fa-eye");
-        icon.classList.add("fa-eye-slash");
+document.addEventListener("keydown", (event) => {
+    if (
+        event.key === "Enter" &&
+        !login_btn.disabled &&
+        (event.target.id === "email-l" ||
+         event.target.id === "login-password")
+    ) {
+        event.preventDefault();
+        login_btn.click();
     }
+});
+
+// ---------- password visibility toggle ----------
+let passwordVisible = false;
+let isHovering = false;
+
+const eyeIcon = document.getElementById("eye-icon");
+const passwordInput = document.getElementById("login-password");
+
+function updatePasswordVisibility() {
+    const visible = passwordVisible || isHovering;
+
+    passwordInput.type = visible ? "text" : "password";
+
+    eyeIcon.classList.toggle("fa-eye", visible);
+    eyeIcon.classList.toggle("fa-eye-slash", !visible);
 }
+
+// Toggle visibility on click
+function togglePassword() {
+    passwordVisible = !passwordVisible;
+    updatePasswordVisibility();
+}
+
+// Temporarily show password on hover
+eyeIcon.addEventListener("mouseenter", () => {
+    isHovering = true;
+    updatePasswordVisibility();
+});
+
+// Restore previous visibility when mouse leaves
+eyeIcon.addEventListener("mouseleave", () => {
+    isHovering = false;
+    updatePasswordVisibility();
+});
