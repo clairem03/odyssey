@@ -289,6 +289,14 @@ exports.announceToParticipants = async (req, res) => {
       }).catch(err => console.error(`Failed to email ${email}:`, err))
     );
 
+    const announcementResult = await pool.query(
+        `INSERT INTO announcements
+            (program_id, sender_id, subject, message)
+        VALUES ($1, $2, $3, $4)
+        RETURNING *`,
+        [id, req.user.id, subject, message]
+    );
+
     await Promise.all(sends);
     res.json({ message: "Announcement sent", sent: result.rows.length });
 
