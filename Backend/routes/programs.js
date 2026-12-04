@@ -12,6 +12,7 @@ router.get("/", programController.getAllPrograms);
 router.get("/mine", authMiddleware, orgMiddleware, programController.getOrgPrograms);
 router.get("/leading", authMiddleware, programController.getLeadingPrograms);
 router.get("/announcements", authMiddleware, programController.getAllAnnouncements);
+router.get("/announcements/unread", authMiddleware, programController.getUnreadAnnouncements);
 router.get("/:id", programController.getProgramById);
 router.post("/", authMiddleware, orgMiddleware, programController.createProgram);
 // org owner of this program OR a trip leader assigned to it can update it
@@ -49,6 +50,7 @@ router.delete("/:id/leaders/:userId", authMiddleware, orgMiddleware, programCont
 
 // announcements
 router.post("/:id/announce", authMiddleware, programController.announceToParticipants);
+router.post("/announcements/:announcementId/read", authMiddleware,programController.markAnnouncementRead);
 
 // image upload
 router.post("/:id/image", authMiddleware, orgMiddleware, upload.single("image"), async (req, res) => {
