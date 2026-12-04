@@ -460,6 +460,7 @@ async function sendAnnouncement() {
     const subject = document.getElementById("announce-subject").value.trim();
     const message = document.getElementById("announce-message").value.trim();
 
+    console.log(message);
     if (!subject || !message) {
         statusEl.textContent = "Subject and message are required.";
         statusEl.style.color = "#b23b3b";
