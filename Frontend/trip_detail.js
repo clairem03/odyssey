@@ -477,6 +477,7 @@ async function sendAnnouncement() {
             body: JSON.stringify({ subject, message })
         });
         const data = await res.json();
+        console.log("Announcement response:", data);
         if (res.ok) {
             statusEl.textContent = `Sent to ${data.sent} participant${data.sent === 1 ? "" : "s"}.`;
             statusEl.style.color = "#2e7d32";

@@ -53,7 +53,7 @@ function getUnreadCount() {
 
 //post a new announcement (saves it + emails the trip), then reload
 async function postAnnouncement(programId, subject, message) {
-    const res = await fetch(`/programs/${programId}/announcements`, {
+    const res = await fetch(`/programs/${programId}/announce`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
