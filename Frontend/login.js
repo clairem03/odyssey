@@ -223,13 +223,9 @@ login_btn.addEventListener("click", async function () {
     }
 });
 
-document.addEventListener("keydown", (event) => {
-    if (
-        event.key === "Enter" &&
-        !login_btn.disabled &&
-        (event.target.id === "email-l" ||
-         event.target.id === "login-password")
-    ) {
+document.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+        console.log("Enter pressed");
         event.preventDefault();
         login_btn.click();
     }
@@ -251,20 +247,17 @@ function updatePasswordVisibility() {
     eyeIcon.classList.toggle("fa-eye-slash", !visible);
 }
 
-// Toggle visibility on click
-function togglePassword() {
+eyeIcon.onclick = function () {
     passwordVisible = !passwordVisible;
     updatePasswordVisibility();
-}
+};
 
-// Temporarily show password on hover
-eyeIcon.addEventListener("mouseenter", () => {
+eyeIcon.onmouseenter = function () {
     isHovering = true;
     updatePasswordVisibility();
-});
+};
 
-// Restore previous visibility when mouse leaves
-eyeIcon.addEventListener("mouseleave", () => {
+eyeIcon.onmouseleave = function () {
     isHovering = false;
     updatePasswordVisibility();
-});
+};
