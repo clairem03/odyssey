@@ -74,6 +74,11 @@ async function createTrip(){
                         body: formData
                     });
                 }
+
+                const userId = localStorage.getItem("userId");
+
+                await addTripLeader(text.program_id, Number(userId));
+
                 window.location.href = "/organization_home.html";
             } else {
                 console.log(response.status);
@@ -151,3 +156,24 @@ function showCreateStatus(msg, isError){
     el.textContent = msg;
     el.style.color = isError ? "#b23b3b" : "#2e7d32";
 }
+
+async function addTripLeader(programId,userId){
+    try{
+        const res = await fetch(`/programs/${programId}/leaders`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ user_id: userId })
+        });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            showStatus(err.message || "Failed to add trip leader.", true);
+            return;
+        }
+        showStatus("Trip leader added successfully.", false);
+        loadTripDetails();
+    } catch (error) {
+        console.error("Error adding trip leader:", error);
+        showStatus("Could not reach the server.", true);
+    }
+};
