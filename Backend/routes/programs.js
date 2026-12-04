@@ -48,7 +48,7 @@ router.delete("/:id/leaders/:userId", authMiddleware, orgMiddleware, programCont
 
 // announcements
 router.post("/:id/announce", authMiddleware, programController.announceToParticipants);
-
+router.get("/announcements", authMiddleware, programController.getAllAnnouncements);
 // image upload
 router.post("/:id/image", authMiddleware, orgMiddleware, upload.single("image"), async (req, res) => {
   if (!req.file) return res.status(400).json({ message: "No image file provided" });

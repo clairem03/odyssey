@@ -307,3 +307,36 @@ exports.announceToParticipants = async (req, res) => {
     res.status(500).send("Failed to send announcement");
   }
 };
+
+exports.getAllAnnouncements = async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT a.*, p.program_name
+       FROM announcements a
+       JOIN programs p ON p.program_id = a.program_id
+       WHERE EXISTS (
+         SELECT 1
+         FROM registrations r
+         WHERE r.program_id = a.program_id
+         AND r.user_id = $1
+         AND r.status = 'active'
+       )
+       OR EXISTS (
+         SELECT 1
+         FROM program_leaders pl
+         WHERE pl.program_id = a.program_id
+         AND pl.user_id = $1
+       )
+       ORDER BY a.created_at DESC`,
+      [req.user.id]
+    );
+
+    res.json(result.rows);
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({
+      message: "Failed to fetch announcements"
+    });
+  }
+};
