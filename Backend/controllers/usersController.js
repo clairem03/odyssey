@@ -40,18 +40,35 @@ exports.getUserById = async (req, res) => {
 };
 
 exports.createUser = async (req, res) => {
-  const { first_name, last_name, email, password } = req.body;
+  const { first_name, last_name, email, password, role = "participant" } = req.body;
+
   if (!first_name?.trim() || !last_name?.trim() || !email?.trim() || !password?.trim()) {
     return res.status(400).json({
       message: "All fields (first name, last name, email, password) are required"
     });
   }
+
+  const userRole = role?.trim() || "participant";
+
+  if (!["participant", "organization", "admin"].includes(userRole)) {
+    return res.status(400).json({ message: "Invalid role" });
+  }
+
+  // Only admins can create accounts with elevated permissions
+  if (userRole !== "participant" && req.user?.role !== "admin") {
+    return res.status(403).json({ message: "Forbidden" });
+  }
+
   try {
     const hashedPassword = await bcrypt.hash(password, 10);
+
     const result = await pool.query(
-      "INSERT INTO users (first_name, last_name, email, password_hash) VALUES ($1,$2,$3,$4) RETURNING user_id, first_name, last_name, email, role, created_at",
-      [first_name, last_name, email, hashedPassword]
+      `INSERT INTO users (first_name, last_name, email, password_hash, role)
+       VALUES ($1,$2,$3,$4,$5)
+       RETURNING user_id, first_name, last_name, email, role, created_at`,
+      [first_name, last_name, email, hashedPassword, userRole]
     );
+
     res.status(201).json(result.rows[0]);
 
     sendEmail({
@@ -61,10 +78,12 @@ exports.createUser = async (req, res) => {
              <p>Your Odyssey account is ready. Browse and register for trips any time.</p>
              <p>— The Odyssey Team</p>`
     }).catch(err => console.error("Welcome email failed:", err));
+
   } catch (err) {
     if (err.code === "23505") {
       return res.status(409).json({ message: "Email already exists" });
     }
+
     console.error(err);
     res.status(500).send("Failed to create user");
   }
