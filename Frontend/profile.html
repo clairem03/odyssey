@@ -106,14 +106,25 @@
             <p>Use at least 8 characters. You'll stay signed in on this device.</p>
           </div>
           <div class="profile-form">
-            <div>
-              <label for="current-password">Current password</label>
-              <input type="password" id="current-password" placeholder="Enter current password" />
-            </div>
-            <div>
-              <label for="new-password">New password</label>
-              <input type="password" id="new-password" placeholder="Enter new password" />
-            </div>
+              <div>
+                  <label for="current-password">Current Password</label>
+                  <input type="password" id="current-password" autocomplete="current-password">
+              </div>
+
+              <div>
+                  <label for="new-password">New Password</label>
+                  <input type="password" id="new-password" autocomplete="new-password">
+              </div>
+
+              <div>
+                  <label for="confirm-password">Confirm New Password</label>
+                  <input type="password" id="confirm-password" autocomplete="new-password">
+              </div>
+          </div>
+
+<button type="button" id="change-password-btn">
+    Change Password
+</button>
           </div>
           <div class="save-row">
             <button class="primary-btn" id="save-password-btn">Update password</button>

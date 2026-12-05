@@ -12,6 +12,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     loadDefault();
     loadDeleteButton();
     loadLogoutButton();
+
+    document.getElementById("change-password-btn")
+    ?.addEventListener("click", changePassword);
 });
 
 async function loadUserAvatar() {
@@ -301,6 +304,53 @@ async function loadDeleteButton(){
             alert('Something went wrong'+response.error);
         }
     });
+}
+
+async function changePassword() {
+    const currentPassword = document.getElementById("current-password").value;
+    const newPassword = document.getElementById("new-password").value;
+    const confirmPassword = document.getElementById("confirm-password").value;
+
+    if (!currentPassword || !newPassword || !confirmPassword) {
+        alert("Please fill in all password fields.");
+        return;
+    }
+
+    if (newPassword !== confirmPassword) {
+        alert("New passwords do not match.");
+        return;
+    }
+
+    if (newPassword.length < 8) {
+        alert("Password must be at least 8 characters long.");
+        return;
+    }
+
+    try {
+        const response = await fetch(`/users/${userId}/change-password`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({
+                current_password: currentPassword,
+                new_password: newPassword
+            })
+        });
+
+        const data = await response.json();
+
+        alert(data.message);
+
+        if (response.ok) {
+            document.getElementById("current-password").value = "";
+            document.getElementById("new-password").value = "";
+            document.getElementById("confirm-password").value = "";
+        }
+
+    } catch (error) {
+        console.error(error);
+        alert("Failed to change password.");
+    }
 }
 
 async function loadLogoutButton(){
