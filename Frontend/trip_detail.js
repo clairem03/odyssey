@@ -365,7 +365,12 @@ async function saveChanges() {
             const uploadData = await uploadRes.json();
             imageUrl = uploadData.image_url;
         } else {
-            showStatus("Failed to upload image.", true);
+            if (uploadRes.status === 413) {
+                showStatus("Image is too large. Please select a smaller image.", true);
+            } else {
+                showStatus("Failed to upload image.", true);
+            }
+
             saveBtn.disabled = false;
             saveBtn.textContent = "Save Changes";
             return;

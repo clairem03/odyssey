@@ -39,7 +39,9 @@ router.get("/search", authMiddleware, async (req, res) => {
 router.get("/", authMiddleware, userController.getAllUsers);
 router.get("/:id", authMiddleware, userController.getUserById);
 router.post("/", authMiddleware, userController.createUser);
+router.post("/:id/change-password", authMiddleware, userController.changePassword);
 router.put("/:id", authMiddleware, userController.updateUser);
 router.delete("/:id", authMiddleware, userController.deleteUser);
+
 
 module.exports = router;
