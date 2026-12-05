@@ -12,9 +12,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     loadDefault();
     loadDeleteButton();
     loadLogoutButton();
+    loadPasswordButton();
 
-    document.getElementById("save-password-btn")
-    ?.addEventListener("click", changePassword);
+
 });
 
 async function loadUserAvatar() {
@@ -305,6 +305,11 @@ async function loadDeleteButton(){
         }
     });
 }
+
+async function loadPasswordButton(){
+    const savePasswordBtn = document.getElementById("save-password-btn");
+    savePasswordBtn.addEventListener("click", changePassword);
+};
 
 async function changePassword() {
     const currentPassword = document.getElementById("current-password").value;
