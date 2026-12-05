@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     loadDeleteButton();
     loadLogoutButton();
 
-    document.getElementById("change-password-btn")
+    document.getElementById("save-password-btn")
     ?.addEventListener("click", changePassword);
 });
 
