@@ -68,7 +68,7 @@ document.getElementById('add-form').addEventListener('submit', async (e) => {
       throw new Error(err.message || 'Failed to create organization.');
     }
 
-    window.location.href = '/admin_home.html';
+    //window.location.href = '/admin_home.html';
   } catch (err) {
     showBanner(err.message || 'Something went wrong. Please try again.', 'error');
     btn.disabled = false;
