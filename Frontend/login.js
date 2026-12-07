@@ -223,16 +223,41 @@ login_btn.addEventListener("click", async function () {
     }
 });
 
-function togglePassword() {
-    const password = document.getElementById("login-password");
-    const icon = document.getElementById("eye-icon");
-    if (password.type === "password") {
-        password.type = "text";
-        icon.classList.remove("fa-eye-slash");
-        icon.classList.add("fa-eye");
-    } else {
-        password.type = "password";
-        icon.classList.remove("fa-eye");
-        icon.classList.add("fa-eye-slash");
+document.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+        console.log("Enter pressed");
+        event.preventDefault();
+        login_btn.click();
     }
+});
+
+// ---------- password visibility toggle ----------
+let passwordVisible = false;
+let isHovering = false;
+
+const eyeIcon = document.getElementById("eye-icon");
+const passwordInput = document.getElementById("login-password");
+
+function updatePasswordVisibility() {
+    const visible = passwordVisible || isHovering;
+
+    passwordInput.type = visible ? "text" : "password";
+
+    eyeIcon.classList.toggle("fa-eye", visible);
+    eyeIcon.classList.toggle("fa-eye-slash", !visible);
 }
+
+eyeIcon.onclick = function () {
+    passwordVisible = !passwordVisible;
+    updatePasswordVisibility();
+};
+
+eyeIcon.onmouseenter = function () {
+    isHovering = true;
+    updatePasswordVisibility();
+};
+
+eyeIcon.onmouseleave = function () {
+    isHovering = false;
+    updatePasswordVisibility();
+};

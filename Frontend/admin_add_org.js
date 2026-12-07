@@ -30,6 +30,10 @@ document.getElementById('add-form').addEventListener('submit', async (e) => {
       }),
     });
 
+    if(userRes.ok){
+      console.log(userRes, "userRes");
+    }
+
     if (!userRes.ok) {
       const err = await userRes.json().catch(() => ({}));
       throw new Error(err.message || 'Failed to create user account. The email may already be in use.');

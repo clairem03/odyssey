@@ -16,7 +16,7 @@ async function loadAnnouncementData() {
 
                 const [leadRes, annRes] = await Promise.all([
             fetch("/programs/leading", { credentials: "include" }),
-            fetch("/announcements", { credentials: "include" })
+            fetch("/programs/announcements/unread", { credentials: "include" })
         ]);
 
         const led = leadRes.ok ? await leadRes.json() : [];
@@ -53,7 +53,7 @@ function getUnreadCount() {
 
 //post a new announcement (saves it + emails the trip), then reload
 async function postAnnouncement(programId, subject, message) {
-    const res = await fetch(`/programs/${programId}/announcements`, {
+    const res = await fetch(`/programs/${programId}/announce`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -74,12 +74,27 @@ async function deleteAnnouncement(announcementId) {
 }
 
 async function markAnnouncementRead(announcementId) {
-    const a = announcements.find(x => Number(x.announcement_id) === Number(announcementId));
+    const a = announcements.find(
+        x => Number(x.announcement_id) === Number(announcementId)
+    );
+
     if (!a || a.is_read) return;
-    a.is_read = true; //update right away so the counter drops without waiting
-    document.dispatchEvent(new Event("announcements:updated"));
+
     try {
-        await fetch(`/announcements/${announcementId}/read`, { method: "POST", credentials: "include" });
+        const res = await fetch(
+            `/programs/announcements/${announcementId}/read`, {
+                method: "POST",
+                credentials: "include"
+            }
+        );
+
+        if (!res.ok) {
+            throw new Error("Failed to mark announcement as read");
+        }
+
+        a.is_read = true;
+        document.dispatchEvent(new Event("announcements:updated"));
+
     } catch (err) {
         console.error("Error marking announcement read:", err);
     }
@@ -92,13 +107,11 @@ async function markTripAnnouncementsRead(programId) {
 }
 
 async function markAllAnnouncementsRead() {
-    announcements.forEach(a => { a.is_read = true; });
-    document.dispatchEvent(new Event("announcements:updated"));
-    try {
-        await fetch("/announcements/read-all", { method: "POST", credentials: "include" });
-    } catch (err) {
-        console.error("Error marking all announcements read:", err);
-    }
+    const unread = announcements.filter(a => !a.is_read);
+
+    await Promise.all(
+        unread.map(a => markAnnouncementRead(a.announcement_id))
+    );
 }
 
 function formatAnnouncementDate(dateStr) {

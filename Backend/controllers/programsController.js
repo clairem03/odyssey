@@ -260,6 +260,14 @@ exports.announceToParticipants = async (req, res) => {
       return res.status(403).json({ message: "Only trip leaders can send announcements" });
     }
 
+    const announcementResult = await pool.query(
+        `INSERT INTO announcements
+            (program_id, sender_id, message)
+        VALUES ($1, $2, $3)
+        RETURNING *`,
+        [id, req.user.id, message]
+    );
+
     const result = await pool.query(
       `SELECT u.email, u.first_name, p.program_name
        FROM registrations r
@@ -289,6 +297,8 @@ exports.announceToParticipants = async (req, res) => {
       }).catch(err => console.error(`Failed to email ${email}:`, err))
     );
 
+    
+
     await Promise.all(sends);
     res.json({ message: "Announcement sent", sent: result.rows.length });
 
@@ -296,4 +306,111 @@ exports.announceToParticipants = async (req, res) => {
     console.error(err);
     res.status(500).send("Failed to send announcement");
   }
+};
+
+exports.getAllAnnouncements = async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT a.*, p.program_name
+       FROM announcements a
+       JOIN programs p ON p.program_id = a.program_id
+       WHERE EXISTS (
+         SELECT 1
+         FROM registrations r
+         WHERE r.program_id = a.program_id
+         AND r.user_id = $1
+         AND r.status = 'active'
+       )
+       OR EXISTS (
+         SELECT 1
+         FROM program_leaders pl
+         WHERE pl.program_id = a.program_id
+         AND pl.user_id = $1
+       )
+       ORDER BY a.created_at DESC`,
+      [req.user.id]
+    );
+
+    res.json(result.rows);
+
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({
+      message: "Failed to fetch announcements"
+    });
+  }
+};
+
+exports.markAnnouncementRead = async (req, res) => {
+    const { announcementId } = req.params;
+
+    try {
+        await pool.query(
+            `INSERT INTO announcement_reads
+                (announcement_id, user_id)
+             SELECT a.announcement_id, $2
+             FROM announcements a
+             WHERE a.announcement_id = $1
+             AND (
+                 EXISTS (
+                     SELECT 1 FROM registrations r
+                     WHERE r.program_id = a.program_id
+                     AND r.user_id = $2
+                     AND r.status = 'active'
+                 )
+                 OR EXISTS (
+                     SELECT 1 FROM program_leaders pl
+                     WHERE pl.program_id = a.program_id
+                     AND pl.user_id = $2
+                 )
+             )
+             ON CONFLICT (announcement_id, user_id)
+             DO NOTHING`,
+            [announcementId, req.user.id]
+        );
+
+        res.json({ message: "Announcement marked as read" });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({
+            message: "Failed to mark announcement as read"
+        });
+    }
+};
+
+exports.getUnreadAnnouncements = async (req, res) => {
+    try {
+        const result = await pool.query(
+            `SELECT a.*, p.program_name,
+                (ar.user_id IS NOT NULL) AS is_read
+             FROM announcements a
+             JOIN programs p
+                ON p.program_id = a.program_id
+             LEFT JOIN announcement_reads ar
+                ON ar.announcement_id = a.announcement_id
+                AND ar.user_id = $1
+             WHERE EXISTS (
+                 SELECT 1 FROM registrations r
+                 WHERE r.program_id = a.program_id
+                 AND r.user_id = $1
+                 AND r.status = 'active'
+             )
+             OR EXISTS (
+                 SELECT 1 FROM program_leaders pl
+                 WHERE pl.program_id = a.program_id
+                 AND pl.user_id = $1
+             )
+             ORDER BY a.created_at DESC`,
+            [req.user.id]
+        );
+
+        res.json(result.rows);
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({
+            message: "Failed to fetch announcements"
+        });
+    }
 };
