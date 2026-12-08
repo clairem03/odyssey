@@ -390,9 +390,9 @@ async function changePassword() {
         alert(data.message);
 
         if (response.ok) {
-            document.getElementById("current-password").value = "";
-            document.getElementById("new-password").value = "";
-            document.getElementById("confirm-password").value = "";
+            document.getElementById("current-password-org").value = "";
+            document.getElementById("new-password-org").value = "";
+            document.getElementById("confirm-password-org").value = "";
         }
 
     } catch (error) {
