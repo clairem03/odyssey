@@ -28,6 +28,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     loadOrgInfo();
     loadDashboardStats();
     loadLogoutButton();
+    loadPasswordButton();
 
     
 });
@@ -347,6 +348,58 @@ function renderOrgTrips(programs, registrations) {
     });
 }
 
+async function loadPasswordButton(){
+    const savePasswordBtn = document.getElementById("save-password-btn-org");
+    savePasswordBtn.addEventListener("click", changePassword);
+    console.log("Change password function called");
+};
+
+async function changePassword() {
+    const currentPassword = document.getElementById("current-password-org").value;
+    const newPassword = document.getElementById("new-password-org").value;
+    const confirmPassword = document.getElementById("confirm-password-org").value;
+
+    if (!currentPassword || !newPassword || !confirmPassword) {
+        alert("Please fill in all password fields.");
+        return;
+    }
+
+    if (newPassword !== confirmPassword) {
+        alert("New passwords do not match.");
+        return;
+    }
+
+    if (newPassword.length < 8) {
+        alert("Password must be at least 8 characters long.");
+        return;
+    }
+
+    try {
+        const response = await fetch(`/users/${userId}/change-password`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({
+                current_password: currentPassword,
+                new_password: newPassword
+            })
+        });
+
+        const data = await response.json();
+
+        alert(data.message);
+
+        if (response.ok) {
+            document.getElementById("current-password-org").value = "";
+            document.getElementById("new-password-org").value = "";
+            document.getElementById("confirm-password-org").value = "";
+        }
+
+    } catch (error) {
+        console.error(error);
+        alert("Failed to change password.");
+    }
+}
 
 
 function loadLogoutButton() {

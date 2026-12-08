@@ -133,31 +133,109 @@ exports.updateOrganization = async (req, res) => {
 
 exports.deleteOrganization = async (req, res) => {
   const { id } = req.params;
+  let client;
+
   try {
+    client = await pool.connect();
+    await client.query("BEGIN");
+
+    // 1. Check permissions
+    if (!["admin", "organization"].includes(req.user.role)) {
+      await client.query("ROLLBACK");
+      return res.status(403).json({ message: "Forbidden" });
+    }
+
+    // 2. Retrieve organization and user information
+    const existing = await client.query(
+      `SELECT o.user_id, o.name, u.email, u.first_name
+       FROM organizations o
+       JOIN users u ON o.user_id = u.user_id
+       WHERE o.organization_id = $1
+       FOR UPDATE`,
+      [id]
+    );
+
+    if (!existing.rows[0]) {
+      await client.query("ROLLBACK");
+      return res.status(404).json({
+        message: "Organization not found"
+      });
+    }
+
+    const organization = existing.rows[0];
+    const userId = organization.user_id;
+
+    // 3. Verify organization ownership
     if (req.user.role === "organization") {
-      const existing = await pool.query(
-        "SELECT user_id FROM organizations WHERE organization_id = $1",
-        [id]
-      );
-      if (!existing.rows[0]) {
-        return res.status(404).json({ message: "Organization not found" });
-      }
-      if (String(existing.rows[0].user_id) !== String(req.user.id)) {
+      if (String(userId) !== String(req.user.id)) {
+        await client.query("ROLLBACK");
         return res.status(403).json({ message: "Forbidden" });
       }
     }
 
-    const result = await pool.query(
-      "DELETE FROM organizations WHERE organization_id = $1 RETURNING organization_id",
+    // 4. Delete organization
+    await client.query(
+      "DELETE FROM organizations WHERE organization_id = $1",
       [id]
     );
-    if (!result.rows[0]) {
-      return res.status(404).json({ message: "Organization not found" });
+
+    // 5. Delete associated user account
+    const deletedUser = await client.query(
+      `DELETE FROM users
+       WHERE user_id = $1 AND role = 'organization'
+       RETURNING user_id`,
+      [userId]
+    );
+
+    if (deletedUser.rowCount === 0) {
+      throw new Error("Associated organization account not found");
     }
-    res.json({ message: "Organization deleted" });
+
+    // 6. Commit both deletions
+    await client.query("COMMIT");
+
+    // 7. Send deletion confirmation email
+    sendEmail({
+      to: organization.email,
+      subject: "Odyssey - Organization Account Deleted",
+      html: `
+        <p>Hi ${organization.first_name},</p>
+
+        <p>Your organization, <strong>${organization.name}</strong>,
+        and its associated Odyssey user account have been
+        successfully deleted.</p>
+
+        <p>You will no longer be able to log in or manage
+        trips using this account.</p>
+
+        <p>If you believe this deletion was made in error,
+        please contact the Odyssey support team.</p>
+
+        <p>Thank you for using Odyssey.</p>
+
+        <p>— The Odyssey Team</p>
+      `
+    }).catch(err => console.error("Deletion email failed:", err));
+
+    res.json({
+      message: "Organization and associated user account deleted"
+    });
+
   } catch (err) {
+    if (client) {
+      await client.query("ROLLBACK");
+    }
+
     console.error(err);
-    res.status(500).send("Failed to delete organization");
+
+    res.status(500).json({
+      message: "Failed to delete organization and user account"
+    });
+
+  } finally {
+    if (client) {
+      client.release();
+    }
   }
 };
 

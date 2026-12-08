@@ -15,6 +15,8 @@ document.getElementById('add-form').addEventListener('submit', async (e) => {
   btn.disabled = true;
   btn.textContent = 'Creating...';
 
+  
+ 
   try {
     // 1. Create user account with organization role
     const userRes = await fetch('/users', {
@@ -67,6 +69,8 @@ document.getElementById('add-form').addEventListener('submit', async (e) => {
       const err = await orgRes.json().catch(() => ({}));
       throw new Error(err.message || 'Failed to create organization.');
     }
+
+   
 
     window.location.href = '/admin_home.html';
   } catch (err) {
