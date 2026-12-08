@@ -29,6 +29,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     loadTripDetails();
     wireButtons();
+    loadTripAnnouncements();
 });
 
 async function loadTripDetails() {
@@ -490,6 +491,7 @@ async function sendAnnouncement() {
             document.getElementById("announce-subject").value = "";
             document.getElementById("announce-message").value = "";
             setTimeout(() => { statusEl.textContent = ""; }, 5000);
+            loadTripAnnouncements();
         } else {
             statusEl.textContent = data.message || "Failed to send.";
             statusEl.style.color = "#b23b3b";
