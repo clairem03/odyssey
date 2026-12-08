@@ -349,14 +349,14 @@ function renderOrgTrips(programs, registrations) {
 }
 
 async function loadPasswordButton(){
-    const savePasswordBtn = document.getElementById("save-password-btn");
+    const savePasswordBtn = document.getElementById("save-password-btn-org");
     savePasswordBtn.addEventListener("click", changePassword);
 };
 
 async function changePassword() {
-    const currentPassword = document.getElementById("current-password").value;
-    const newPassword = document.getElementById("new-password").value;
-    const confirmPassword = document.getElementById("confirm-password").value;
+    const currentPassword = document.getElementById("current-password-org").value;
+    const newPassword = document.getElementById("new-password-org").value;
+    const confirmPassword = document.getElementById("confirm-password-org  ").value;
 
     if (!currentPassword || !newPassword || !confirmPassword) {
         alert("Please fill in all password fields.");
