@@ -183,8 +183,37 @@
           </div>
  
       </div>
+
+      
      
       <div id="account-settings" class="profile-tab" style="display:none;">
+
+          <div class="profile-panel">
+            <div class="panel-head">
+              <h2>Change password</h2>
+              <p>Use at least 8 characters. You'll stay signed in on this device.</p>
+            </div>
+            <div class="profile-form">
+              <div>
+                <label for="current-password">Current password</label>
+                <input type="password" id="current-password-org" placeholder="Enter current password" />
+              </div>
+              <div>
+                <label for="new-password">New password</label>
+                <input type="password" id="new-password-org" placeholder="Enter new password" />
+              </div>
+
+              <div>
+                  <label for="confirm-password">Confirm New Password</label>
+                  <input type="password" id="confirm-password-org" autocomplete="new-password">
+              </div>
+            
+              <div class="save-row">
+                <button class="primary-btn" id="save-password-btn-org">Update password</button>
+              </div>
+            </div>
+          </div>
+
           <div class="profile-panel">
             <div class="panel-head">
               <h2>Account &amp; security</h2>
