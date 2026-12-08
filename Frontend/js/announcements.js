@@ -65,7 +65,7 @@ async function postAnnouncement(programId, subject, message) {
 }
 
 async function deleteAnnouncement(announcementId) {
-    const res = await fetch(`/announcements/${announcementId}`, {
+    const res = await fetch(`/programs/announcements/${announcementId}`, {
         method: "DELETE",
         credentials: "include"
     });
