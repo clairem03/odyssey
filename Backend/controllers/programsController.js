@@ -416,7 +416,7 @@ exports.getUnreadAnnouncements = async (req, res) => {
 };
 
 exports.deleteAnnouncement = async (req, res) => {
-    const { id } = req.params;
+    const { announcementId } = req.params;
 
     try {
         const result = await pool.query(
@@ -425,9 +425,17 @@ exports.deleteAnnouncement = async (req, res) => {
              WHERE a.announcement_id = $1
              AND a.program_id = p.program_id
              AND p.organization_id = o.organization_id
-             AND o.user_id = $2
+             AND (
+                 o.user_id = $2
+                 OR EXISTS (
+                     SELECT 1
+                     FROM program_leaders pl
+                     WHERE pl.program_id = p.program_id
+                     AND pl.user_id = $2
+                 )
+             )
              RETURNING a.announcement_id`,
-            [id, req.user.id]
+            [announcementId, req.user.id]
         );
 
         if (result.rowCount === 0) {
