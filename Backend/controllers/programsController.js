@@ -260,13 +260,7 @@ exports.announceToParticipants = async (req, res) => {
       return res.status(403).json({ message: "Only trip leaders can send announcements" });
     }
 
-    const announcementResult = await pool.query(
-        `INSERT INTO announcements
-            (program_id, sender_id, message)
-        VALUES ($1, $2, $3)
-        RETURNING *`,
-        [id, req.user.id, message]
-    );
+    
 
     const result = await pool.query(
         `INSERT INTO announcements
