@@ -357,7 +357,7 @@ async function loadPasswordButton(){
 async function changePassword() {
     const currentPassword = document.getElementById("current-password-org").value;
     const newPassword = document.getElementById("new-password-org").value;
-    const confirmPassword = document.getElementById("confirm-password-org  ").value;
+    const confirmPassword = document.getElementById("confirm-password-org").value;
 
     if (!currentPassword || !newPassword || !confirmPassword) {
         alert("Please fill in all password fields.");
