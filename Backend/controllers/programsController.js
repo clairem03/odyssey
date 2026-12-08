@@ -260,21 +260,14 @@ exports.announceToParticipants = async (req, res) => {
       return res.status(403).json({ message: "Only trip leaders can send announcements" });
     }
 
-    const announcementResult = await pool.query(
-        `INSERT INTO announcements
-            (program_id, sender_id, message)
-        VALUES ($1, $2, $3)
-        RETURNING *`,
-        [id, req.user.id, message]
-    );
+    
 
     const result = await pool.query(
-      `SELECT u.email, u.first_name, p.program_name
-       FROM registrations r
-       JOIN users u ON u.user_id = r.user_id
-       JOIN programs p ON p.program_id = r.program_id
-       WHERE r.program_id = $1 AND r.status = 'active'`,
-      [id]
+        `INSERT INTO announcements
+            (program_id, sender_id, subject, message)
+        VALUES ($1, $2, $3, $4)
+        RETURNING *`,
+        [id, req.user.id, subject, message]
     );
 
     if (result.rows.length === 0) {
@@ -411,6 +404,47 @@ exports.getUnreadAnnouncements = async (req, res) => {
         console.error(err);
         res.status(500).json({
             message: "Failed to fetch announcements"
+        });
+    }
+};
+
+exports.deleteAnnouncement = async (req, res) => {
+    const { announcementId } = req.params;
+
+    try {
+        const result = await pool.query(
+            `DELETE FROM announcements a
+             USING programs p, organizations o
+             WHERE a.announcement_id = $1
+             AND a.program_id = p.program_id
+             AND p.organization_id = o.organization_id
+             AND (
+                 o.user_id = $2
+                 OR EXISTS (
+                     SELECT 1
+                     FROM program_leaders pl
+                     WHERE pl.program_id = p.program_id
+                     AND pl.user_id = $2
+                 )
+             )
+             RETURNING a.announcement_id`,
+            [announcementId, req.user.id]
+        );
+
+        if (result.rowCount === 0) {
+            return res.status(404).json({
+                message: "Announcement not found or permission denied"
+            });
+        }
+
+        res.json({
+            message: "Announcement deleted successfully"
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({
+            message: "Failed to delete announcement"
         });
     }
 };
