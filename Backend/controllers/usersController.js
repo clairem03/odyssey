@@ -40,12 +40,23 @@ exports.getUserById = async (req, res) => {
 };
 
 exports.createUser = async (req, res) => {
-  const { first_name, last_name, email, password, role = "participant" } = req.body;
+  const { first_name, last_name, email, role = "participant" } = req.body;
+  let password = req.body.password;
 
   if (!first_name?.trim() || !last_name?.trim() || !email?.trim() || !password?.trim()) {
     return res.status(400).json({
       message: "All fields (first name, last name, email, password) are required"
     });
+  }
+
+  const crypto = require("crypto");
+
+  function generatePassword() {
+    return crypto.randomBytes(6).toString("base64url");
+  }
+
+  if (role === "organization") {
+    password = generatePassword();
   }
 
   const userRole = role?.trim() || "participant";
@@ -58,6 +69,8 @@ exports.createUser = async (req, res) => {
   if (userRole !== "participant" && req.user?.role !== "admin") {
     return res.status(403).json({ message: "Forbidden" });
   }
+
+  
 
   try {
     const hashedPassword = await bcrypt.hash(password, 10);
