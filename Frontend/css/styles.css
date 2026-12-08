@@ -2869,6 +2869,16 @@ tr:nth-child(even) {
   border-radius: var(--radius-sm);
   padding: 14px 16px;
   margin-bottom: 12px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.announcement-content {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .announcement-item h3 {
   margin: 0 0 6px;
@@ -2890,7 +2900,13 @@ a.announcement-item:hover { border-color: var(--green); }
 .announcement-item.unread { background: var(--green-tint); border-left: 3px solid var(--green); }
 .announcement-item p { white-space: pre-line; }
 .announcement-empty { margin: 0; font-size: 13px; color: var(--muted); }
-.announcement-delete { display: block; width: auto; margin-top: 10px; }
+.announcement-delete {
+    display: inline-block;
+    width: auto;
+    margin-top: 0;
+    margin-left: auto;
+    flex-shrink: 0;
+}
 
 @media (max-width: 900px) {
   .my-trips-layout { grid-template-columns: 1fr; }

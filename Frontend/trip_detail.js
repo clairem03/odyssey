@@ -583,12 +583,14 @@ function renderTripAnnouncements() {
 
     list.innerHTML = tripAnnouncements.map(a => `
         <div class="announcement-item ${a.is_read ? "" : "unread"}">
-            <h3>${escapeHtml(a.subject)}</h3>
-            <p>${escapeHtml(a.message)}</p>
+            <div class="announcement-content">
+                <h3>${escapeHtml(a.subject)}</h3>
+                <p>${escapeHtml(a.message)}</p>
 
-            <span class="announcement-date">
-                ${formatAnnouncementDate(a.created_at)}
-            </span>
+                <span class="announcement-date">
+                    ${formatAnnouncementDate(a.created_at)}
+                </span>
+            </div>
 
             <button class="btn-danger announcement-delete"
                     type="button"
