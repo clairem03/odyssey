@@ -351,6 +351,7 @@ function renderOrgTrips(programs, registrations) {
 async function loadPasswordButton(){
     const savePasswordBtn = document.getElementById("save-password-btn-org");
     savePasswordBtn.addEventListener("click", changePassword);
+    console.log("Change password function called");
 };
 
 async function changePassword() {
