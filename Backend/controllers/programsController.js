@@ -269,12 +269,11 @@ exports.announceToParticipants = async (req, res) => {
     );
 
     const result = await pool.query(
-      `SELECT u.email, u.first_name, p.program_name
-       FROM registrations r
-       JOIN users u ON u.user_id = r.user_id
-       JOIN programs p ON p.program_id = r.program_id
-       WHERE r.program_id = $1 AND r.status = 'active'`,
-      [id]
+        `INSERT INTO announcements
+            (program_id, sender_id, subject, message)
+        VALUES ($1, $2, $3, $4)
+        RETURNING *`,
+        [id, req.user.id, subject, message]
     );
 
     if (result.rows.length === 0) {
