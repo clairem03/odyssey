@@ -51,6 +51,7 @@ router.delete("/:id/leaders/:userId", authMiddleware, orgMiddleware, programCont
 // announcements
 router.post("/:id/announce", authMiddleware, programController.announceToParticipants);
 router.post("/announcements/:announcementId/read", authMiddleware,programController.markAnnouncementRead);
+router.delete("/announcements/:announcementId", authMiddleware, programController.deleteAnnouncement);
 
 // image upload
 router.post("/:id/image", authMiddleware, orgMiddleware, upload.single("image"), async (req, res) => {
