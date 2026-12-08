@@ -22,7 +22,7 @@ export default function () {
   check(programs, { 'programs 200': (r) => r.status === 200 });
   sleep(1);
 
-  const orgs = http.get(`${BASE_URL}/organizations`);
-  check(orgs, { 'orgs 200': (r) => r.status === 200 });
+  const program = http.get(`${BASE_URL}/programs/1`);
+  check(program, { 'program detail 200': (r) => r.status === 200 });
   sleep(1);
 }
