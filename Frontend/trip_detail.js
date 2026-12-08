@@ -550,7 +550,7 @@ async function loadTripAnnouncements() {
         renderTripAnnouncements(true);
     });
 
-    document.getElementById("trip-announcements-org")
+    document.getElementById("trip-announcements")
         .addEventListener("click", async (e) => {
             const btn = e.target.closest(".announcement-delete");
 
