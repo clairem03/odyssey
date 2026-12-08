@@ -492,6 +492,7 @@ async function sendAnnouncement() {
             document.getElementById("announce-message").value = "";
             setTimeout(() => { statusEl.textContent = ""; }, 5000);
             await refreshAnnouncements();
+            renderTripAnnouncements(true);
         } else {
             statusEl.textContent = data.message || "Failed to send.";
             statusEl.style.color = "#b23b3b";
