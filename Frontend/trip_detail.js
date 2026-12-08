@@ -570,6 +570,35 @@ async function loadTripAnnouncements() {
         });
 }
 
+function renderTripAnnouncements() {
+    const list = document.getElementById("trip-announcements");
+    const tripAnnouncements = getTripAnnouncements(programId);
+
+    if (tripAnnouncements.length === 0) {
+        list.innerHTML = `<p class="announcement-empty">
+            No announcements for this trip yet.
+        </p>`;
+        return;
+    }
+
+    list.innerHTML = tripAnnouncements.map(a => `
+        <div class="announcement-item ${a.is_read ? "" : "unread"}">
+            <h3>${escapeHtml(a.subject)}</h3>
+            <p>${escapeHtml(a.message)}</p>
+
+            <span class="announcement-date">
+                ${formatAnnouncementDate(a.created_at)}
+            </span>
+
+            <button class="btn-danger announcement-delete"
+                    type="button"
+                    data-id="${Number(a.announcement_id)}">
+                Delete
+            </button>
+        </div>
+    `).join("");
+}
+
 function initials(first, last) {
     return ((first?.[0] ?? "") + (last?.[0] ?? "")).toUpperCase() || "?";
 }
