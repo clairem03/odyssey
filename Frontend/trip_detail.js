@@ -537,6 +537,37 @@ function showStatus(msg, isError) {
     }
 }
 
+async function loadTripAnnouncements() {
+    await announcementsReady;
+
+    renderTripAnnouncements(true);
+
+    markTripAnnouncementsRead(programId);
+
+    document.addEventListener("announcements:updated", () => {
+        renderTripAnnouncements(true);
+    });
+
+    document.getElementById("trip-announcements-org")
+        .addEventListener("click", async (e) => {
+            const btn = e.target.closest(".announcement-delete");
+
+            if (!btn) return;
+
+            if (!confirm("Delete this announcement? Travellers will no longer see it.")) return;
+
+            btn.disabled = true;
+            btn.textContent = "Deleting…";
+
+            const ok = await deleteAnnouncement(btn.dataset.id);
+
+            if (!ok) {
+                btn.disabled = false;
+                btn.textContent = "Couldn't delete, try again";
+            }
+        });
+}
+
 function initials(first, last) {
     return ((first?.[0] ?? "") + (last?.[0] ?? "")).toUpperCase() || "?";
 }
