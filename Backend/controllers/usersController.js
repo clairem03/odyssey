@@ -71,13 +71,43 @@ exports.createUser = async (req, res) => {
 
     res.status(201).json(result.rows[0]);
 
-    sendEmail({
-      to: result.rows[0].email,
-      subject: "Welcome to Odyssey!",
-      html: `<p>Hi ${result.rows[0].first_name},</p>
-             <p>Your Odyssey account is ready. Browse and register for trips any time.</p>
-             <p>— The Odyssey Team</p>`
-    }).catch(err => console.error("Welcome email failed:", err));
+    if (result.rows[0].role === "organization") {
+      sendEmail({
+        to: result.rows[0].email,
+        subject: "Welcome to Odyssey - Organization Account",
+        html: `
+          <p>Hi ${result.rows[0].first_name},</p>
+
+          <p>Your Odyssey organization account is ready.
+          You can now create trips, manage registrations,
+          and assign trip leaders.</p>
+
+          <p>Your login credentials are:</p>
+
+          <p>
+            <strong>Email:</strong> ${result.rows[0].email}<br>
+            <strong>Temporary password:</strong> ${password}
+          </p>
+
+          <p>Please change your temporary password in your
+          account settings after logging in.</p>
+
+          <p>— The Odyssey Team</p>
+        `
+      }).catch(err => console.error("Organization welcome email failed:", err));
+
+    } else {
+      sendEmail({
+        to: result.rows[0].email,
+        subject: "Welcome to Odyssey!",
+        html: `
+          <p>Hi ${result.rows[0].first_name},</p>
+          <p>Your Odyssey account is ready. Browse and register
+          for trips any time.</p>
+          <p>— The Odyssey Team</p>
+        `
+      }).catch(err => console.error("Welcome email failed:", err));
+    }
 
   } catch (err) {
     if (err.code === "23505") {

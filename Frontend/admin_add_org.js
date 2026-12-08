@@ -15,6 +15,13 @@ document.getElementById('add-form').addEventListener('submit', async (e) => {
   btn.disabled = true;
   btn.textContent = 'Creating...';
 
+  const crypto = require("crypto");
+
+  function generatePassword() {
+    return crypto.randomBytes(6).toString("base64url");
+  }
+  const password = generatePassword();
+  
   try {
     // 1. Create user account with organization role
     const userRes = await fetch('/users', {
@@ -25,7 +32,7 @@ document.getElementById('add-form').addEventListener('submit', async (e) => {
         first_name: firstName,
         last_name: lastName,
         email: loginEmail,
-        password: 'password',
+        password: password,
         role: 'organization',
       }),
     });
@@ -67,6 +74,8 @@ document.getElementById('add-form').addEventListener('submit', async (e) => {
       const err = await orgRes.json().catch(() => ({}));
       throw new Error(err.message || 'Failed to create organization.');
     }
+
+   
 
     window.location.href = '/admin_home.html';
   } catch (err) {
