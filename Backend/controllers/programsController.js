@@ -414,3 +414,36 @@ exports.getUnreadAnnouncements = async (req, res) => {
         });
     }
 };
+
+exports.deleteAnnouncement = async (req, res) => {
+    const { id } = req.params;
+
+    try {
+        const result = await pool.query(
+            `DELETE FROM announcements a
+             USING programs p, organizations o
+             WHERE a.announcement_id = $1
+             AND a.program_id = p.program_id
+             AND p.organization_id = o.organization_id
+             AND o.user_id = $2
+             RETURNING a.announcement_id`,
+            [id, req.user.id]
+        );
+
+        if (result.rowCount === 0) {
+            return res.status(404).json({
+                message: "Announcement not found or permission denied"
+            });
+        }
+
+        res.json({
+            message: "Announcement deleted successfully"
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({
+            message: "Failed to delete announcement"
+        });
+    }
+};
