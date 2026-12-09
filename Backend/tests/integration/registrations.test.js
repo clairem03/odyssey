@@ -298,16 +298,16 @@ describe('GET /registrations/full', () => {
     const orgUser2 = await seedUser({ role: 'organization' });
     const orgB     = await seedOrg(orgUser2.user_id);
     const participant = await seedUser();
-    const progA    = await seedProgram(orgA.organization_id);
-    const progB    = await seedProgram(orgB.organization_id);
+    const progA    = await seedProgram(orgA.organization_id, { program_name: 'OrgA Trip' });
+    const progB    = await seedProgram(orgB.organization_id, { program_name: 'OrgB Trip' });
     await seedRegistration(participant.user_id, progA.program_id);
     await seedRegistration(participant.user_id, progB.program_id);
     const token = makeToken(orgUser, orgA.organization_id);
 
     const res = await request(app).get('/registrations/full').set('Cookie', `token=${token}`);
     expect(res.status).toBe(200);
-    expect(res.body.every(r => r.program_name === progA.program_name)).toBe(true);
-    expect(res.body.some(r => r.program_name === progB.program_name)).toBe(false);
+    expect(res.body.every(r => r.program_name === 'OrgA Trip')).toBe(true);
+    expect(res.body.some(r => r.program_name === 'OrgB Trip')).toBe(false);
   });
 
   test('participant sees only their own registrations → 200', async () => {
