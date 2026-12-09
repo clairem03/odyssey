@@ -2,13 +2,29 @@ const pool = require("../db");
 
 exports.getSensitiveInfo = async (req, res) => {
   const { id } = req.params;
-  if (
-      String(req.user.id) !== String(id) &&
-      req.user.role !== "admin" &&
-      req.user.role !== "organization"
-  ) {
+
+  const isSelf = String(req.user.id) === String(id);
+  const isAdmin = req.user.role === "admin";
+
+  if (!isSelf && !isAdmin) {
+    if (req.user.role === "organization") {
+      // Org user may only read sensitive info for participants registered in their programs
+      const membership = await pool.query(
+        `SELECT 1 FROM registrations r
+         JOIN programs p ON p.program_id = r.program_id
+         JOIN organizations o ON o.organization_id = p.organization_id
+         WHERE r.user_id = $1 AND o.user_id = $2
+         LIMIT 1`,
+        [id, req.user.id]
+      );
+      if (membership.rows.length === 0) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+    } else {
       return res.status(403).json({ message: "Forbidden" });
+    }
   }
+
   try {
     const result = await pool.query(
       `SELECT 
