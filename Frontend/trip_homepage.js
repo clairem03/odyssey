@@ -275,9 +275,12 @@ function renderParticipantView(trip, statsHtml, user_reg_id, reg_status, user_pa
 }
 
 async function renderRoster() {
-    const response = await fetch(`/registrations/${programId}/full`, {
-        credentials: "include"
-    });
+    const response = await fetch(
+        `/registrations/full?programId=${programId}`,
+        {
+            credentials: "include"
+        }
+    );
 
     if (!response.ok) {
         console.error("Failed to fetch registrations:", response.status);

@@ -4,7 +4,13 @@ const registrationController = require("../controllers/registrationsController")
 const authMiddleware = require("../middleware/auth");
 const adminMiddleware = require("../middleware/admin");
 const orgOrLeader = async (req, res, next) => {
-  const { id } = req.params;
+    const id = req.params.id || req.query.programId;
+
+    if (!id) {
+        return res.status(400).json({
+            message: "Program ID is required"
+        });
+    }
   const db = require("../db");
 
   try {
