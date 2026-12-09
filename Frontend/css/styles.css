@@ -2871,11 +2871,16 @@ tr:nth-child(even) {
   margin-bottom: 12px;
 
   display: flex;
-  align-items: center;
   flex-direction: column;
-  width: 100%;
   justify-content: space-between;
   gap: 16px;
+  width:100%
+}
+.announcement-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
 }
 .announcement-content {
   flex: 1;
@@ -2905,10 +2910,6 @@ a.announcement-item:hover { border-color: var(--green); }
 .announcement-item p { white-space: pre-line; }
 .announcement-empty { margin: 0; font-size: 13px; color: var(--muted); }
 .announcement-delete {
-    display: inline-block;
-    width: auto;
-    margin-top: 0;
-    margin-left: auto;
     flex-shrink: 0;
 }
 
