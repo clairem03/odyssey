@@ -258,6 +258,29 @@ describe('DELETE /organizations/:id', () => {
     expect(res.status).toBe(404);
   });
 
+  test('participant tries to delete org → 403', async () => {
+    const { org }   = await makeOrgToken();
+    const participant = await seedUser({ role: 'participant' });
+    const token     = makeToken(participant);
+
+    const res = await request(app)
+      .delete(`/organizations/${org.organization_id}`)
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(403);
+  });
+
+  test('org user deletes another org → 403', async () => {
+    const { org }        = await makeOrgToken();
+    const { token: t2 }  = await makeOrgToken();
+
+    const res = await request(app)
+      .delete(`/organizations/${org.organization_id}`)
+      .set('Cookie', `token=${t2}`);
+
+    expect(res.status).toBe(403);
+  });
+
   test('unauthenticated → 401', async () => {
     const { org } = await makeOrgToken();
 

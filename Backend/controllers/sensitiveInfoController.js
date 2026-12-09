@@ -3,38 +3,29 @@ const pool = require("../db");
 exports.getSensitiveInfo = async (req, res) => {
   const { id } = req.params;
 
-  try {
-    // Check existing permissions
-    let hasPermission =
-      String(req.user.id) === String(id) ||
-      req.user.role === "admin" ||
-      req.user.role === "organization";
+  const isSelf = String(req.user.id) === String(id);
+  const isAdmin = req.user.role === "admin";
 
-    // Check if the user leads a trip that the participant
-    // is actively registered for
-    if (!hasPermission) {
-      const leaderCheck = await pool.query(
-        `SELECT 1
-         FROM program_leaders pl
-         JOIN registrations r
-           ON r.program_id = pl.program_id
-         WHERE pl.user_id = $1
-           AND r.user_id = $2
-           AND r.status = 'active'
+  if (!isSelf && !isAdmin) {
+    if (req.user.role === "organization") {
+      // Org user may only read sensitive info for participants registered in their programs
+      const membership = await pool.query(
+        `SELECT 1 FROM registrations r
+         JOIN programs p ON p.program_id = r.program_id
+         JOIN organizations o ON o.organization_id = p.organization_id
+         WHERE r.user_id = $1 AND o.user_id = $2
          LIMIT 1`,
-        [req.user.id, id]
+        [id, req.user.id]
       );
-
-      hasPermission = leaderCheck.rowCount > 0;
+      if (membership.rows.length === 0) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+    } else {
+      return res.status(403).json({ message: "Forbidden" });
     }
+  }
 
-    // Deny access if none of the conditions are met
-    if (!hasPermission) {
-      return res.status(403).json({
-        message: "Forbidden"
-      });
-    }
-
+  try {
     const result = await pool.query(
       `SELECT 
           user_id,

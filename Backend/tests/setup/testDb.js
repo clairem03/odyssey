@@ -19,8 +19,8 @@ pool.on('error', (err) => { if (err.code !== '57P01') throw err; });
 // Call in beforeEach to start each test with empty tables
 async function clearTables() {
   await pool.query(`
-    TRUNCATE token_blocklist, program_leaders, registrations, programs,
-             organizations, user_sensitive_info, users
+    TRUNCATE token_blocklist, announcement_reads, announcements, program_leaders,
+             registrations, programs, organizations, user_sensitive_info, users
     RESTART IDENTITY CASCADE
   `);
 }
