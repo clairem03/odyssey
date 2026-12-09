@@ -28,7 +28,7 @@ document.addEventListener("DOMContentLoaded", () => {
 async function loadMyRegistrations(){
     try{
         const [regResponse, leadingResponse] = await Promise.all([
-            fetch("/registrations/full"),
+            fetch(`/registrations/full?programId=${programId}`, { credentials: "include" }),
             fetch("/programs/leading", { credentials: "include" })
         ]);
         const registrations = await regResponse.json();
