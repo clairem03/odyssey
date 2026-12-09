@@ -2910,6 +2910,8 @@ a.announcement-item:hover { border-color: var(--green); }
 .announcement-item p { white-space: pre-line; }
 .announcement-empty { margin: 0; font-size: 13px; color: var(--muted); }
 .announcement-delete {
+    width:auto;
+    min-width: 0;
     flex-shrink: 0;
 }
 
