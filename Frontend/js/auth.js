@@ -25,6 +25,57 @@ async function checkOrg() {
   }
 }
 
+async function checkOrgOrLeader() {
+    const data = await checkAuth();
+
+    console.log("Auth data:", data);
+    console.log("Current trip ID:", programId);
+
+    if (!data) return false;
+
+    console.log("User role:", data.user.role);
+
+    if (data.user.role === "organization") {
+        return true;
+    }
+
+    try {
+        const response = await fetch("/programs/leading", {
+            credentials: "include"
+        });
+
+        console.log("Response status:", response.status);
+
+        if (!response.ok) {
+            throw new Error("Failed to fetch leading trips");
+        }
+
+        const leadingTrips = await response.json();
+
+        console.log("Leading trips:", leadingTrips);
+
+        const isLeader = leadingTrips.some(
+            trip => String(trip.program_id) === String(programId)
+        );
+
+        console.log("Is trip leader:", isLeader);
+
+        if (isLeader) {
+            return true;
+        }
+
+    } catch (err) {
+        console.error(err);
+    }
+
+    console.error("Access denied");
+
+    // Temporarily disable redirect for debugging
+    // window.location.href = "/login.html";
+
+    return false;
+}
+
 async function checkAdmin() {
   const data = await checkAuth();
   if (!data) return;

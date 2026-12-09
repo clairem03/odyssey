@@ -502,3 +502,251 @@ describe('GET /programs/announcements', () => {
     expect(res.status).toBe(401);
   });
 });
+
+// ─── GET /programs/announcements/unread ──────────────────────────────────────
+
+describe('GET /programs/announcements/unread', () => {
+  async function seedAnnouncement(programId, senderId) {
+    const { rows: [ann] } = await pool.query(
+      `INSERT INTO announcements (program_id, sender_id, subject, message)
+       VALUES ($1, $2, $3, $4) RETURNING *`,
+      [programId, senderId, 'Test Subject', 'Test message body']
+    );
+    return ann;
+  }
+
+  test('registered participant sees announcement with is_read: false → 200', async () => {
+    const { org, user: orgUser } = await makeOrgUser();
+    const prog        = await seedProgram(org.organization_id);
+    const participant = await seedUser();
+    const token       = makeToken(participant);
+    await seedRegistration(participant.user_id, prog.program_id);
+    await seedAnnouncement(prog.program_id, orgUser.user_id);
+
+    const res = await request(app)
+      .get('/programs/announcements/unread')
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body)).toBe(true);
+    expect(res.body.length).toBeGreaterThanOrEqual(1);
+    expect(res.body[0].is_read).toBe(false);
+  });
+
+  test('user with no registrations → 200, empty array', async () => {
+    const user  = await seedUser();
+    const token = makeToken(user);
+
+    const res = await request(app)
+      .get('/programs/announcements/unread')
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([]);
+  });
+
+  test('unauthenticated → 401', async () => {
+    const res = await request(app).get('/programs/announcements/unread');
+    expect(res.status).toBe(401);
+  });
+});
+
+// ─── POST /programs/announcements/:id/read ────────────────────────────────────
+
+describe('POST /programs/announcements/:id/read', () => {
+  async function seedAnnouncement(programId, senderId) {
+    const { rows: [ann] } = await pool.query(
+      `INSERT INTO announcements (program_id, sender_id, subject, message)
+       VALUES ($1, $2, $3, $4) RETURNING *`,
+      [programId, senderId, 'Test Subject', 'Test message body']
+    );
+    return ann;
+  }
+
+  test('registered participant marks announcement read → 200', async () => {
+    const { org, user: orgUser } = await makeOrgUser();
+    const prog        = await seedProgram(org.organization_id);
+    const participant = await seedUser();
+    const token       = makeToken(participant);
+    await seedRegistration(participant.user_id, prog.program_id);
+    const ann = await seedAnnouncement(prog.program_id, orgUser.user_id);
+
+    const res = await request(app)
+      .post(`/programs/announcements/${ann.announcement_id}/read`)
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(200);
+
+    // confirm row exists in announcement_reads
+    const { rows } = await pool.query(
+      'SELECT 1 FROM announcement_reads WHERE announcement_id = $1 AND user_id = $2',
+      [ann.announcement_id, participant.user_id]
+    );
+    expect(rows.length).toBe(1);
+  });
+
+  test('marking same announcement read twice is idempotent → 200', async () => {
+    const { org, user: orgUser } = await makeOrgUser();
+    const prog        = await seedProgram(org.organization_id);
+    const participant = await seedUser();
+    const token       = makeToken(participant);
+    await seedRegistration(participant.user_id, prog.program_id);
+    const ann = await seedAnnouncement(prog.program_id, orgUser.user_id);
+
+    await request(app)
+      .post(`/programs/announcements/${ann.announcement_id}/read`)
+      .set('Cookie', `token=${token}`);
+
+    const res = await request(app)
+      .post(`/programs/announcements/${ann.announcement_id}/read`)
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(200);
+  });
+
+  test('non-member marks read → 200 but no row inserted', async () => {
+    const { org, user: orgUser } = await makeOrgUser();
+    const prog      = await seedProgram(org.organization_id);
+    const outsider  = await seedUser();
+    const token     = makeToken(outsider);
+    const ann       = await seedAnnouncement(prog.program_id, orgUser.user_id);
+
+    const res = await request(app)
+      .post(`/programs/announcements/${ann.announcement_id}/read`)
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(200);
+
+    // no read row should be inserted since outsider is not a member
+    const { rows } = await pool.query(
+      'SELECT 1 FROM announcement_reads WHERE announcement_id = $1 AND user_id = $2',
+      [ann.announcement_id, outsider.user_id]
+    );
+    expect(rows.length).toBe(0);
+  });
+
+  test('unauthenticated → 401', async () => {
+    const res = await request(app).post('/programs/announcements/1/read');
+    expect(res.status).toBe(401);
+  });
+});
+
+// ─── DELETE /programs/announcements/:id ──────────────────────────────────────
+
+describe('DELETE /programs/announcements/:id', () => {
+  async function seedAnnouncement(programId, senderId) {
+    const { rows: [ann] } = await pool.query(
+      `INSERT INTO announcements (program_id, sender_id, subject, message)
+       VALUES ($1, $2, $3, $4) RETURNING *`,
+      [programId, senderId, 'Test Subject', 'Test message body']
+    );
+    return ann;
+  }
+
+  test('org owner deletes own announcement → 200', async () => {
+    const { org, user: orgUser, token } = await makeOrgUser();
+    const prog = await seedProgram(org.organization_id);
+    const ann  = await seedAnnouncement(prog.program_id, orgUser.user_id);
+
+    const res = await request(app)
+      .delete(`/programs/announcements/${ann.announcement_id}`)
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.message).toMatch(/deleted/i);
+
+    const { rows } = await pool.query(
+      'SELECT 1 FROM announcements WHERE announcement_id = $1',
+      [ann.announcement_id]
+    );
+    expect(rows.length).toBe(0);
+  });
+
+  test('trip leader deletes announcement → 200', async () => {
+    const { org, user: orgUser } = await makeOrgUser();
+    const prog   = await seedProgram(org.organization_id);
+    const leader = await seedUser();
+    await pool.query(
+      'INSERT INTO program_leaders (program_id, user_id) VALUES ($1, $2)',
+      [prog.program_id, leader.user_id]
+    );
+    const token = makeToken(leader);
+    const ann   = await seedAnnouncement(prog.program_id, orgUser.user_id);
+
+    const res = await request(app)
+      .delete(`/programs/announcements/${ann.announcement_id}`)
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(200);
+  });
+
+  test('unrelated user deletes announcement → 404', async () => {
+    const { org, user: orgUser } = await makeOrgUser();
+    const prog     = await seedProgram(org.organization_id);
+    const outsider = await seedUser();
+    const token    = makeToken(outsider);
+    const ann      = await seedAnnouncement(prog.program_id, orgUser.user_id);
+
+    const res = await request(app)
+      .delete(`/programs/announcements/${ann.announcement_id}`)
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(404);
+  });
+
+  test('unauthenticated → 401', async () => {
+    const res = await request(app).delete('/programs/announcements/1');
+    expect(res.status).toBe(401);
+  });
+});
+
+// ─── POST /programs/:id/image ─────────────────────────────────────────────────
+
+describe('POST /programs/:id/image', () => {
+  const fakeJpeg = Buffer.from([0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10]);
+
+  test('org owner uploads image → 200 with image_url', async () => {
+    const { org, token } = await makeOrgUser();
+    const prog = await seedProgram(org.organization_id);
+
+    const res = await request(app)
+      .post(`/programs/${prog.program_id}/image`)
+      .set('Cookie', `token=${token}`)
+      .attach('image', fakeJpeg, { filename: 'photo.jpg', contentType: 'image/jpeg' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.image_url).toMatch(/\/uploads\/trips\//);
+  });
+
+  test('different org user cannot upload to another org\'s program → 403', async () => {
+    const { org: orgA }         = await makeOrgUser();
+    const { token: tokenB }     = await makeOrgUser();
+    const prog = await seedProgram(orgA.organization_id);
+
+    const res = await request(app)
+      .post(`/programs/${prog.program_id}/image`)
+      .set('Cookie', `token=${tokenB}`)
+      .attach('image', fakeJpeg, { filename: 'photo.jpg', contentType: 'image/jpeg' });
+
+    expect(res.status).toBe(403);
+  });
+
+  test('no file attached → 400', async () => {
+    const { org, token } = await makeOrgUser();
+    const prog = await seedProgram(org.organization_id);
+
+    const res = await request(app)
+      .post(`/programs/${prog.program_id}/image`)
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(400);
+  });
+
+  test('unauthenticated → 401', async () => {
+    const res = await request(app)
+      .post('/programs/1/image')
+      .attach('image', fakeJpeg, { filename: 'photo.jpg', contentType: 'image/jpeg' });
+
+    expect(res.status).toBe(401);
+  });
+});
