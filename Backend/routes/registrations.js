@@ -6,7 +6,9 @@ const adminMiddleware = require("../middleware/admin");
 const orgOrLeader = async (req, res, next) => {
   const { id } = req.params;
   const db = require("../db");
+
   try {
+    // Check organization ownership
     if (req.user?.role === "organization") {
       const orgResult = await db.query(
         `SELECT 1 FROM programs p
@@ -14,16 +16,23 @@ const orgOrLeader = async (req, res, next) => {
          WHERE p.program_id = $1 AND o.user_id = $2`,
         [id, req.user.id]
       );
+
       if (orgResult.rows.length > 0) return next();
-      return res.status(403).json({ message: "Forbidden" });
     }
+
+    // Check trip leadership
     const result = await db.query(
-      "SELECT 1 FROM program_leaders WHERE program_id = $1 AND user_id = $2",
+      `SELECT 1 FROM program_leaders
+       WHERE program_id = $1 AND user_id = $2`,
       [id, req.user.id]
     );
+
     if (result.rows.length > 0) return next();
+
     return res.status(403).json({ message: "Forbidden" });
+
   } catch (err) {
+    console.error(err);
     return res.status(500).json({ message: "Server error" });
   }
 };
