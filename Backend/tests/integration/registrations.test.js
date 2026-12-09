@@ -242,6 +242,40 @@ describe('PUT /registrations/:id', () => {
   });
 });
 
+// ─── GET /registrations/full ─────────────────────────────────────────────────
+
+describe('GET /registrations/full', () => {
+  test('no filter → 200, returns joined user + program data', async () => {
+    const user = await seedUser();
+    const org  = await seedOrg(user.user_id);
+    const prog = await seedProgram(org.organization_id, { program_name: 'Full Test Trip' });
+    await seedRegistration(user.user_id, prog.program_id);
+
+    const res = await request(app).get('/registrations/full');
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body)).toBe(true);
+    const row = res.body.find(r => r.user_id === user.user_id);
+    expect(row).toBeDefined();
+    expect(row).toHaveProperty('first_name');
+    expect(row).toHaveProperty('program_name');
+  });
+
+  test('?user_id= filter → returns only that user\'s joined registrations', async () => {
+    const u1  = await seedUser();
+    const u2  = await seedUser();
+    const org = await seedOrg(u1.user_id);
+    const p1  = await seedProgram(org.organization_id);
+    const p2  = await seedProgram(org.organization_id);
+    await seedRegistration(u1.user_id, p1.program_id);
+    await seedRegistration(u2.user_id, p2.program_id);
+
+    const res = await request(app).get(`/registrations/full?user_id=${u1.user_id}`);
+    expect(res.status).toBe(200);
+    expect(res.body.every(r => r.user_id === u1.user_id)).toBe(true);
+    expect(res.body.some(r => r.user_id === u2.user_id)).toBe(false);
+  });
+});
+
 // ─── GET /registrations/:id ──────────────────────────────────────────────────
 
 describe('GET /registrations/:id', () => {

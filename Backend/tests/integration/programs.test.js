@@ -73,6 +73,25 @@ describe('POST /programs', () => {
     expect(res.body.program_name).toBe('New Trip');
   });
 
+  test('org user with no linked org → 400', async () => {
+    const user  = await seedUser({ role: 'organization' });
+    const token = makeToken(user);
+
+    const res = await request(app)
+      .post('/programs')
+      .set('Cookie', `token=${token}`)
+      .send({
+        program_name:     'Orphan Trip',
+        max_participants: 5,
+        start_date:       '2027-07-01',
+        end_date:         '2027-07-05',
+        category:         'Hiking',
+      });
+
+    expect(res.status).toBe(400);
+    expect(res.body.message).toMatch(/no organization/i);
+  });
+
   test('participant token → 403 (blocked by org middleware)', async () => {
     const user  = await seedUser({ role: 'participant' });
     const token = makeToken(user);
