@@ -588,11 +588,7 @@ function renderTripAnnouncements() {
                 <h3>${escapeHtml(a.subject)}</h3>
                 <p>${escapeHtml(a.message)}</p>
 
-                <span class="announcement-date">
-                    ${formatAnnouncementDate(a.created_at)}
-                    &nbsp;•&nbsp;
-                    ${escapeHtml(a.program_name)}
-                </span>
+               
             </div>
 
             <button class="btn-danger announcement-delete"
@@ -600,6 +596,12 @@ function renderTripAnnouncements() {
                     data-id="${Number(a.announcement_id)}">
                 Delete
             </button>
+
+            <span class="announcement-date">
+                    ${formatAnnouncementDate(a.created_at)}
+                    &nbsp;•&nbsp;
+                    ${escapeHtml(a.program_name)}
+            </span>
         </div>
     `).join("");
 }
