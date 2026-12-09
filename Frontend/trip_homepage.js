@@ -439,6 +439,10 @@ function renderTripAnnouncements(isLeader) {
     `).join("");
 }
 
+function cell(val){
+    return val ? escapeHtml(val) : `<span class="org-table-muted">—</span>`;
+}
+
 function escapeHtml(str) {
     return String(str ?? "")
         .replace(/&/g, "&amp;")
