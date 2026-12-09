@@ -5,7 +5,7 @@ const programName = params.get("name");
 console.log(programName);
 
 document.addEventListener("DOMContentLoaded", async ()=>{
-    await checkOrgOrLeader();
+    if (!(await checkOrgOrLeader())) return;
     loadRegistrations();
 });
 

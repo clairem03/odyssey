@@ -27,29 +27,38 @@ async function checkOrg() {
 
 async function checkOrgOrLeader() {
     const data = await checkAuth();
+
+    console.log("Auth data:", data);
+    console.log("Current trip ID:", programId);
+
     if (!data) return false;
 
-    // Allow organizations
+    console.log("User role:", data.user.role);
+
     if (data.user.role === "organization") {
         return true;
     }
 
     try {
-        // Get trips the user leads
         const response = await fetch("/programs/leading", {
             credentials: "include"
         });
 
+        console.log("Response status:", response.status);
+
         if (!response.ok) {
-            throw new Error("Failed to check leader permissions");
+            throw new Error("Failed to fetch leading trips");
         }
 
         const leadingTrips = await response.json();
 
-        // Check if user leads this specific trip
+        console.log("Leading trips:", leadingTrips);
+
         const isLeader = leadingTrips.some(
             trip => String(trip.program_id) === String(programId)
         );
+
+        console.log("Is trip leader:", isLeader);
 
         if (isLeader) {
             return true;
@@ -59,7 +68,11 @@ async function checkOrgOrLeader() {
         console.error(err);
     }
 
-    window.location.href = "/login.html";
+    console.error("Access denied");
+
+    // Temporarily disable redirect for debugging
+    // window.location.href = "/login.html";
+
     return false;
 }
 
