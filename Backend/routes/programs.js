@@ -54,7 +54,7 @@ router.post("/announcements/:announcementId/read", authMiddleware,programControl
 router.delete("/announcements/:announcementId", authMiddleware, programController.deleteAnnouncement);
 
 // image upload
-router.post("/:id/image", authMiddleware, orgMiddleware, upload.single("image"), async (req, res) => {
+router.post("/:id/image", authMiddleware, orgOrLeader, upload.single("image"), async (req, res) => {
   if (!req.file) return res.status(400).json({ message: "No image file provided" });
   const imageUrl = `/uploads/trips/${req.file.filename}`;
   try {
