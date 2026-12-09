@@ -34,14 +34,10 @@ exports.getSensitiveInfo = async (req, res) => {
              AND r.status = 'active'
            LIMIT 1`,
           [id, req.user.id]
-        );
-        if (leaderCheck.rows.length === 0) {
+      );
+      if (leaderCheck.rows.length === 0) {
           return res.status(403).json({ message: "Forbidden" });
-        }
-        else
-        {
-          return res.status(403).json({ message: "Forbidden" });
-        } 
+      }
     }
   }
 
