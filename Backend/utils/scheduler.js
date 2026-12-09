@@ -2,6 +2,16 @@ const cron = require("node-cron");
 const pool = require("../db");
 const { sendEmail } = require("./mailer");
 
+function escapeHtml(str) {
+  if (!str) return "";
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#x27;");
+}
+
 // Daily at 8 AM — remind participants whose trip starts in 2 days
 cron.schedule("0 8 * * *", async () => {
   try {
@@ -17,17 +27,17 @@ cron.schedule("0 8 * * *", async () => {
     await Promise.all(result.rows.map(({ email, first_name, program_name, start_date, itinerary, packing_list }) => {
       const date = new Date(start_date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
       const itinerarySection = itinerary
-        ? `<h3>Itinerary</h3><p>${itinerary.replace(/\n/g, "<br>")}</p>`
+        ? `<h3>Itinerary</h3><p>${escapeHtml(itinerary).replace(/\n/g, "<br>")}</p>`
         : "";
       const packingSection = packing_list
-        ? `<h3>Packing List</h3><p>${packing_list.replace(/\n/g, "<br>")}</p>`
+        ? `<h3>Packing List</h3><p>${escapeHtml(packing_list).replace(/\n/g, "<br>")}</p>`
         : "";
 
       return sendEmail({
         to: email,
-        subject: `Your Trip is in 2 Days — ${program_name}`,
-        html: `<p>Hi ${first_name},</p>
-               <p>Just a reminder that <strong>${program_name}</strong> starts on <strong>${date}</strong> — 2 days away!</p>
+        subject: `Your Trip is in 2 Days — ${escapeHtml(program_name)}`,
+        html: `<p>Hi ${escapeHtml(first_name)},</p>
+               <p>Just a reminder that <strong>${escapeHtml(program_name)}</strong> starts on <strong>${date}</strong> — 2 days away!</p>
                ${itinerarySection}
                ${packingSection}
                <p>— The Odyssey Team</p>`
