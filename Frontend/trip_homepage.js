@@ -134,7 +134,7 @@ function renderLeaderView(trip, statsHtml) {
         <p id="leader-save-status" style="margin-top:8px;font-size:13px;"></p>
 
         <div style="margin-top:24px;">
-            <a href="roster.html?id=${programId}"
+            <a href="trip_roster.html?id=${programId}"
             class="primary-btn"
             style="display:block;text-align:center;text-decoration:none;">
                 View Trip Roster
