@@ -105,6 +105,7 @@ async function loadTripHomePage(){
 
     if (isLeader) {
         renderLeaderView(trip, statsHtml);
+        renderRoster();
     } else {
         renderParticipantView(trip, statsHtml, user_reg_id, reg_status, user_paid);
     }
@@ -132,7 +133,30 @@ function renderLeaderView(trip, statsHtml) {
             <button class="primary-btn" id="leader-save-btn" type="button" style="flex:1;">Save Changes</button>
         </div>
         <p id="leader-save-status" style="margin-top:8px;font-size:13px;"></p>
+
+        <section class="org-panel">
+            <div class="panel-head">
+            <h2>Registered participants</h2>
+            <p>Contact, dietary, medical, and emergency info for everyone on this trip. Keep it private.</p>
+            </div>
+            <div class="org-table-wrap">
+            <table class="org-table" id="rosterTable">
+                <thead>
+                <tr>
+                    <th>Participant</th>
+                    <th>Dietary Restrictions</th>
+                    <th>Medical Information</th>
+                    <th>Emergency Contact</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody id="rosterBody"></tbody>
+            </table>
+            </div>
+            <p class="org-empty" id="roster-empty" style="display:none;padding-top:16px;">No one has registered for this trip yet.</p>
+        </section>
     `;
+
 
     document.getElementById("trip-announcements-panel").innerHTML = `
         <h2 class="form-title">Post Announcement</h2>
@@ -154,6 +178,8 @@ function renderLeaderView(trip, statsHtml) {
     document.getElementById("announce-btn").addEventListener("click", sendAnnouncement);
     loadTripAnnouncements(true);
 }
+
+
 
 async function saveLeaderEdits() {
     const btn = document.getElementById("leader-save-btn");
@@ -194,6 +220,8 @@ async function saveLeaderEdits() {
         btn.textContent = "Save Changes";
     }
 }
+
+
 
 function renderParticipantView(trip, statsHtml, user_reg_id, reg_status, user_paid) {
     document.getElementById("trip-home-left").innerHTML = `
@@ -244,6 +272,86 @@ function renderParticipantView(trip, statsHtml, user_reg_id, reg_status, user_pa
             console.error(error);
         }
     });
+}
+
+async function renderRoster() {
+    const response = await fetch(
+        `/registrations/full?programId=${programId}`,
+        {
+            credentials: "include"
+        }
+    );
+
+    if (!response.ok) {
+        console.error("Failed to fetch registrations:", response.status);
+        return;
+    }
+
+    const registrations = await response.json();
+
+    
+
+    let table_container = document.getElementById("rosterBody");
+    table_container.innerHTML = "";
+    let count =0;
+
+    for (const registration of registrations){
+        const r_pid = registration.program_id;
+        if ((Number(programId) === Number(r_pid))&&(registration.status==="active")) {
+            let reg_user = registration.user_id;
+            const u_response = await fetch(`/users/${reg_user}`, {
+                credentials: "include"
+            });
+            if (!u_response.ok) {
+                const text = await u_response.text();
+                console.error("Server error:", u_response.status, text);
+                return;
+            }
+            let user = await u_response.json();
+             let s_response = await fetch(`/users/${reg_user}/sensitive`, {
+                credentials: "include"
+            });
+            if (!s_response.ok) {
+                const text = await s_response.text();
+                console.error("Sensitive info fetch failed:", s_response.status, text);
+                return;
+            }
+            let user_info = await s_response.json();
+
+            const row = document.createElement("tr");
+            const first = user.first_name ?? "";
+            const last = user.last_name ?? "";
+            const initials = ((first[0] ?? "") + (last[0] ?? "")).toUpperCase() || "?";
+
+            row.innerHTML = `
+                <td>
+                    <div class="org-person">
+                        <div class="org-person-avatar">${escapeHtml(initials)}</div>
+                        <div class="org-person-info">
+                            <div class="org-person-name">${escapeHtml(first)} ${escapeHtml(last)}</div>
+                            <div class="org-person-meta">${escapeHtml(user.email ?? "")}</div>
+                        </div>
+                    </div>
+                </td>
+                <td>${cell(user_info.dietary_restrictions)}</td>
+                <td>${cell(user_info.medical_info)}</td>
+                <td>
+                    ${cell(user_info.emergency_contact_name)}
+                    ${user_info.emergency_contact_phone ? `<div class="org-person-meta">${escapeHtml(user_info.emergency_contact_phone)}</div>` : ""}
+                </td>
+            `;
+
+            
+
+            table_container.appendChild(row);
+            count++;
+        }
+     }
+     document.getElementById("roster-empty").style.display =
+    count === 0 ? "block" : "none";
+
+        document.getElementById("rosterTable").style.display =
+            count === 0 ? "none" : "table";
 }
 
 async function sendAnnouncement() {
@@ -318,14 +426,24 @@ function renderTripAnnouncements(isLeader) {
 
     list.innerHTML = tripAnnouncements.map(a => `
         <div class="announcement-item ${a.is_read ? "" : "unread"}">
-            <div class="announcement-content">
-                <h3>${escapeHtml(a.subject)}</h3>
-                <p>${escapeHtml(a.message)}</p>
-                <span class="announcement-date">${formatAnnouncementDate(a.created_at)}</span>
+            <div class="announcement-top">
+                 <div class="announcement-content">
+                    <h3>${escapeHtml(a.subject)}</h3>
+                    <p>${escapeHtml(a.message)}</p>
+                </div>
+                ${isLeader ? `<button class="btn-danger announcement-delete" type="button" data-id="${Number(a.announcement_id)}">Delete</button>` : ""}
             </div>
-            ${isLeader ? `<button class="btn-danger announcement-delete" type="button" data-id="${Number(a.announcement_id)}">Delete</button>` : ""}
+            <span class="announcement-date">
+                ${formatAnnouncementDate(a.created_at)}
+                &nbsp;•&nbsp;
+                ${escapeHtml(a.program_name)}
+            </span>
         </div>
     `).join("");
+}
+
+function cell(val){
+    return val ? escapeHtml(val) : `<span class="org-table-muted">—</span>`;
 }
 
 function escapeHtml(str) {
