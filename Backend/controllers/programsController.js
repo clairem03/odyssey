@@ -1,6 +1,16 @@
 const pool = require("../db");
 const { sendEmail } = require("../utils/mailer");
 
+function escapeHtml(str) {
+  if (!str) return "";
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#x27;");
+}
+
 async function isOwner(programId, userId) {
   const orgResult = await pool.query(
     "SELECT organization_id FROM organizations WHERE user_id = $1",
@@ -262,38 +272,45 @@ exports.announceToParticipants = async (req, res) => {
 
     
 
-    const result = await pool.query(
-        `INSERT INTO announcements
-            (program_id, sender_id, subject, message)
-        VALUES ($1, $2, $3, $4)
-        RETURNING *`,
-        [id, req.user.id, subject, message]
+    await pool.query(
+      `INSERT INTO announcements (program_id, sender_id, subject, message)
+       VALUES ($1, $2, $3, $4)`,
+      [id, req.user.id, subject, message]
     );
 
-    if (result.rows.length === 0) {
+    // Fetch participants and program name for email dispatch
+    const participantsResult = await pool.query(
+      `SELECT u.email, u.first_name, p.program_name
+       FROM registrations r
+       JOIN users u ON u.user_id = r.user_id
+       JOIN programs p ON p.program_id = r.program_id
+       WHERE r.program_id = $1 AND r.status = 'active'`,
+      [id]
+    );
+
+    if (participantsResult.rows.length === 0) {
       return res.status(200).json({ message: "No active participants to notify", sent: 0 });
     }
 
-    const programName = result.rows[0].program_name;
+    const { program_name: programName } = participantsResult.rows[0];
+    const safeMessage = escapeHtml(message).replace(/\n/g, "<br>");
 
-    const sends = result.rows.map(({ email, first_name }) =>
+    const sends = participantsResult.rows.map(({ email, first_name }) =>
       sendEmail({
         to: email,
         subject,
         html: `
-          <p>Hi ${first_name},</p>
-          <p>${message.replace(/\n/g, "<br>")}</p>
+          <p>Hi ${escapeHtml(first_name)},</p>
+          <p>${safeMessage}</p>
           <p style="color:#888;font-size:12px;margin-top:24px;">
-            This message was sent by your trip leader for <strong>${programName}</strong> via Odyssey.
+            This message was sent by your trip leader for <strong>${escapeHtml(programName)}</strong> via Odyssey.
           </p>
         `
       }).catch(err => console.error(`Failed to email ${email}:`, err))
     );
 
-    
-
     await Promise.all(sends);
-    res.json({ message: "Announcement sent", sent: result.rows.length });
+    res.json({ message: "Announcement sent", sent: participantsResult.rows.length });
 
   } catch (err) {
     console.error(err);
