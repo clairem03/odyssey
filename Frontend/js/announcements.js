@@ -65,12 +65,27 @@ async function postAnnouncement(programId, subject, message) {
 }
 
 async function deleteAnnouncement(announcementId) {
-    const res = await fetch(`/announcements/${announcementId}`, {
-        method: "DELETE",
-        credentials: "include"
-    });
-    if (res.ok) await refreshAnnouncements();
-    return res.ok;
+    try {
+        console.log("Deleting announcement:", announcementId);
+
+        const res = await fetch(`/programs/announcements/${announcementId}`, {
+            method: "DELETE",
+            credentials: "include"
+        });
+
+        if (!res.ok) {
+            const error = await res.text();
+            console.error("Delete failed:", res.status, error);
+            return false;
+        }
+
+        await refreshAnnouncements();
+        return true;
+
+    } catch (err) {
+        console.error("Delete announcement error:", err);
+        return false;
+    }
 }
 
 async function markAnnouncementRead(announcementId) {

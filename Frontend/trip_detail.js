@@ -29,6 +29,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     loadTripDetails();
     wireButtons();
+    loadTripAnnouncements();
 });
 
 async function loadTripDetails() {
@@ -490,6 +491,8 @@ async function sendAnnouncement() {
             document.getElementById("announce-subject").value = "";
             document.getElementById("announce-message").value = "";
             setTimeout(() => { statusEl.textContent = ""; }, 5000);
+            await refreshAnnouncements();
+            renderTripAnnouncements(true);
         } else {
             statusEl.textContent = data.message || "Failed to send.";
             statusEl.style.color = "#b23b3b";
@@ -535,6 +538,68 @@ function showStatus(msg, isError) {
     if (!isError) {
         setTimeout(() => { el.textContent = ""; }, 3500);
     }
+}
+
+async function loadTripAnnouncements() {
+    await announcementsReady;
+
+    renderTripAnnouncements(true);
+
+    markTripAnnouncementsRead(programId);
+
+    document.addEventListener("announcements:updated", () => {
+        renderTripAnnouncements(true);
+    });
+
+    document.getElementById("trip-announcements")
+        .addEventListener("click", async (e) => {
+            const btn = e.target.closest(".announcement-delete");
+
+            if (!btn) return;
+
+            if (!confirm("Delete this announcement? Travellers will no longer see it.")) return;
+
+            btn.disabled = true;
+            btn.textContent = "Deleting…";
+
+            const ok = await deleteAnnouncement(btn.dataset.id);
+
+            if (!ok) {
+                btn.disabled = false;
+                btn.textContent = "Couldn't delete, try again";
+            }
+        });
+}
+
+function renderTripAnnouncements() {
+    const list = document.getElementById("trip-announcements");
+    const tripAnnouncements = getTripAnnouncements(programId);
+
+    if (tripAnnouncements.length === 0) {
+        list.innerHTML = `<p class="announcement-empty">
+            No announcements for this trip yet.
+        </p>`;
+        return;
+    }
+
+    list.innerHTML = tripAnnouncements.map(a => `
+        <div class="announcement-item ${a.is_read ? "" : "unread"}">
+            <div class="announcement-content">
+                <h3>${escapeHtml(a.subject)}</h3>
+                <p>${escapeHtml(a.message)}</p>
+
+                <span class="announcement-date">
+                    ${formatAnnouncementDate(a.created_at)}
+                </span>
+            </div>
+
+            <button class="btn-danger announcement-delete"
+                    type="button"
+                    data-id="${Number(a.announcement_id)}">
+                Delete
+            </button>
+        </div>
+    `).join("");
 }
 
 function initials(first, last) {
