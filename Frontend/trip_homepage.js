@@ -318,12 +318,18 @@ function renderTripAnnouncements(isLeader) {
 
     list.innerHTML = tripAnnouncements.map(a => `
         <div class="announcement-item ${a.is_read ? "" : "unread"}">
-            <div class="announcement-content">
-                <h3>${escapeHtml(a.subject)}</h3>
-                <p>${escapeHtml(a.message)}</p>
-                <span class="announcement-date">${formatAnnouncementDate(a.created_at)}</span>
+            <div class="announcement-top">
+                 <div class="announcement-content">
+                    <h3>${escapeHtml(a.subject)}</h3>
+                    <p>${escapeHtml(a.message)}</p>
+                </div>
+                ${isLeader ? `<button class="btn-danger announcement-delete" type="button" data-id="${Number(a.announcement_id)}">Delete</button>` : ""}
             </div>
-            ${isLeader ? `<button class="btn-danger announcement-delete" type="button" data-id="${Number(a.announcement_id)}">Delete</button>` : ""}
+            <span class="announcement-date">
+                ${formatAnnouncementDate(a.created_at)}
+                &nbsp;•&nbsp;
+                ${escapeHtml(a.program_name)}
+            </span>
         </div>
     `).join("");
 }
