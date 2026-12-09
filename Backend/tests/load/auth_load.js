@@ -2,7 +2,7 @@ import http from 'k6/http';
 import { check, sleep } from 'k6';
 
 const BASE_URL  = __ENV.BASE_URL  || 'http://localhost:3000';
-const JWT_TOKEN = __ENV.JWT_TOKEN || '';
+const JWT_TOKEN = __ENV.TEST_JWT_TOKEN || '';
 
 const headers = { Authorization: `Bearer ${JWT_TOKEN}`, 'Content-Type': 'application/json' };
 
