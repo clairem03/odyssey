@@ -2872,13 +2872,15 @@ tr:nth-child(even) {
 
   display: flex;
   align-items: center;
+  flex-direction: column;
+  width: 100%;
   justify-content: space-between;
   gap: 16px;
 }
 .announcement-content {
   flex: 1;
   min-width: 0;
-  overflow-wrap: anywhere;
+ 
 }
 .announcement-item h3 {
   margin: 0 0 6px;
@@ -2892,6 +2894,8 @@ tr:nth-child(even) {
   color: var(--muted);
 }
 .announcement-date {
+  display:block;
+  width: 100%;
   font-size: 11.5px;
   color: var(--muted);
 }

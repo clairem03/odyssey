@@ -596,7 +596,6 @@ function renderTripAnnouncements() {
                     data-id="${Number(a.announcement_id)}">
                 Delete
             </button>
-
             <span class="announcement-date">
                     ${formatAnnouncementDate(a.created_at)}
                     &nbsp;•&nbsp;
