@@ -254,23 +254,63 @@ describe('PUT /registrations/:id', () => {
 // ─── GET /registrations/full ─────────────────────────────────────────────────
 
 describe('GET /registrations/full', () => {
-  test('authenticated user → 200, returns joined user + program data', async () => {
-    const user  = await seedUser();
-    const org   = await seedOrg(user.user_id);
-    const prog  = await seedProgram(org.organization_id, { program_name: 'Full Test Trip' });
-    const token = makeToken(user);
-    await seedRegistration(user.user_id, prog.program_id);
+  test('admin sees all registrations → 200', async () => {
+    const u1    = await seedUser();
+    const u2    = await seedUser();
+    const admin = await seedUser({ role: 'admin' });
+    const org   = await seedOrg(u1.user_id);
+    const p1    = await seedProgram(org.organization_id);
+    const p2    = await seedProgram(org.organization_id);
+    await seedRegistration(u1.user_id, p1.program_id);
+    await seedRegistration(u2.user_id, p2.program_id);
+    const token = makeToken(admin);
 
     const res = await request(app).get('/registrations/full').set('Cookie', `token=${token}`);
     expect(res.status).toBe(200);
-    expect(Array.isArray(res.body)).toBe(true);
-    const row = res.body.find(r => r.user_id === user.user_id);
-    expect(row).toBeDefined();
-    expect(row).toHaveProperty('first_name');
-    expect(row).toHaveProperty('program_name');
+    expect(res.body.some(r => r.user_id === u1.user_id)).toBe(true);
+    expect(res.body.some(r => r.user_id === u2.user_id)).toBe(true);
+    expect(res.body[0]).toHaveProperty('first_name');
+    expect(res.body[0]).toHaveProperty('program_name');
   });
 
-  test('?user_id= filter → returns only that user\'s joined registrations', async () => {
+  test('admin + ?user_id= filter → scoped to that user', async () => {
+    const u1    = await seedUser();
+    const u2    = await seedUser();
+    const admin = await seedUser({ role: 'admin' });
+    const org   = await seedOrg(u1.user_id);
+    const p1    = await seedProgram(org.organization_id);
+    const p2    = await seedProgram(org.organization_id);
+    await seedRegistration(u1.user_id, p1.program_id);
+    await seedRegistration(u2.user_id, p2.program_id);
+    const token = makeToken(admin);
+
+    const res = await request(app)
+      .get(`/registrations/full?user_id=${u1.user_id}`)
+      .set('Cookie', `token=${token}`);
+    expect(res.status).toBe(200);
+    expect(res.body.every(r => r.user_id === u1.user_id)).toBe(true);
+    expect(res.body.some(r => r.user_id === u2.user_id)).toBe(false);
+  });
+
+  test('org user sees only registrations for their own programs → 200', async () => {
+    const orgUser  = await seedUser({ role: 'organization' });
+    const orgA     = await seedOrg(orgUser.user_id);
+    const orgUser2 = await seedUser({ role: 'organization' });
+    const orgB     = await seedOrg(orgUser2.user_id);
+    const participant = await seedUser();
+    const progA    = await seedProgram(orgA.organization_id);
+    const progB    = await seedProgram(orgB.organization_id);
+    await seedRegistration(participant.user_id, progA.program_id);
+    await seedRegistration(participant.user_id, progB.program_id);
+    const token = makeToken(orgUser, orgA.organization_id);
+
+    const res = await request(app).get('/registrations/full').set('Cookie', `token=${token}`);
+    expect(res.status).toBe(200);
+    expect(res.body.every(r => r.program_name === progA.program_name)).toBe(true);
+    expect(res.body.some(r => r.program_name === progB.program_name)).toBe(false);
+  });
+
+  test('participant sees only their own registrations → 200', async () => {
     const u1  = await seedUser();
     const u2  = await seedUser();
     const org = await seedOrg(u1.user_id);
@@ -280,9 +320,7 @@ describe('GET /registrations/full', () => {
     await seedRegistration(u2.user_id, p2.program_id);
     const token = makeToken(u1);
 
-    const res = await request(app)
-      .get(`/registrations/full?user_id=${u1.user_id}`)
-      .set('Cookie', `token=${token}`);
+    const res = await request(app).get('/registrations/full').set('Cookie', `token=${token}`);
     expect(res.status).toBe(200);
     expect(res.body.every(r => r.user_id === u1.user_id)).toBe(true);
     expect(res.body.some(r => r.user_id === u2.user_id)).toBe(false);

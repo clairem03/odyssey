@@ -28,8 +28,10 @@ exports.getAllRegistrations = async (req, res) => {
 
 exports.getFullRegistrations = async (req, res) => {
   const { user_id } = req.query;
+  const caller = req.user;
+
   try {
-    let query = `
+    const base = `
       SELECT
         r.registration_id,
         r.user_id,
@@ -49,11 +51,33 @@ exports.getFullRegistrations = async (req, res) => {
     `;
 
     const values = [];
-    if (user_id) {
-      values.push(user_id);
-      query += ` WHERE r.user_id = $1`;
+    const conditions = [];
+
+    if (caller.role === 'admin') {
+      // Admin sees all; optional user_id filter still works
+      if (user_id) {
+        values.push(user_id);
+        conditions.push(`r.user_id = $${values.length}`);
+      }
+    } else if (caller.role === 'organization') {
+      // Org user sees only registrations for programs they own
+      values.push(caller.id);
+      conditions.push(
+        `p.organization_id = (SELECT organization_id FROM organizations WHERE user_id = $${values.length})`
+      );
+      if (user_id) {
+        values.push(user_id);
+        conditions.push(`r.user_id = $${values.length}`);
+      }
+    } else {
+      // Participant or leader sees only their own registrations
+      values.push(caller.id);
+      conditions.push(`r.user_id = $${values.length}`);
     }
-    query += " ORDER BY r.registration_id";
+
+    const query = base
+      + (conditions.length ? ' WHERE ' + conditions.join(' AND ') : '')
+      + ' ORDER BY r.registration_id';
 
     const result = await pool.query(query, values);
     res.json(result.rows);
