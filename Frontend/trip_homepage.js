@@ -275,7 +275,7 @@ function renderParticipantView(trip, statsHtml, user_reg_id, reg_status, user_pa
 }
 
 async function renderRoster() {
-    const response = await fetch("/registrations/full", {
+    const response = await fetch(`/registrations/${programId}/full`, {
         credentials: "include"
     });
 
