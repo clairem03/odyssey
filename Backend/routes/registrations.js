@@ -43,7 +43,7 @@ const orgOrLeader = async (req, res, next) => {
   }
 };
 // Note: /full must come before /:id or Express will match "full" as an id
-router.get("/full", authMiddleware, orgOrLeader, registrationController.getFullRegistrations);
+router.get("/full", authMiddleware, registrationController.getFullRegistrations);
 router.get("/", authMiddleware, registrationController.getAllRegistrations);
 router.get("/:id", authMiddleware, registrationController.getRegistrationById);
 router.post("/", authMiddleware, registrationController.createRegistration);
