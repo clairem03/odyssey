@@ -20,8 +20,24 @@ exports.getSensitiveInfo = async (req, res) => {
       if (membership.rows.length === 0) {
         return res.status(403).json({ message: "Forbidden" });
       }
-    } else {
-      return res.status(403).json({ message: "Forbidden" });
+    } 
+    
+    
+    else {
+      const leaderCheck = await pool.query(
+          `SELECT 1
+           FROM registrations r
+           JOIN program_leaders pl
+             ON pl.program_id = r.program_id
+           WHERE r.user_id = $1
+             AND pl.user_id = $2
+             AND r.status = 'active'
+           LIMIT 1`,
+          [id, req.user.id]
+      );
+      if (leaderCheck.rows.length === 0) {
+          return res.status(403).json({ message: "Forbidden" });
+      }
     }
   }
 
@@ -33,11 +49,13 @@ exports.getSensitiveInfo = async (req, res) => {
           medical_info,
           emergency_contact_name,
           emergency_contact_phone
-      FROM user_sensitive_info
-      WHERE user_id = $1`,
+       FROM user_sensitive_info
+       WHERE user_id = $1`,
       [id]
     );
+
     res.json(result.rows[0] || {});
+
   } catch (err) {
     console.error(err);
     res.status(500).send("Failed to fetch sensitive info");

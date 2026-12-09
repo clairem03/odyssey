@@ -59,7 +59,7 @@ async function loadRegistrations(){
                     </div>
                 </td>
                 <td>${cell(user_info.dietary_restrictions)}</td>
-                <td>${cell(user_info.medical_information)}</td>
+                <td>${cell(user_info.medical_info)}</td>
                 <td>
                     ${cell(user_info.emergency_contact_name)}
                     ${user_info.emergency_contact_phone ? `<div class="org-person-meta">${escapeHtml(user_info.emergency_contact_phone)}</div>` : ""}
@@ -92,10 +92,9 @@ async function loadRegistrations(){
         }
      }
 
-    document.getElementById("roster-count").textContent =
-        `${count} ${count === 1 ? "participant" : "participants"} registered`;
-    document.getElementById("roster-empty").style.display = count === 0 ? "" : "none";
-    document.getElementById("rosterTable").style.display = count === 0 ? "none" : "";
+    
+    document.getElementById("roster-empty").style.display = count === 0 ? "block" : "none";
+    document.getElementById("rosterTable").style.display = count === 0 ? "none" : "table";
 }
 
 function cell(val){
