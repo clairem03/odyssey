@@ -590,6 +590,8 @@ function renderTripAnnouncements() {
 
                 <span class="announcement-date">
                     ${formatAnnouncementDate(a.created_at)}
+                    &nbsp;•&nbsp;
+                    ${escapeHtml(a.program_name)}
                 </span>
             </div>
 
