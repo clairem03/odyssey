@@ -132,7 +132,16 @@ function renderLeaderView(trip, statsHtml) {
             <button class="primary-btn" id="leader-save-btn" type="button" style="flex:1;">Save Changes</button>
         </div>
         <p id="leader-save-status" style="margin-top:8px;font-size:13px;"></p>
+
+        <div style="margin-top:24px;">
+            <a href="roster.html?id=${programId}"
+            class="primary-btn"
+            style="display:block;text-align:center;text-decoration:none;">
+                View Trip Roster
+            </a>
+        </div>
     `;
+
 
     document.getElementById("trip-announcements-panel").innerHTML = `
         <h2 class="form-title">Post Announcement</h2>
