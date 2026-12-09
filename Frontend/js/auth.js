@@ -25,6 +25,44 @@ async function checkOrg() {
   }
 }
 
+async function checkOrgOrLeader() {
+    const data = await checkAuth();
+    if (!data) return false;
+
+    // Allow organizations
+    if (data.user.role === "organization") {
+        return true;
+    }
+
+    try {
+        // Get trips the user leads
+        const response = await fetch("/programs/leading", {
+            credentials: "include"
+        });
+
+        if (!response.ok) {
+            throw new Error("Failed to check leader permissions");
+        }
+
+        const leadingTrips = await response.json();
+
+        // Check if user leads this specific trip
+        const isLeader = leadingTrips.some(
+            trip => String(trip.program_id) === String(programId)
+        );
+
+        if (isLeader) {
+            return true;
+        }
+
+    } catch (err) {
+        console.error(err);
+    }
+
+    window.location.href = "/login.html";
+    return false;
+}
+
 async function checkAdmin() {
   const data = await checkAuth();
   if (!data) return;
