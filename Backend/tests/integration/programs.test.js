@@ -415,3 +415,90 @@ describe('DELETE /programs/:id/leaders/:userId', () => {
     expect(res.status).toBe(403);
   });
 });
+
+// ─── POST /programs/:id/announce ─────────────────────────────────────────────
+
+describe('POST /programs/:id/announce', () => {
+  async function makeLeader(orgUser, prog) {
+    const leader = await seedUser();
+    await pool.query(
+      'INSERT INTO program_leaders (program_id, user_id) VALUES ($1, $2)',
+      [prog.program_id, leader.user_id]
+    );
+    return leader;
+  }
+
+  test('trip leader sends announcement → 200', async () => {
+    const { org } = await makeOrgUser();
+    const prog    = await seedProgram(org.organization_id);
+    const leader  = await makeLeader(null, prog);
+    const token   = makeToken(leader);
+
+    const res = await request(app)
+      .post(`/programs/${prog.program_id}/announce`)
+      .set('Cookie', `token=${token}`)
+      .send({ subject: 'Test Subject', message: 'Test message body' });
+
+    expect(res.status).toBe(200);
+  });
+
+  test('non-leader → 403', async () => {
+    const { org } = await makeOrgUser();
+    const prog    = await seedProgram(org.organization_id);
+    const user    = await seedUser();
+    const token   = makeToken(user);
+
+    const res = await request(app)
+      .post(`/programs/${prog.program_id}/announce`)
+      .set('Cookie', `token=${token}`)
+      .send({ subject: 'Test Subject', message: 'Test message body' });
+
+    expect(res.status).toBe(403);
+  });
+
+  test('missing subject → 400', async () => {
+    const { org } = await makeOrgUser();
+    const prog    = await seedProgram(org.organization_id);
+    const leader  = await makeLeader(null, prog);
+    const token   = makeToken(leader);
+
+    const res = await request(app)
+      .post(`/programs/${prog.program_id}/announce`)
+      .set('Cookie', `token=${token}`)
+      .send({ message: 'No subject here' });
+
+    expect(res.status).toBe(400);
+  });
+
+  test('unauthenticated → 401', async () => {
+    const { org } = await makeOrgUser();
+    const prog    = await seedProgram(org.organization_id);
+
+    const res = await request(app)
+      .post(`/programs/${prog.program_id}/announce`)
+      .send({ subject: 'Test', message: 'Test' });
+
+    expect(res.status).toBe(401);
+  });
+});
+
+// ─── GET /programs/announcements ─────────────────────────────────────────────
+
+describe('GET /programs/announcements', () => {
+  test('authenticated user → 200, array', async () => {
+    const user  = await seedUser();
+    const token = makeToken(user);
+
+    const res = await request(app)
+      .get('/programs/announcements')
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body)).toBe(true);
+  });
+
+  test('unauthenticated → 401', async () => {
+    const res = await request(app).get('/programs/announcements');
+    expect(res.status).toBe(401);
+  });
+});

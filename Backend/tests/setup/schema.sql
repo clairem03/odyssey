@@ -80,3 +80,19 @@ CREATE TABLE IF NOT EXISTS token_blocklist (
   token       TEXT PRIMARY KEY,
   expires_at  TIMESTAMPTZ
 );
+
+CREATE TABLE IF NOT EXISTS announcements (
+  announcement_id  SERIAL PRIMARY KEY,
+  program_id       INTEGER REFERENCES programs(program_id) ON DELETE CASCADE,
+  sender_id        INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
+  subject          VARCHAR(255) NOT NULL,
+  message          TEXT NOT NULL,
+  created_at       TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS announcement_reads (
+  announcement_id  INTEGER REFERENCES announcements(announcement_id) ON DELETE CASCADE,
+  user_id          INTEGER REFERENCES users(user_id) ON DELETE CASCADE,
+  read_at          TIMESTAMPTZ DEFAULT NOW(),
+  PRIMARY KEY (announcement_id, user_id)
+);
