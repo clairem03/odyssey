@@ -4,6 +4,41 @@ const { clearTables, seedUser, makeToken } = require('../setup/testDb');
 
 beforeEach(clearTables);
 
+// ─── GET /users/search ───────────────────────────────────────────────────────
+
+describe('GET /users/search', () => {
+  test('matching query → 200, returns matched users', async () => {
+    await seedUser({ first_name: 'Searchable', last_name: 'Person', email: 'searchable@test.com' });
+    const actor = await seedUser();
+    const token = makeToken(actor);
+
+    const res = await request(app)
+      .get('/users/search?q=searchable')
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body)).toBe(true);
+    expect(res.body.some(u => u.email === 'searchable@test.com')).toBe(true);
+  });
+
+  test('empty query → 200, empty array', async () => {
+    const user  = await seedUser();
+    const token = makeToken(user);
+
+    const res = await request(app)
+      .get('/users/search?q=')
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual([]);
+  });
+
+  test('unauthenticated → 401', async () => {
+    const res = await request(app).get('/users/search?q=test');
+    expect(res.status).toBe(401);
+  });
+});
+
 // ─── GET /users ───────────────────────────────────────────────────────────────
 
 describe('GET /users', () => {
@@ -263,6 +298,22 @@ describe('POST /users/:id/change-password', () => {
       .send({ current_password: 'OldPass123!', new_password: 'NewPass456!' });
 
     expect(res.status).toBe(403);
+  });
+
+  test('user deleted before request → 404', async () => {
+    const user  = await seedUser();
+    const token = makeToken(user);
+
+    await request(app)
+      .delete(`/users/${user.user_id}`)
+      .set('Cookie', `token=${token}`);
+
+    const res = await request(app)
+      .post(`/users/${user.user_id}/change-password`)
+      .set('Cookie', `token=${token}`)
+      .send({ current_password: user.password, new_password: 'NewPass456!' });
+
+    expect(res.status).toBe(404);
   });
 
   test('unauthenticated → 401', async () => {
