@@ -89,6 +89,30 @@ describe('POST /users', () => {
 
     expect(res.status).toBe(401);
   });
+
+  test('invalid role → 400', async () => {
+    const actor = await seedUser();
+    const token = makeToken(actor);
+
+    const res = await request(app)
+      .post('/users')
+      .set('Cookie', `token=${token}`)
+      .send({ first_name: 'Bad', last_name: 'Role', email: 'badrole@test.com', password: 'Password1!', role: 'superuser' });
+
+    expect(res.status).toBe(400);
+  });
+
+  test('non-admin creating org role → 403', async () => {
+    const actor = await seedUser({ role: 'participant' });
+    const token = makeToken(actor);
+
+    const res = await request(app)
+      .post('/users')
+      .set('Cookie', `token=${token}`)
+      .send({ first_name: 'Org', last_name: 'User', email: 'orguser@test.com', password: 'Password1!', role: 'organization' });
+
+    expect(res.status).toBe(403);
+  });
 });
 
 // ─── GET /users/:id ──────────────────────────────────────────────────────────
@@ -171,6 +195,82 @@ describe('PUT /users/:id', () => {
     const res  = await request(app)
       .put(`/users/${user.user_id}`)
       .send({ first_name: 'X', last_name: 'Y', email: 'xy@test.com' });
+
+    expect(res.status).toBe(401);
+  });
+});
+
+// ─── POST /users/:id/change-password ─────────────────────────────────────────
+
+describe('POST /users/:id/change-password', () => {
+  test('correct current password → 200, password updated', async () => {
+    const user  = await seedUser({ password: 'OldPass123!' });
+    const token = makeToken(user);
+
+    const res = await request(app)
+      .post(`/users/${user.user_id}/change-password`)
+      .set('Cookie', `token=${token}`)
+      .send({ current_password: 'OldPass123!', new_password: 'NewPass456!' });
+
+    expect(res.status).toBe(200);
+  });
+
+  test('wrong current password → 400', async () => {
+    const user  = await seedUser({ password: 'OldPass123!' });
+    const token = makeToken(user);
+
+    const res = await request(app)
+      .post(`/users/${user.user_id}/change-password`)
+      .set('Cookie', `token=${token}`)
+      .send({ current_password: 'WrongPass!', new_password: 'NewPass456!' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.message).toMatch(/incorrect/i);
+  });
+
+  test('new password too short → 400', async () => {
+    const user  = await seedUser();
+    const token = makeToken(user);
+
+    const res = await request(app)
+      .post(`/users/${user.user_id}/change-password`)
+      .set('Cookie', `token=${token}`)
+      .send({ current_password: user.password, new_password: 'short' });
+
+    expect(res.status).toBe(400);
+  });
+
+  test('missing fields → 400', async () => {
+    const user  = await seedUser();
+    const token = makeToken(user);
+
+    const res = await request(app)
+      .post(`/users/${user.user_id}/change-password`)
+      .set('Cookie', `token=${token}`)
+      .send({ current_password: user.password });
+
+    expect(res.status).toBe(400);
+  });
+
+  test('changing another user\'s password → 403', async () => {
+    const owner    = await seedUser();
+    const intruder = await seedUser();
+    const token    = makeToken(intruder);
+
+    const res = await request(app)
+      .post(`/users/${owner.user_id}/change-password`)
+      .set('Cookie', `token=${token}`)
+      .send({ current_password: 'OldPass123!', new_password: 'NewPass456!' });
+
+    expect(res.status).toBe(403);
+  });
+
+  test('unauthenticated → 401', async () => {
+    const user = await seedUser();
+
+    const res = await request(app)
+      .post(`/users/${user.user_id}/change-password`)
+      .send({ current_password: user.password, new_password: 'NewPass456!' });
 
     expect(res.status).toBe(401);
   });
