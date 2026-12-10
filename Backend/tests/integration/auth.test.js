@@ -114,3 +114,18 @@ describe('POST /users/logout', () => {
     expect(res.status).toBe(200);
   });
 });
+
+// ─── App routes ───────────────────────────────────────────────────────────────
+
+describe('App routes', () => {
+  test('GET / → 302 redirect to /login.html', async () => {
+    const res = await request(app).get('/');
+    expect(res.status).toBe(302);
+    expect(res.headers.location).toBe('/login.html');
+  });
+
+  test('GET /test → 200', async () => {
+    const res = await request(app).get('/test');
+    expect(res.status).toBe(200);
+  });
+});
