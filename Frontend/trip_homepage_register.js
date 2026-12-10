@@ -205,7 +205,7 @@ async function loadRegTrip(){
                     user_id: userId,
                     program_id: programId,
                     status: "active",
-                    waiver: "true"
+                    waiver: true
                 })
             });
 
