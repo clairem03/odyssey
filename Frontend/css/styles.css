@@ -338,6 +338,7 @@ a { text-decoration: none; color: inherit; }
 label { display: block; margin-top: 16px; font-weight: 500; font-size: 13px; }
 
 input[type="text"],
+input[type="url"],
 input[type="email"],
 input[type="password"],
 input[type="number"],

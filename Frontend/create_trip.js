@@ -37,9 +37,9 @@ async function createTrip(){
             showCreateStatus("End date must be on or after the start date.", true);
             return;
         }
-        if (paymentLink) {
+        if (trip_payment) {
             try {
-                const url = new URL(paymentLink);
+                const url = new URL(trip_payment);
 
                 if (url.protocol !== "https:") {
                     throw new Error("Invalid protocol");
