@@ -48,7 +48,20 @@ exports.getProgramById = async (req, res) => {
 };
 
 exports.createProgram = async (req, res) => {
-  const { program_name, description, max_participants, start_date, end_date, cost, category, image_url, itinerary, packing_list, status } = req.body;
+  const { program_name, description, max_participants, start_date, end_date, cost, category, image_url, itinerary, packing_list, status,payment_link } = req.body;
+  if (payment_link) {
+      try {
+          const url = new URL(payment_link);
+
+          if (url.protocol !== "https:") {
+              throw new Error("Invalid protocol");
+          }
+      } catch {
+          return res.status(400).json({
+              message: "Invalid payment link"
+          });
+      }
+  }
   try {
     const orgResult = await pool.query(
       "SELECT organization_id FROM organizations WHERE user_id = $1",
@@ -60,9 +73,9 @@ exports.createProgram = async (req, res) => {
     const organization_id = orgResult.rows[0].organization_id;
 
     const result = await pool.query(
-      `INSERT INTO programs (program_name, description, max_participants, start_date, end_date, cost, category, image_url, itinerary, packing_list, status, organization_id)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`,
-      [program_name, description, max_participants, start_date, end_date, cost || 0, category, image_url, itinerary, packing_list, status || "open", organization_id]
+      `INSERT INTO programs (program_name, description, max_participants, start_date, end_date, cost, category, image_url, itinerary, packing_list, status, organization_id,  payment_link)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *`,
+      [program_name, description, max_participants, start_date, end_date, cost || 0, category, image_url, itinerary, packing_list, status || "open", organization_id, payment_link || null]
     );
     res.json(result.rows[0]);
   } catch (err) {

@@ -74,6 +74,31 @@ async function loadtriphomeWreg(){
         const trip_image_container = document.getElementById("trip-hero-image");
         const heroImgUrl = trip.image_url || "images/trip-demo.jpg";
         trip_image_container.innerHTML = `<img src="${heroImgUrl}" alt="${trip.program_name}" onerror="this.src='images/trip-demo.jpg'">`;
+        const payBtn = document.getElementById("pay-now-btn");
+
+        if (
+            Number(trip.cost) > 0 &&
+            trip.payment_link
+        ) {
+            payBtn.hidden = false;
+
+            payBtn.onclick = () => {
+                const url = new URL(trip.payment_link);
+
+                if (url.protocol !== "https:") {
+                    alert("Invalid payment link");
+                    return;
+                }
+
+                window.open(
+                    url.href,
+                    "_blank",
+                    "noopener,noreferrer"
+                );
+            };
+        } else {
+            payBtn.hidden = true;
+        }
 
         const trip_content_container = document.getElementById("trip-left-prereg");
 
