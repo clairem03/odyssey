@@ -1,6 +1,7 @@
 const request = require('supertest');
 const app     = require('../../app');
 const { pool, clearTables, seedUser, seedOrg, seedProgram, seedRegistration, makeToken } = require('../setup/testDb');
+const { sendEmail } = require('../../utils/mailer');
 
 beforeEach(clearTables);
 
@@ -479,6 +480,28 @@ describe('POST /programs/:id/announce', () => {
       .send({ subject: 'Test', message: 'Test' });
 
     expect(res.status).toBe(401);
+  });
+
+  test('HTML in message is escaped in the sent email → no raw <script> tag', async () => {
+    const { org } = await makeOrgUser();
+    const prog        = await seedProgram(org.organization_id);
+    const participant = await seedUser();
+    await seedRegistration(participant.user_id, prog.program_id);
+
+    const leader = await makeLeader(null, prog);
+
+    sendEmail.mockClear();
+
+    const res = await request(app)
+      .post(`/programs/${prog.program_id}/announce`)
+      .set('Cookie', `token=${makeToken(leader)}`)
+      .send({ subject: 'XSS Test', message: '<script>alert(1)</script>' });
+
+    expect(res.status).toBe(200);
+    expect(sendEmail).toHaveBeenCalled();
+    const html = sendEmail.mock.calls[0][0].html;
+    expect(html).toContain('&lt;script&gt;');
+    expect(html).not.toContain('<script>');
   });
 });
 

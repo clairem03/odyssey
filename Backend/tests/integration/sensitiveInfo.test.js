@@ -1,6 +1,6 @@
 const request = require('supertest');
 const app     = require('../../app');
-const { clearTables, seedUser, makeToken } = require('../setup/testDb');
+const { pool, clearTables, seedUser, seedOrg, seedProgram, seedRegistration, makeToken } = require('../setup/testDb');
 
 beforeEach(clearTables);
 
@@ -152,5 +152,78 @@ describe('PUT /users/:id/sensitive', () => {
       .send(payload);
 
     expect(res.status).toBe(401);
+  });
+});
+
+// ─── Org-user and trip-leader access rules ───────────────────────────────────
+
+describe('GET /users/:id/sensitive (org and leader rules)', () => {
+  test('org user with a registered participant can read their info → 200', async () => {
+    const orgUser     = await seedUser({ role: 'organization' });
+    const org         = await seedOrg(orgUser.user_id);
+    const prog        = await seedProgram(org.organization_id);
+    const participant = await seedUser();
+    await seedRegistration(participant.user_id, prog.program_id);
+
+    const token = makeToken(orgUser, org.organization_id);
+
+    const res = await request(app)
+      .get(`/users/${participant.user_id}/sensitive`)
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(200);
+  });
+
+  test('org user with no registered participant → 403', async () => {
+    const orgUser   = await seedUser({ role: 'organization' });
+    const org       = await seedOrg(orgUser.user_id);
+    const unrelated = await seedUser();
+    const token     = makeToken(orgUser, org.organization_id);
+
+    const res = await request(app)
+      .get(`/users/${unrelated.user_id}/sensitive`)
+      .set('Cookie', `token=${token}`);
+
+    expect(res.status).toBe(403);
+  });
+
+  test('trip leader can read sensitive info for participant in their program → 200', async () => {
+    const orgUser     = await seedUser({ role: 'organization' });
+    const org         = await seedOrg(orgUser.user_id);
+    const prog        = await seedProgram(org.organization_id);
+    const leader      = await seedUser();
+    const participant = await seedUser();
+
+    await pool.query(
+      'INSERT INTO program_leaders (program_id, user_id) VALUES ($1, $2)',
+      [prog.program_id, leader.user_id]
+    );
+    await seedRegistration(participant.user_id, prog.program_id);
+
+    const res = await request(app)
+      .get(`/users/${participant.user_id}/sensitive`)
+      .set('Cookie', `token=${makeToken(leader)}`);
+
+    expect(res.status).toBe(200);
+  });
+
+  test('trip leader cannot read sensitive info for unrelated user → 403', async () => {
+    const orgUser   = await seedUser({ role: 'organization' });
+    const org       = await seedOrg(orgUser.user_id);
+    const prog      = await seedProgram(org.organization_id);
+    const leader    = await seedUser();
+    const unrelated = await seedUser();
+
+    await pool.query(
+      'INSERT INTO program_leaders (program_id, user_id) VALUES ($1, $2)',
+      [prog.program_id, leader.user_id]
+    );
+    // unrelated is NOT registered to any of leader's programs
+
+    const res = await request(app)
+      .get(`/users/${unrelated.user_id}/sensitive`)
+      .set('Cookie', `token=${makeToken(leader)}`);
+
+    expect(res.status).toBe(403);
   });
 });
