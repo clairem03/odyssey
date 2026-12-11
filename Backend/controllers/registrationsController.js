@@ -309,7 +309,7 @@ exports.deleteRegistration = async (req, res) => {
     if (!existing.rows[0]) {
       return res.status(404).json({ message: "Registration not found" });
     }
-    if (req.user.role !== "admin" && String(existing.rows[0].user_id) !== String(req.user.id)) {
+    if (req.user.role !== "admin" && req.user.role!== "organization" && String(existing.rows[0].user_id) !== String(req.user.id)) {
       return res.status(403).json({ message: "Forbidden" });
     }
 
