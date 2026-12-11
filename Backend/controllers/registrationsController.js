@@ -245,6 +245,49 @@ exports.payRegistrations = async (req, res) => {
   }
 };
 
+exports.markAsPaid = async (req, res) => {
+  const { id } = req.params;
+  const { registration_id } = req.body;
+
+  if (!registration_id) {
+    return res.status(400).json({
+      message: "registration_id is required"
+    });
+  }
+
+  try {
+    // Verify organization owns the trip
+    if (!(await isOwner(id, req.user.id))) {
+      return res.status(403).json({ message: "Forbidden" });
+    }
+
+    const result = await pool.query(
+      `UPDATE registrations
+       SET payment_status = 'paid'
+       WHERE program_id = $1 AND registration_id = $2
+       RETURNING *`,
+      [id, registration_id]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({
+        message: "Registration not found"
+      });
+    }
+
+    res.status(200).json({
+      message: "Participant marked as paid",
+      registration: result.rows[0]
+    });
+
+  } catch (err) {
+    console.error("MARK AS PAID ERROR:", err);
+    res.status(500).json({
+      message: "Failed to update payment status"
+    });
+  }
+};
+
 exports.updateRegistration = async (req, res) => {
   const { id } = req.params;
   try {

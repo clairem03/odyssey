@@ -215,7 +215,7 @@ function populateRoster(registrations, program) {
             <div class="org-person-avatar">${escapeHtml(initials(r.first_name, r.last_name))}</div>
             <div class="org-person-info">
                 <div class="org-person-name">${escapeHtml(r.first_name || "")} ${escapeHtml(r.last_name || "")}
-                    <span class="org-pill ${r.paid ? "org-pill-green" : "org-pill-red"}">${r.paid ? "Paid" : "Unpaid"}</span>
+                    <button class="org-pill ${r.paid ? "org-pill-green" : "org-pill-red"}" paid-id="${r.registration_id}" >${r.paid ? "Paid" : "Unpaid"}</button>
                 </div>
                 <div class="org-person-meta">${escapeHtml(r.email || "")}</div>
             </div>
@@ -231,6 +231,10 @@ function populateRoster(registrations, program) {
     if (!isOrgView) return;
 
     // wire up remove buttons
+
+    list.querySelector("button[paid-id]").forEach(btn=> {
+        btn.addEventListener("click",()=>markAsPaid(btn.dataset.regId))
+    })
     list.querySelectorAll("button[data-reg-id]").forEach(btn => {
         btn.addEventListener("click", () => removeRegistration(btn.dataset.regId));
     });
@@ -312,6 +316,35 @@ async function removeTripLeader(userId) {
         console.error("Error removing trip leader:", error);
     }
 };
+
+async function markAsPaid(registrationId) {
+  if (!confirm("Mark this participant as paid?")) return;
+
+  try {
+    const res = await fetch(`/programs/${programId}/payment`, {
+      method: "PATCH",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        registration_id: registrationId
+      })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.message);
+    }
+
+    await loadRoster();
+
+  } catch (err) {
+    console.error(err);
+    alert(err.message);
+  }
+}
 
 async function removeRegistration(registrationId) {
     if (!confirm("Remove this participant from the trip?")) return;
