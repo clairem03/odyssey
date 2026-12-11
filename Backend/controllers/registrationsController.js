@@ -42,7 +42,8 @@ exports.getFullRegistrations = async (req, res) => {
         u.last_name,
         u.email,
         p.program_name,
-        p.description
+        p.description,
+        p.payment_link
       FROM registrations r
       JOIN users u ON u.user_id = r.user_id
       JOIN programs p ON p.program_id = r.program_id
@@ -186,6 +187,7 @@ exports.createRegistration = async (req, res) => {
   }
 };
 
+
 // SKELETON: no real payment, just marks the caller's own unpaid registration as paid.
 // ponytail: swap the UPDATE for a payment-provider call (e.g. Stripe) when the backend is chosen.
 // Body: { registration_ids: [1, 2, ...] }. All-or-nothing: if any id is missing, not the caller's, or already paid, nothing is updated.
@@ -241,6 +243,71 @@ exports.payRegistrations = async (req, res) => {
     res.status(500).json({ message: "Failed to process payment" });
   } finally {
     client.release();
+  }
+};
+
+async function isOwner(programId, userId) {
+  const result = await pool.query(
+    `SELECT 1
+     FROM programs p
+     JOIN organizations o
+       ON p.organization_id = o.organization_id
+     WHERE p.program_id = $1
+       AND o.user_id = $2`,
+    [programId, userId]
+  );
+
+  return result.rowCount > 0;
+}
+exports.markPaid = async (req, res) => {
+  const { id } = req.params;
+  const { paid } = req.body;
+
+  if (typeof paid !== "boolean") {
+    return res.status(400).json({
+      message: "paid must be true or false"
+    });
+  }
+
+  try {
+    // Find the program associated with the registration
+    const registration = await pool.query(
+      `SELECT program_id FROM registrations
+       WHERE registration_id = $1`,
+      [id]
+    );
+
+    if (registration.rowCount === 0) {
+      return res.status(404).json({
+        message: "Registration not found"
+      });
+    }
+
+    const programId = registration.rows[0].program_id;
+
+    // Verify organization owns the program
+    if (!(await isOwner(programId, req.user.id))) {
+      return res.status(403).json({
+        message: "Forbidden"
+      });
+    }
+
+    // Update payment status
+    const result = await pool.query(
+      `UPDATE registrations
+       SET paid = $1
+       WHERE registration_id = $2
+       RETURNING *`,
+      [paid, id]
+    );
+
+    res.status(200).json(result.rows[0]);
+
+  } catch (err) {
+    console.error("PAYMENT UPDATE ERROR:", err);
+    res.status(500).json({
+      message: "Failed to update payment status"
+    });
   }
 };
 
@@ -308,7 +375,7 @@ exports.deleteRegistration = async (req, res) => {
     if (!existing.rows[0]) {
       return res.status(404).json({ message: "Registration not found" });
     }
-    if (req.user.role !== "admin" && String(existing.rows[0].user_id) !== String(req.user.id)) {
+    if (req.user.role !== "admin" && req.user.role!== "organization" && String(existing.rows[0].user_id) !== String(req.user.id)) {
       return res.status(403).json({ message: "Forbidden" });
     }
 

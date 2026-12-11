@@ -244,7 +244,40 @@ function renderParticipantView(trip, statsHtml, user_reg_id, reg_status, user_pa
 
     loadTripAnnouncements(false);
     const status = reg_status === "active" ? "Registered" : "Unregistered";
+    const waiverBtn = document.getElementById("view-waiver-btn");
+    const waiverText = document.getElementById("waiver-text");
+
+    waiverText.textContent = trip.waiver || "No waiver provided.";
+
+    waiverBtn.addEventListener("click", () => {
+        waiverText.hidden = !waiverText.hidden;
+
+        waiverBtn.textContent = waiverText.hidden
+            ? "View Waiver"
+            : "Hide Waiver";
+    });
     const paid = user_paid ? "Paid" : "Unpaid";
+    const payBtn = document.getElementById("pay-now-btn");
+    if(trip.payment_link && !user_paid && Number(trip.cost)>0){
+        
+        payBtn.hidden =false;
+        payBtn.onclick = () => {
+                const url = new URL(trip.payment_link);
+
+                if (url.protocol !== "https:") {
+                    alert("Invalid payment link");
+                    return;
+                }
+
+                window.open(
+                    url.href,
+                    "_blank",
+                    "noopener,noreferrer"
+                );
+        };
+    }else{
+        payBtn.hideen=true;
+    }
 
     document.getElementById("trip-home-right").innerHTML = `
         <h2 class="form-title">Your Registration</h2>

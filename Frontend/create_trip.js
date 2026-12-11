@@ -17,6 +17,7 @@ async function createTrip(){
         let trip_category = document.getElementById("tripCategory").value;
         let trip_itinerary = document.getElementById("itinerary").value;
         let trip_packinglist = document.getElementById("packingList").value;
+        let trip_payment = document.getElementById("tripPayment").value;
         let trip_waiver = document.getElementById("tripWaiver").value;
 
         // basic validation before hitting the server
@@ -35,6 +36,18 @@ async function createTrip(){
             document.getElementById("tripEndDate").classList.add("org-invalid");
             showCreateStatus("End date must be on or after the start date.", true);
             return;
+        }
+        if (trip_payment) {
+            try {
+                const url = new URL(trip_payment);
+
+                if (url.protocol !== "https:") {
+                    throw new Error("Invalid protocol");
+                }
+            } catch {
+                alert("Please enter a valid HTTPS payment link.");
+                return;
+            }
         }
 
         create_trip_btn.disabled = true;
@@ -57,7 +70,8 @@ async function createTrip(){
                     category: trip_category,
                     itinerary: trip_itinerary,
                     packing_list: trip_packinglist,
-                    status: "open"
+                    status: "open",
+                    payment_link: trip_payment || null
                 })
             });
 
