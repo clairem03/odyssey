@@ -187,6 +187,7 @@ exports.createRegistration = async (req, res) => {
   }
 };
 
+
 // SKELETON: no real payment, just marks the caller's own unpaid registration as paid.
 // ponytail: swap the UPDATE for a payment-provider call (e.g. Stripe) when the backend is chosen.
 // Body: { registration_ids: [1, 2, ...] }. All-or-nothing: if any id is missing, not the caller's, or already paid, nothing is updated.
@@ -245,6 +246,19 @@ exports.payRegistrations = async (req, res) => {
   }
 };
 
+async function isOwner(programId, userId) {
+  const result = await pool.query(
+    `SELECT 1
+     FROM programs p
+     JOIN organizations o
+       ON p.organization_id = o.organization_id
+     WHERE p.program_id = $1
+       AND o.user_id = $2`,
+    [programId, userId]
+  );
+
+  return result.rowCount > 0;
+}
 exports.markAsPaid = async (req, res) => {
   const { id } = req.params;
 
