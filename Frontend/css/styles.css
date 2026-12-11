@@ -691,15 +691,34 @@ select:focus {
 
 .waiver-row {
   display: flex;
+  flex-direction: row;
   align-items: center;
-  gap: 10px;
+  justify-content: space-between;
+  width: 100%;
   margin: 14px 0 14px 0;
 }
-
-.waiver-row input[type="checkbox"] {
-  width: auto;
-  margin: 0;
+.waiver-side{
+  display:flex;
+  flex-direction: row;
+  align-items: center;
+  gap:8px;
+  
 }
+.save-pay{
+  justify-content: space-between;
+}
+
+.waiver-side input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+}
+
+.waiver-side label {
+    margin: 0;
+    padding: 0;
+}
+
+
 
 .btn-danger {
   background: var(--surface);

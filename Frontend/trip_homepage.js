@@ -245,6 +245,27 @@ function renderParticipantView(trip, statsHtml, user_reg_id, reg_status, user_pa
     loadTripAnnouncements(false);
     const status = reg_status === "active" ? "Registered" : "Unregistered";
     const paid = user_paid ? "Paid" : "Unpaid";
+    const payBtn = document.getElementById("pay-now-btn");
+    if(!user_paid && Number(trip.cost)>0){
+        
+        payBtn.hidden =false;
+        payBtn.onclick = () => {
+                const url = new URL(trip.payment_link);
+
+                if (url.protocol !== "https:") {
+                    alert("Invalid payment link");
+                    return;
+                }
+
+                window.open(
+                    url.href,
+                    "_blank",
+                    "noopener,noreferrer"
+                );
+        };
+    }else{
+        payBtn.hideen=true;
+    }
 
     document.getElementById("trip-home-right").innerHTML = `
         <h2 class="form-title">Your Registration</h2>
