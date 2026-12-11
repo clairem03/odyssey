@@ -235,9 +235,15 @@ function populateRoster(registrations, program) {
 
     // wire up remove buttons
 
-    list.querySelectorAll("button[data-paid-id]").forEach(btn=> {
-        btn.addEventListener("click",()=>markAsPaid(btn.dataset.paidId))
-    })
+    list.querySelectorAll("button[data-paid-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+            if (btn.classList.contains("org-pill-green")) {
+                markAsUnpaid(btn.dataset.paidId);
+            } else {
+                markAsPaid(btn.dataset.paidId);
+            }
+        });
+    });
     list.querySelectorAll("button[data-reg-id]").forEach(btn => {
         btn.addEventListener("click", () => removeRegistration(btn.dataset.regId));
     });
