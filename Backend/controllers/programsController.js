@@ -86,15 +86,59 @@ exports.createProgram = async (req, res) => {
 
 exports.updateProgram = async (req, res) => {
   const { id } = req.params;
-  const { program_name, description, max_participants, start_date, end_date, cost, category, image_url, itinerary, packing_list, status } = req.body;
+
+  const {
+    program_name,
+    description,
+    max_participants,
+    start_date,
+    end_date,
+    cost,
+    category,
+    image_url,
+    itinerary,
+    packing_list,
+    status,
+    payment_link
+  } = req.body;
+
   try {
-    // ownership/leader authorization is enforced by the orgOrLeader route middleware
+    // Ownership/leader authorization is enforced by orgOrLeader
     const result = await pool.query(
-      `UPDATE programs SET program_name=$1, description=$2, max_participants=$3, start_date=$4, end_date=$5, cost=$6, category=$7, image_url=$8, itinerary=$9, packing_list=$10, status=$11
-       WHERE program_id=$12 RETURNING *`,
-      [program_name, description, max_participants, start_date, end_date, cost || 0, category, image_url || null, itinerary || null, packing_list || null, status || "open", id]
+      `UPDATE programs SET
+        program_name = $1,
+        description = $2,
+        max_participants = $3,
+        start_date = $4,
+        end_date = $5,
+        cost = $6,
+        category = $7,
+        image_url = $8,
+        itinerary = $9,
+        packing_list = $10,
+        status = $11,
+        payment_link = $12
+       WHERE program_id = $13
+       RETURNING *`,
+      [
+        program_name,
+        description,
+        max_participants,
+        start_date,
+        end_date,
+        cost || 0,
+        category,
+        image_url || null,
+        itinerary || null,
+        packing_list || null,
+        status || "open",
+        payment_link || null,
+        id
+      ]
     );
+
     res.json(result.rows[0]);
+
   } catch (err) {
     console.error(err);
     res.status(500).send("Failed to update program");
