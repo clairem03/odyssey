@@ -247,38 +247,39 @@ exports.payRegistrations = async (req, res) => {
 
 exports.markAsPaid = async (req, res) => {
   const { id } = req.params;
-  const { registration_id } = req.body;
-
-  if (!registration_id) {
-    return res.status(400).json({
-      message: "registration_id is required"
-    });
-  }
 
   try {
-    // Verify organization owns the trip
-    if (!(await isOwner(id, req.user.id))) {
-      return res.status(403).json({ message: "Forbidden" });
-    }
-
-    const result = await pool.query(
-      `UPDATE registrations
-       SET payment_status = 'paid'
-       WHERE program_id = $1 AND registration_id = $2
-       RETURNING *`,
-      [id, registration_id]
+    // Find the program associated with the registration
+    const registration = await pool.query(
+      `SELECT program_id FROM registrations
+       WHERE registration_id = $1`,
+      [id]
     );
 
-    if (result.rowCount === 0) {
+    if (registration.rowCount === 0) {
       return res.status(404).json({
         message: "Registration not found"
       });
     }
 
-    res.status(200).json({
-      message: "Participant marked as paid",
-      registration: result.rows[0]
-    });
+    const programId = registration.rows[0].program_id;
+
+    // Verify organization owns the program
+    if (!(await isOwner(programId, req.user.id))) {
+      return res.status(403).json({
+        message: "Forbidden"
+      });
+    }
+
+    const result = await pool.query(
+      `UPDATE registrations
+       SET paid = TRUE
+       WHERE registration_id = $1
+       RETURNING *`,
+      [id]
+    );
+
+    res.status(200).json(result.rows[0]);
 
   } catch (err) {
     console.error("MARK AS PAID ERROR:", err);

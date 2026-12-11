@@ -215,7 +215,10 @@ function populateRoster(registrations, program) {
             <div class="org-person-avatar">${escapeHtml(initials(r.first_name, r.last_name))}</div>
             <div class="org-person-info">
                 <div class="org-person-name">${escapeHtml(r.first_name || "")} ${escapeHtml(r.last_name || "")}
-                    <button class="org-pill ${r.paid ? "org-pill-green" : "org-pill-red"}" data-paid-id="${r.registration_id}" type="button">${r.paid ? "Paid" : "Unpaid"}</button>
+                    ${isOrgView ? `
+                        <button class="org-pill ${r.paid ? "org-pill-green" : "org-pill-red"}" data-paid-id="${r.registration_id}" type="button">${r.paid ? "Paid" : "Unpaid"}</button>
+                        `: ""}
+                    
                 </div>
                 <div class="org-person-meta">${escapeHtml(r.email || "")}</div>
             </div>
