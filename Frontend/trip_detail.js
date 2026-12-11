@@ -236,7 +236,7 @@ function populateRoster(registrations, program) {
     // wire up remove buttons
 
     list.querySelectorAll("button[data-paid-id]").forEach(btn=> {
-        btn.addEventListener("click",()=>markAsPaid(btn.dataset.regId))
+        btn.addEventListener("click",()=>markAsPaid(btn.dataset.paidId))
     })
     list.querySelectorAll("button[data-reg-id]").forEach(btn => {
         btn.addEventListener("click", () => removeRegistration(btn.dataset.regId));
