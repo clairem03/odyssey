@@ -321,49 +321,60 @@ async function removeTripLeader(userId) {
 };
 
 async function markAsPaid(registrationId) {
-  if (!confirm("Mark this participant as paid?")) return;
-
-  try {
-    const res = await fetch(`/registrations/${registrationId}/payment`, {
-      method: "PATCH",
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        registration_id: registrationId
-      })
-    });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-      throw new Error(data.message);
-    }
-
-    await loadTripDetails();
-
-  } catch (err) {
-    console.error(err);
-    alert(err.message);
-  }
-}
-
-async function removeRegistration(registrationId) {
-    if (!confirm("Remove this participant from the trip?")) return;
+    if (!confirm("Mark this participant as paid?")) return;
 
     try {
-        const res = await fetch(`/registrations/${registrationId}`, {
-            method: "DELETE"
+        const res = await fetch(`/registrations/${registrationId}/payment`, {
+            method: "PATCH",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                paid: true
+            })
         });
-        if (res.ok) {
-            loadTripDetails();
-        } else {
-            alert("Failed to remove participant.");
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            throw new Error(data.message);
         }
+
+        window.location.reload();
+
     } catch (err) {
         console.error(err);
-        alert("Could not reach the server.");
+        alert(err.message);
+    }
+}
+
+async function markAsUnpaid(registrationId) {
+    if (!confirm("Mark this participant as unpaid?")) return;
+
+    try {
+        const res = await fetch(`/registrations/${registrationId}/payment`, {
+            method: "PATCH",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                paid: false
+            })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            throw new Error(data.message);
+        }
+
+        window.location.reload();
+
+    } catch (err) {
+        console.error(err);
+        alert(err.message);
     }
 }
 

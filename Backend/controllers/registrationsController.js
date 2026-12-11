@@ -259,8 +259,15 @@ async function isOwner(programId, userId) {
 
   return result.rowCount > 0;
 }
-exports.markAsPaid = async (req, res) => {
+exports.markPaid = async (req, res) => {
   const { id } = req.params;
+  const { paid } = req.body;
+
+  if (typeof paid !== "boolean") {
+    return res.status(400).json({
+      message: "paid must be true or false"
+    });
+  }
 
   try {
     // Find the program associated with the registration
@@ -285,18 +292,19 @@ exports.markAsPaid = async (req, res) => {
       });
     }
 
+    // Update payment status
     const result = await pool.query(
       `UPDATE registrations
-       SET paid = TRUE
-       WHERE registration_id = $1
+       SET paid = $1
+       WHERE registration_id = $2
        RETURNING *`,
-      [id]
+      [paid, id]
     );
 
     res.status(200).json(result.rows[0]);
 
   } catch (err) {
-    console.error("MARK AS PAID ERROR:", err);
+    console.error("PAYMENT UPDATE ERROR:", err);
     res.status(500).json({
       message: "Failed to update payment status"
     });
