@@ -152,6 +152,7 @@ function populateForm(program) {
     setValue("itinerary", program.itinerary);
     setValue("packingList", program.packing_list);
     setValue("tripPayment", program.payment_link);
+    setValue("tripWaiver", program.waiver);
 
     const preview = document.getElementById("tripImagePreview");
     if (preview) {
@@ -444,6 +445,7 @@ async function saveChanges() {
         itinerary: getValue("itinerary"),
         packing_list: getValue("packingList"),
         payment_link: getValue("tripPayment"),
+        waiver: getValue("tripWaiver"),
         image_url: imageUrl
     };
 

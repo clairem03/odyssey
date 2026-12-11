@@ -99,7 +99,8 @@ exports.updateProgram = async (req, res) => {
     itinerary,
     packing_list,
     status,
-    payment_link
+    payment_link,
+    waiver
   } = req.body;
 
   try {
@@ -117,8 +118,9 @@ exports.updateProgram = async (req, res) => {
         itinerary = $9,
         packing_list = $10,
         status = $11,
-        payment_link = $12
-       WHERE program_id = $13
+        payment_link = $12,
+        waiver = $13
+       WHERE program_id = $14
        RETURNING *`,
       [
         program_name,
@@ -133,6 +135,7 @@ exports.updateProgram = async (req, res) => {
         packing_list || null,
         status || "open",
         payment_link || null,
+        waiver || null,
         id
       ]
     );
