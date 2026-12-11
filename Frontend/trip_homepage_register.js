@@ -74,6 +74,44 @@ async function loadtriphomeWreg(){
         const trip_image_container = document.getElementById("trip-hero-image");
         const heroImgUrl = trip.image_url || "images/trip-demo.jpg";
         trip_image_container.innerHTML = `<img src="${heroImgUrl}" alt="${trip.program_name}" onerror="this.src='images/trip-demo.jpg'">`;
+        const payBtn = document.getElementById("pay-now-btn");
+
+        if (
+            Number(trip.cost) > 0 &&
+            trip.payment_link
+        ) {
+            payBtn.hidden = false;
+
+            payBtn.onclick = () => {
+                const url = new URL(trip.payment_link);
+
+                if (url.protocol !== "https:") {
+                    alert("Invalid payment link");
+                    return;
+                }
+
+                window.open(
+                    url.href,
+                    "_blank",
+                    "noopener,noreferrer"
+                );
+            };
+        } else {
+            payBtn.hidden = true;
+        }
+        
+        const waiverBtn = document.getElementById("view-waiver-btn");
+        const waiverText = document.getElementById("waiver-text");
+
+        waiverText.textContent = trip.waiver || "No waiver provided.";
+
+        waiverBtn.addEventListener("click", () => {
+            waiverText.hidden = !waiverText.hidden;
+
+            waiverBtn.textContent = waiverText.hidden
+                ? "View Waiver"
+                : "Hide Waiver";
+        });
 
         const trip_content_container = document.getElementById("trip-left-prereg");
 

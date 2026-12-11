@@ -49,6 +49,7 @@ router.get("/", authMiddleware, registrationController.getAllRegistrations);
 router.get("/:id", authMiddleware, registrationController.getRegistrationById);
 router.post("/", authMiddleware, registrationController.createRegistration);
 router.post("/pay", authMiddleware, registrationController.payRegistrations);
+router.patch("/:id/payment",authMiddleware, registrationController.markPaid);
 router.put("/:id", authMiddleware, registrationController.updateRegistration);
 router.delete("/:id", authMiddleware, registrationController.deleteRegistration);
 

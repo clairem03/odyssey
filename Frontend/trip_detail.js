@@ -151,6 +151,8 @@ function populateForm(program) {
     setValue("tripStatus", program.status);
     setValue("itinerary", program.itinerary);
     setValue("packingList", program.packing_list);
+    setValue("tripPayment", program.payment_link);
+    setValue("tripWaiver", program.waiver);
 
     const preview = document.getElementById("tripImagePreview");
     if (preview) {
@@ -215,7 +217,10 @@ function populateRoster(registrations, program) {
             <div class="org-person-avatar">${escapeHtml(initials(r.first_name, r.last_name))}</div>
             <div class="org-person-info">
                 <div class="org-person-name">${escapeHtml(r.first_name || "")} ${escapeHtml(r.last_name || "")}
-                    <span class="org-pill ${r.paid ? "org-pill-green" : "org-pill-red"}">${r.paid ? "Paid" : "Unpaid"}</span>
+                    ${isOrgView && program.payment_link && Number(program.cost) > 0 ? `
+                        <button class="org-pill ${r.paid ? "org-pill-green" : "org-pill-red"}" data-paid-id="${r.registration_id}" type="button">${r.paid ? "Paid" : "Unpaid"}</button>
+                        `: ""}
+                    
                 </div>
                 <div class="org-person-meta">${escapeHtml(r.email || "")}</div>
             </div>
@@ -231,6 +236,16 @@ function populateRoster(registrations, program) {
     if (!isOrgView) return;
 
     // wire up remove buttons
+
+    list.querySelectorAll("button[data-paid-id]").forEach(btn => {
+        btn.addEventListener("click", () => {
+            if (btn.classList.contains("org-pill-green")) {
+                markAsUnpaid(btn.dataset.paidId);
+            } else {
+                markAsPaid(btn.dataset.paidId);
+            }
+        });
+    });
     list.querySelectorAll("button[data-reg-id]").forEach(btn => {
         btn.addEventListener("click", () => removeRegistration(btn.dataset.regId));
     });
@@ -313,21 +328,61 @@ async function removeTripLeader(userId) {
     }
 };
 
-async function removeRegistration(registrationId) {
-    if (!confirm("Remove this participant from the trip?")) return;
+async function markAsPaid(registrationId) {
+    if (!confirm("Mark this participant as paid?")) return;
 
     try {
-        const res = await fetch(`/registrations/${registrationId}`, {
-            method: "DELETE"
+        const res = await fetch(`/registrations/${registrationId}/payment`, {
+            method: "PATCH",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                paid: true
+            })
         });
-        if (res.ok) {
-            loadTripDetails();
-        } else {
-            alert("Failed to remove participant.");
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            throw new Error(data.message);
         }
+
+        window.location.reload();
+
     } catch (err) {
         console.error(err);
-        alert("Could not reach the server.");
+        alert(err.message);
+    }
+}
+
+async function markAsUnpaid(registrationId) {
+    if (!confirm("Mark this participant as unpaid?")) return;
+
+    try {
+        const res = await fetch(`/registrations/${registrationId}/payment`, {
+            method: "PATCH",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                paid: false
+            })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            throw new Error(data.message);
+        }
+
+        window.location.reload();
+
+    } catch (err) {
+        console.error(err);
+        alert(err.message);
     }
 }
 
@@ -389,6 +444,8 @@ async function saveChanges() {
         status: getValue("tripStatus") || "open",
         itinerary: getValue("itinerary"),
         packing_list: getValue("packingList"),
+        payment_link: getValue("tripPayment"),
+        waiver: getValue("tripWaiver"),
         image_url: imageUrl
     };
 
