@@ -100,7 +100,7 @@ async function loadtriphomeWreg(){
             payBtn.hidden = true;
         }
         
-        const waiverBtn = document.getElementById("view-waiver-btn-registered");
+        const waiverBtn = document.getElementById("view-waiver-btn");
         const waiverText = document.getElementById("waiver-text");
 
         waiverText.textContent = trip.waiver || "No waiver provided.";
