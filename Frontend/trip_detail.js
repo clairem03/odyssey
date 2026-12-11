@@ -341,7 +341,7 @@ async function markAsPaid(registrationId) {
       throw new Error(data.message);
     }
 
-    await loadRoster();
+    await loadTripDetails();
 
   } catch (err) {
     console.error(err);
