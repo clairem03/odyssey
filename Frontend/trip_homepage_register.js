@@ -99,6 +99,19 @@ async function loadtriphomeWreg(){
         } else {
             payBtn.hidden = true;
         }
+        
+        const waiverBtn = document.getElementById("view-waiver-btn");
+        const waiverText = document.getElementById("waiver-text");
+
+        waiverText.textContent = trip.waiver || "No waiver provided.";
+
+        waiverBtn.addEventListener("click", () => {
+            waiverText.hidden = !waiverText.hidden;
+
+            waiverBtn.textContent = waiverText.hidden
+                ? "View Waiver"
+                : "Hide Waiver";
+        });
 
         const trip_content_container = document.getElementById("trip-left-prereg");
 
