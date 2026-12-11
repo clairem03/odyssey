@@ -52,7 +52,7 @@ router.post("/pay", authMiddleware, registrationController.payRegistrations);
 router.patch(
   "/:id/payment",
   authMiddleware,
-  programsController.markAsPaid
+  registrationControllersController.markAsPaid
 );
 router.put("/:id", authMiddleware, registrationController.updateRegistration);
 router.delete("/:id", authMiddleware, registrationController.deleteRegistration);
