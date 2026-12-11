@@ -321,7 +321,7 @@ async function markAsPaid(registrationId) {
   if (!confirm("Mark this participant as paid?")) return;
 
   try {
-    const res = await fetch(`/registrations/${programId}/payment`, {
+    const res = await fetch(`/registrations/${registrationId}/payment`, {
       method: "PATCH",
       credentials: "include",
       headers: {
