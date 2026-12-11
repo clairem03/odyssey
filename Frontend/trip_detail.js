@@ -151,6 +151,7 @@ function populateForm(program) {
     setValue("tripStatus", program.status);
     setValue("itinerary", program.itinerary);
     setValue("packingList", program.packing_list);
+    setValue("tripPayment", program.payment_link);
 
     const preview = document.getElementById("tripImagePreview");
     if (preview) {
@@ -442,6 +443,7 @@ async function saveChanges() {
         status: getValue("tripStatus") || "open",
         itinerary: getValue("itinerary"),
         packing_list: getValue("packingList"),
+        payment_link: getValue("tripPayment"),
         image_url: imageUrl
     };
 
