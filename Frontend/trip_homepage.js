@@ -246,7 +246,7 @@ function renderParticipantView(trip, statsHtml, user_reg_id, reg_status, user_pa
     const status = reg_status === "active" ? "Registered" : "Unregistered";
     const paid = user_paid ? "Paid" : "Unpaid";
     const payBtn = document.getElementById("pay-now-btn");
-    if(!user_paid && Number(trip.cost)>0){
+    if(trip.payment_link && !user_paid && Number(trip.cost)>0){
         
         payBtn.hidden =false;
         payBtn.onclick = () => {
